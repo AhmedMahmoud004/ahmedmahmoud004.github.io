@@ -7,6 +7,7 @@
 """
 import gzip
 import hashlib
+import mimetypes
 import os
 import sqlite3
 import time
@@ -37,6 +38,8 @@ def _asset_version(name):
 
 CSS = "/assets/style.css?v=%s" % _asset_version("style.css")
 FAVICON = "/assets/favicon.svg"
+
+mimetypes.add_type("image/webp", ".webp")
 
 app = Flask(__name__, static_folder="assets", static_url_path="/assets")
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800  # أسبوع لملفات assets
@@ -247,7 +250,7 @@ def chat_post(lang):
         answer = _answer_block(ui, ui["chat_quota"], error=True)
     else:
         try:
-            reply = ai_chat.ask(question)
+            reply = ai_chat.ask(question)["text"]
             answer = _answer_block(ui, reply)
         except ai_chat.QuotaError:
             answer = _answer_block(ui, ui["chat_quota"], error=True)
@@ -293,7 +296,7 @@ def tools_post(lang):
         answer = _answer_block(ui, ui["chat_quota"], error=True)
     else:
         try:
-            answer = _answer_block(ui, ai_chat.ask(question))
+            answer = _answer_block(ui, ai_chat.ask(question)["text"])
         except ai_chat.QuotaError:
             answer = _answer_block(ui, ui["chat_quota"], error=True)
         except ai_chat.AIError:

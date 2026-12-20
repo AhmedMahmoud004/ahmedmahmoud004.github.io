@@ -1,8 +1,14 @@
 # -*- coding: utf-8 -*-
-"""عميل المساعد الذكي (Google Gemini) — المفتاح يبقى على السيرفر ولا يظهر للزوار.
+"""عميل المساعد الذكي متعدد المزوّدين المجانيين، مع تحويل تلقائي عند الفشل.
 
-يُقرأ المفتاح من متغيّر البيئة EBT_AI_KEY أو من ملف خارج مجلد الأصول:
-instance/ai_key.txt (مستبعد من المستودع العام).
+المزوّدون (كلهم طبقات مجانية، بلا بطاقة):
+  1. Google Gemini    — generativelanguage.googleapis.com
+  2. Groq             — api.groq.com (OpenAI-compatible)
+  3. OpenRouter       — openrouter.ai (نماذج :free فقط)
+  4. Hugging Face     — router.huggingface.co (OpenAI-compatible)
+
+المفاتيح تبقى على السيرفر: متغيرات بيئة أو ملفات في instance/ — ولا تظهر
+في أي صفحة أو جافاسكربت. عند فشل مزوّد أو نفاد حصته ينتقل التالي تلقائيًا.
 """
 import json
 import os
@@ -10,100 +16,171 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEY_FILE = os.path.join(HERE, "instance", "ai_key.txt")
-MODELS = [
-    "gemini-flash-lite-latest",
-    "gemini-3.5-flash-lite",
-    "gemini-2.5-flash-lite",
-]
-ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s"
+INSTANCE_DIR = os.path.join(HERE, "instance")
 TIMEOUT = 25
 
 SYSTEM_PROMPT = (
     "أنت مساعد موقع Egyptian Blind Technology، موقع تعريفي بتكنولوجيا المكفوفين في مصر. "
     "أجب بإيجاز ووضوح (٣ إلى ٦ جمل). أجب بالعربية إن كان السؤال بالعربية، وبالإنجليزية إن كان بالإنجليزية. "
-    "تكلّم عن قارئات الشاشة مثل NVDA، وطريقة برايل، وإتاحة المحتوى الرقمي، وأدوات الدراسة والعمل. "
+    "تكلّم عن قارئات الشاشة مثل NVDA، وطريقة بري��، وإتاحة المحتوى الرقمي، وأدوات الدراسة والعمل. "
     "لا تخترع أرقامًا أو إحصاءات أو أسماء مؤسسات، وإن لم تكن متأكدًا قل ذلك بصراحة. "
     "لا تطلب من المستخدم أي بيانات شخصية."
 )
 
+# كل مزوّد: اسم، متغير البيئة، ملف المفتاح، النماذج المجانية بالترتيب، ونوع الواجهة
+PROVIDERS = [
+    {
+        "name": "Gemini",
+        "env": "EBT_GEMINI_KEY",
+        "file": "ai_key.txt",
+        "models": ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"],
+        "api": "gemini",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s",
+    },
+    {
+        "name": "Groq",
+        "env": "EBT_GROQ_KEY",
+        "file": "groq_key.txt",
+        "models": ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"],
+        "api": "openai",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+    },
+    {
+        "name": "OpenRouter",
+        "env": "EBT_OPENROUTER_KEY",
+        "file": "openrouter_key.txt",
+        "models": [
+            "meta-llama/llama-3.3-70b-instruct:free",
+            "google/gemma-2-9b-it:free",
+        ],
+        "api": "openai",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+    },
+    {
+        "name": "Hugging Face",
+        "env": "EBT_HF_KEY",
+        "file": "hf_key.txt",
+        "models": ["meta-llama/Llama-3.2-3B-Instruct"],
+        "api": "openai",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+    },
+]
+
 
 class QuotaError(Exception):
-    """انتهت حصة الاستخدام المجاني أو تجاوزنا حد الطلبات."""
+    """انتهت حصة المزوّد."""
 
 
 class AIError(Exception):
-    """خطأ آخر في الاتصال بمزوّد النموذج."""
+    """فشل المزوّد لسبب آخر."""
 
 
-def api_key():
-    key = (os.environ.get("EBT_AI_KEY") or "").strip()
+def _key(provider):
+    key = (os.environ.get(provider["env"]) or "").strip()
     if key:
         return key
     try:
-        with open(KEY_FILE, encoding="utf-8") as fh:
+        with open(os.path.join(INSTANCE_DIR, provider["file"]), encoding="utf-8") as fh:
             return fh.read().strip()
     except OSError:
         return ""
 
 
+def available():
+    """قائمة المزوّدين المُهيّأين (لهم مفاتيح) ونماذجهم — تُستخدم في قائمة الاختيار."""
+    out = []
+    for provider in PROVIDERS:
+        if _key(provider):
+            out.append({"provider": provider["name"], "models": list(provider["models"])})
+    return out
+
+
 def configured():
-    return bool(api_key())
+    return bool(available())
 
 
-def ask(question, max_tokens=400):
-    """يرسل السؤال إلى Gemini ويعيد نص الرد. يرفع QuotaError أو AIError."""
-    key = api_key()
-    if not key:
-        raise AIError("not_configured")
-
+def _call_gemini(provider, key, model, question, max_tokens):
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": question}]}],
-        "generationConfig": {
-            "maxOutputTokens": max_tokens,
-            "temperature": 0.4,
-            "topP": 0.9,
-        },
+        "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.4, "topP": 0.9},
     }
-    body = json.dumps(payload).encode("utf-8")
-    last_error = "unknown"
+    request = urllib.request.Request(
+        provider["url"] % (model, key),
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    parts = data["candidates"][0]["content"]["parts"]
+    return "".join(part.get("text", "") for part in parts).strip()
 
-    for model in MODELS:
-        request = urllib.request.Request(
-            ENDPOINT % (model, key),
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-                data = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as error:
-            detail = ""
+
+def _call_openai(provider, key, model, question, max_tokens):
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": question},
+        ],
+        "max_tokens": max_tokens,
+        "temperature": 0.4,
+    }
+    headers = {"Content-Type": "application/json", "Authorization": "Bearer %s" % key}
+    if provider["name"] == "OpenRouter":
+        headers["HTTP-Referer"] = "https://ahmedmahmoud2005.pythonanywhere.com"
+        headers["X-Title"] = "Egyptian Blind Technology"
+    request = urllib.request.Request(
+        provider["url"], data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    return (data["choices"][0]["message"]["content"] or "").strip()
+
+
+def ask(question, preferred_model=None, max_tokens=400):
+    """يجرّب المزوّدين بالترتيب. يعيد dict: text, provider, model, fallback.
+
+    يرفع QuotaError إذا نفدت حصص كل المزوّدين، وAIError إذا فشل الجميع لسبب آخر.
+    """
+    tried = []
+    saw_quota = False
+
+    for provider in PROVIDERS:
+        key = _key(provider)
+        if not key:
+            continue
+        models = list(provider["models"])
+        if preferred_model and preferred_model in models:
+            models.remove(preferred_model)
+            models.insert(0, preferred_model)
+        for model in models:
             try:
-                detail = error.read().decode("utf-8")[:400]
-            except Exception:
-                pass
-            if error.code == 429 or "RESOURCE_EXHAUSTED" in detail:
-                raise QuotaError("quota")
-            last_error = "http_%s" % error.code
-            continue
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
-            last_error = "network"
-            continue
-        except ValueError:
-            last_error = "bad_json"
-            continue
+                if provider["api"] == "gemini":
+                    text = _call_gemini(provider, key, model, question, max_tokens)
+                else:
+                    text = _call_openai(provider, key, model, question, max_tokens)
+            except urllib.error.HTTPError as error:
+                tried.append("%s/%s:http_%s" % (provider["name"], model, error.code))
+                if error.code in (429, 402):
+                    saw_quota = True
+                    break  # جرّب المزوّد التالي
+                continue
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, IndexError, TypeError):
+                tried.append("%s/%s:error" % (provider["name"], model))
+                continue
+            if text:
+                return {
+                    "text": text,
+                    "provider": provider["name"],
+                    "model": model,
+                    "fallback": provider is not PROVIDERS[0],
+                }
+            tried.append("%s/%s:empty" % (provider["name"], model))
 
-        try:
-            parts = data["candidates"][0]["content"]["parts"]
-            text = "".join(part.get("text", "") for part in parts).strip()
-        except (KeyError, IndexError, TypeError):
-            last_error = "empty"
-            continue
-        if text:
-            return text
-        last_error = "empty"
-
-    raise AIError(last_error)
+    if saw_quota and not tried:
+        raise QuotaError("quota")
+    if saw_quota:
+        raise QuotaError(",".join(tried[-3:]))
+    raise AIError(",".join(tried[-3:]) or "not_configured")

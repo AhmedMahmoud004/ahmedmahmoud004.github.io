@@ -8,6 +8,7 @@ import datetime
 import json
 
 import db
+import tool_texts
 
 BASE_TEMPLATE = """<!DOCTYPE html>
 <html lang="{{LANG}}" dir="{{DIR}}">
@@ -90,15 +91,21 @@ TOOLS = [
 ]
 
 
-def tools_list_html(ui):
+def tools_list_html(ui, lang="ar"):
+    """بطاقات: شعار محلي + اسم (بوسم en/ltr) + وصف بلغة الصفحة + زر نصي واضح."""
+    descs = tool_texts.TOOL_DESCS.get(lang) or tool_texts.TOOL_DESCS["en"]
     rows = []
-    for name, vendor, url, icon, desc in TOOLS:
+    for index, (name, vendor, url, icon, _ignored) in enumerate(TOOLS):
         alt = "%s %s" % (ui.get("logo_alt", "Logo:"), name)
-        vendor_html = '<p class="tool-vendor">%s</p>' % vendor if vendor else ""
+        desc = descs[index] if index < len(descs) else TOOLS[index][4]
+        vendor_html = (
+            '<p class="tool-vendor"><span lang="en" dir="ltr">%s</span></p>' % vendor
+            if vendor else ""
+        )
         rows.append(
             '  <li class="tool-card">\n'
             '    <img src="/assets/logos/%s" alt="%s" width="48" height="48" loading="lazy" decoding="async">\n'
-            '    <h3>%s</h3>\n'
+            '    <h3><span lang="en" dir="ltr">%s</span></h3>\n'
             '    %s\n'
             '    <p>%s</p>\n'
             '    <p><a class="contact-link" href="%s" rel="noopener">%s</a></p>\n'
@@ -235,7 +242,7 @@ def render_page(
     nav_pages = NAV_PAGES
 
     body_html = _fill_links(page["body"], mode, lang, email).strip()
-    body_html = body_html.replace("{tools_list}", tools_list_html(ui))
+    body_html = body_html.replace("{tools_list}", tools_list_html(ui, lang))
     body_html = body_html.replace("{task_heading}", ui.get("task_heading", ""))
     for key, value in (extras or {}).items():
         body_html = body_html.replace("{%s}" % key, str(value))
