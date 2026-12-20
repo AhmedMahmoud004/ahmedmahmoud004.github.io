@@ -16,6 +16,7 @@ RESOURCES = [
             ("عالم التقنية", "tech-wd.com", "https://www.tech-wd.com/wd/"),
             ("الجزيرة نت — تقنية", "aljazeera.net", "https://www.aljazeera.net/tech/"),
             ("سكاي نيوز عربية — تقنية", "skynewsarabia.com", "https://www.skynewsarabia.com/technology"),
+            ("نافذة التقنية — TecWindow", "tecwindow.net", "https://tecwindow.net/ar/"),
         ],
     },
     {
@@ -220,7 +221,7 @@ def page_body(ui):
         for name, domain, url in group["links"]:
             parts.append(
                 '  <li><a href="%s" rel="noopener" target="_blank">%s</a>'
-                ' <span class="link-source">%s</span></li>'
+                ' <span class="link-source">(<bdi>%s</bdi>)</span></li>'
                 % (escape(url), escape(name), escape(domain))
             )
         parts.append("</ul>")

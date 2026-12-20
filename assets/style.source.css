@@ -738,3 +738,10 @@ button.danger { background: #8a1c1c; border-color: #8a1c1c; }
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* صفحة المصادر: النطاق بجانب كل رابط */
+.link-list li { margin: 0.45rem 0; }
+.link-source { color: #4a5568; font-size: 0.95em; }
+.footer-translate { margin-top: 0.8rem; font-weight: 700; }
+.translate-links li { display: inline-block; margin-inline-end: 0.9rem; }
+.translation-output { border-inline-start: 6px solid #0b4a8f; padding: 0.7rem 1rem; background: #f4f7fb; font-size: 1.1rem; }
