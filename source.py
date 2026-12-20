@@ -222,3 +222,9 @@ from langs_batch1b import DATA as _SB  # noqa: E402
 
 for _code, _data in list(_SA.items()) + list(_SB.items()):
     SOURCE[_code] = _data["source"]
+
+from langs_batch2 import DATA as _S2A  # noqa: E402
+from langs_batch2b import DATA as _S2B  # noqa: E402
+
+for _code, _data in list(_S2A.items()) + list(_S2B.items()):
+    SOURCE[_code] = _data["source"]

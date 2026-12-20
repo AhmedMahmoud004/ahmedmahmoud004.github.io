@@ -141,3 +141,9 @@ from langs_batch1b import DATA as _BB  # noqa: E402
 
 for _code, _data in list(_BA.items()) + list(_BB.items()):
     LEARN[_code] = _data["learn"]
+
+from langs_batch2 import DATA as _L2A  # noqa: E402
+from langs_batch2b import DATA as _L2B  # noqa: E402
+
+for _code, _data in list(_L2A.items()) + list(_L2B.items()):
+    LEARN[_code] = _data["learn"]

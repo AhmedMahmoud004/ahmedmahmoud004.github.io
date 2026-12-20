@@ -1879,3 +1879,17 @@ for _code, _data in BATCH.items():
     }
     for _k, _v in NAV_LABELS[_code].items():
         UI[_code]["nav_" + _k] = _v
+
+# ---- دفعة الترجمة الثانية: ur, id, nl, el, pl ----
+from langs_batch2 import DATA as _BATCH2_A  # noqa: E402
+from langs_batch2b import DATA as _BATCH2_B  # noqa: E402
+
+for _code, _data in list(_BATCH2_A.items()) + list(_BATCH2_B.items()):
+    PAGES[_code] = _data["pages"]
+    UI[_code] = dict(UI["en"])
+    UI[_code].update(_data["ui"])
+    NAV_LABELS[_code] = {
+        _k[4:]: _v for _k, _v in _data["ui"].items() if _k.startswith("nav_")
+    }
+    for _k, _v in NAV_LABELS[_code].items():
+        UI[_code]["nav_" + _k] = _v
