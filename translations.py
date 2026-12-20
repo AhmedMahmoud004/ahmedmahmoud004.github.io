@@ -1991,3 +1991,12 @@ for _code, _vals in UI.items():
     if _code in _SEARCH_UI:
         _vals.update(_SEARCH_UI[_code])
         _vals["nav_search"] = _SEARCH_UI[_code]["search_nav"]
+
+from ui_extra10 import EXTRA_UI as _EXTRA_UI  # noqa: E402
+
+for _code, _vals in UI.items():
+    for _key, _text in _EXTRA_UI["en"].items():
+        _vals.setdefault(_key, _text)
+for _code, _vals in _EXTRA_UI.items():
+    if _code in UI:
+        UI[_code].update(_vals)

@@ -770,3 +770,11 @@ button.danger { background: #8a1c1c; border-color: #8a1c1c; }
 .search-modes legend { padding: 0; font-size: 0.95rem; }
 .search-modes label { display: inline-flex; align-items: center; gap: 0.3rem; }
 .search-snippet { display: block; color: #4a5568; margin: 0.2rem 0 0.6rem; }
+
+/* سطر الصوت في صفحة الأدوات */
+.voice-line { font-weight: 700; margin: 0.35rem 0; }
+/* المشاركة ونسخ الرابط */
+.share-label { margin-top: 0.9rem; font-weight: 700; }
+.share-links li { display: inline-block; margin-inline-end: 0.9rem; }
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.copy-row button { min-height: 44px; }

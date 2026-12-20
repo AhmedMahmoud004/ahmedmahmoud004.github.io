@@ -820,3 +820,37 @@ for _code, (_bad, _empty, _long) in _ERR_TR_MORE.items():
         PAGES_UI[_code]["tr_bad_url"] = _bad
         PAGES_UI[_code]["tr_empty"] = _empty
         PAGES_UI[_code]["tr_too_long"] = _long
+
+_ART_I18N = {
+    "de": ("Artikelwerkzeuge", "Artikel als Text herunterladen (TXT)", "Artikel als Word herunterladen (DOC)", "Artikeldaten herunterladen (CSV)", "Drucken / als PDF speichern", "Diesen Artikel übersetzen"),
+    "it": ("Strumenti dell'articolo", "Scarica l'articolo come testo (TXT)", "Scarica l'articolo in Word (DOC)", "Scarica i dati dell'articolo (CSV)", "Stampa / salva in PDF", "Traduci questo articolo"),
+    "pt": ("Ferramentas do artigo", "Descarregar o artigo em texto (TXT)", "Descarregar o artigo em Word (DOC)", "Descarregar os dados do artigo (CSV)", "Imprimir / guardar em PDF", "Traduzir este artigo"),
+    "ru": ("Инструменты статьи", "Скачать статью текстом (TXT)", "Скачать статью в Word (DOC)", "Скачать данные статьи (CSV)", "Печать / сохранить в PDF", "Перевести эту статью"),
+    "tr": ("Makale araçları", "Makaleyi metin olarak indir (TXT)", "Makaleyi Word olarak indir (DOC)", "Makale verilerini indir (CSV)", "Yazdır / PDF olarak kaydet", "Bu makaleyi çevir"),
+    "fa": ("ابزارهای مقاله", "دانلود مقاله به‌صورت متن (TXT)", "دانلود مقاله در ورد (DOC)", "دانلود داده‌های مقاله (CSV)", "چاپ / ذخیره به‌صورت PDF", "ترجمهٔ این مقاله"),
+    "he": ("כלי המאמר", "הורדת המאמר כטקסט (TXT)", "הורדת המאמר ב-Word (DOC)", "הורדת נתוני המאמר (CSV)", "הדפסה / שמירה כ-PDF", "תרגם מאמר זה"),
+    "zh": ("文章工具", "下载文章为文本 (TXT)", "下载文章为 Word (DOC)", "下载文章数据 (CSV)", "打印 / 保存为 PDF", "翻译这篇文章"),
+    "ko": ("글 도구", "글을 텍스트로 내려받기 (TXT)", "글을 Word로 내려받기 (DOC)", "글 데이터 내려받기 (CSV)", "인쇄 / PDF로 저장", "이 글 번역"),
+    "ja": ("記事ツール", "記事をテキストでダウンロード (TXT)", "記事を Word でダウンロード (DOC)", "記事データをダウンロード (CSV)", "印刷 / PDF で保存", "この記事を翻訳"),
+    "hi": ("लेख उपकरण", "लेख को टेक्स्ट में डाउनलोड करें (TXT)", "लेख को Word में डाउनलोड करें (DOC)", "लेख का डेटा डाउनलोड करें (CSV)", "प्रिंट / PDF में सहेजें", "इस लेख का अनुवाद करें"),
+    "ur": ("مضمون کے اوزار", "مضمون متن کے طور پر ڈاؤن لوڈ کریں (TXT)", "مضمون ورڈ میں ڈاؤن لوڈ کریں (DOC)", "مضمون کا ڈیٹا ڈاؤن لوڈ کریں (CSV)", "پرنٹ / PDF میں محفوظ کریں", "اِس مضمون کا ترجمہ کریں"),
+    "id": ("Alat artikel", "Unduh artikel sebagai teks (TXT)", "Unduh artikel sebagai Word (DOC)", "Unduh data artikel (CSV)", "Cetak / simpan sebagai PDF", "Terjemahkan artikel ini"),
+    "nl": ("Artikelhulpmiddelen", "Artikel als tekst downloaden (TXT)", "Artikel als Word downloaden (DOC)", "Artikelgegevens downloaden (CSV)", "Afdrukken / opslaan als pdf", "Dit artikel vertalen"),
+    "el": ("Εργαλεία άρθρου", "Λήψη άρθρου ως κείμενο (TXT)", "Λήψη άρθρου σε Word (DOC)", "Λήψη δεδομένων άρθρου (CSV)", "Εκτύπωση / αποθήκευση ως PDF", "Μετάφραση αυτού του άρθρου"),
+    "pl": ("Narzędzia artykułu", "Pobierz artykuł jako tekst (TXT)", "Pobierz artykuł w Wordzie (DOC)", "Pobierz dane artykułu (CSV)", "Drukuj / zapisz jako PDF", "Przetłumacz ten artykuł"),
+    "cs": ("Nástroje článku", "Stáhnout článek jako text (TXT)", "Stáhnout článek ve Wordu (DOC)", "Stáhnout data článku (CSV)", "Tisk / uložit jako PDF", "Přeložit tento článek"),
+    "sv": ("Artikelverktyg", "Ladda ner artikeln som text (TXT)", "Ladda ner artikeln i Word (DOC)", "Ladda ner artikeldata (CSV)", "Skriv ut / spara som PDF", "Översätt den här artikeln"),
+    "uk": ("Інструменти статті", "Завантажити статтю як текст (TXT)", "Завантажити статтю у Word (DOC)", "Завантажити дані статті (CSV)", "Друк / зберегти як PDF", "Перекласти цю статтю"),
+    "ro": ("Instrumente articol", "Descarcă articolul ca text (TXT)", "Descarcă articolul în Word (DOC)", "Descarcă datele articolului (CSV)", "Tipărește / salvează ca PDF", "Tradu acest articol"),
+    "sw": ("Zana za makala", "Pakua makala kama maandishi (TXT)", "Pakua makala kwa Word (DOC)", "Pakua data ya makala (CSV)", "Chapisha / hifadhi kama PDF", "Tafsiri makala hii"),
+    "ha": ("Kayan aikin labari", "Sauke labarin a matsayin rubutu (TXT)", "Sauke labarin a Word (DOC)", "Sauke bayanan labarin (CSV)", "Buga / adana a matsayin PDF", "Fassara wannan labarin"),
+    "am": ("የጽሑፍ መሣሪያዎች", "ጽሑፉን እንደ ጽሑፍ አውርድ (TXT)", "ጽሑፉን በWord አውርድ (DOC)", "የጽሑፉን ውሂብ አውርድ (CSV)", "አትም / እንደ PDF አስቀምጥ", "ይህን ጽሑፍ ተርጉም"),
+    "bn": ("নিবন্ধের সরঞ্জাম", "নিবন্ধটি লেখা হিসেবে ডাউনলোড করুন (TXT)", "নিবন্ধটি Word-এ ডাউনলোড করুন (DOC)", "নিবন্ধের তথ্য ডাউনলোড করুন (CSV)", "প্রিন্ট / PDF হিসেবে সংরক্ষণ", "এই নিবন্ধ অনুবাদ করুন"),
+    "vi": ("Công cụ bài viết", "Tải bài viết dạng văn bản (TXT)", "Tải bài viết dạng Word (DOC)", "Tải dữ liệu bài viết (CSV)", "In / lưu thành PDF", "Dịch bài viết này"),
+    "th": ("เครื่องมือบทความ", "ดาวน์โหลดบทความเป็นข้อความ (TXT)", "ดาวน์โหลดบทความเป็น Word (DOC)", "ดาวน์โหลดข้อมูลบทความ (CSV)", "พิมพ์ / บันทึกเป็น PDF", "แปลบทความนี้"),
+}
+
+for _code, _vals in _ART_I18N.items():
+    if _code in PAGES_UI:
+        for _key, _text in zip(['art_tools_label', 'art_dl_txt', 'art_dl_doc', 'art_dl_csv', 'art_print', 'art_translate'], _vals):
+            PAGES_UI[_code][_key] = _text

@@ -85,6 +85,18 @@ BASE_TEMPLATE = """<!DOCTYPE html>
     <ul class="site-links translate-links">
 {{TRANSFOLINKS}}
     </ul>
+    <p class="share-label">{{SHARELABEL}}</p>
+    <ul class="site-links share-links">
+{{SHARELINKS}}
+    </ul>
+    <p class="copy-row">
+      <button type="button" id="copy-link" data-done="{{COPYDONE}}">{{COPYLINK}}</button>
+      <span id="copy-status" role="status" aria-live="polite"></span>
+    </p>
+    <p id="copy-fallback" hidden>
+      <label for="copy-url">{{COPYLINK}}</label>
+      <input id="copy-url" type="text" readonly value="">
+    </p>
     {{SEARCHFORM_FOOTER}}
   </div>
 </footer>
@@ -95,6 +107,19 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "search", "source", "contact"]
 
 SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search"}
+
+VOICE_INFO = {
+    "ChatGPT": ("yes", "https://help.openai.com/en/articles/20001274-chatgpt-voice"),
+    "Gemini": ("yes", "https://support.google.com/gemini/answer/15274899"),
+    "Claude": ("yes", "https://support.anthropic.com/en/articles/11101966-using-voice-mode-on-claude-mobile-apps"),
+    "Copilot": ("yes", "https://support.microsoft.com/en-us/microsoft-365-copilot/use-your-voice-to-chat-with-microsoft-365-copilot"),
+    "Perplexity": ("yes", "https://www.perplexity.ai/help-center/en/articles/2026110501-how-to-use-voice-mode-on-the-web-and-mac-app"),
+    "Grok": ("yes", "https://grok.com/product/voice"),
+    "Le Chat": ("yes", "https://intercom.help/mistral-ai/en/collections/19622627-voice-mode"),
+    "DeepSeek": ("unknown", None),
+    "Poe": ("unknown", None),
+    "HuggingChat": ("unknown", None),
+}
 
 TOOLS = [
     ("ChatGPT", "OpenAI", "https://chatgpt.com/", "chatgpt.svg", "Conversational assistant for writing, coding and questions."),
@@ -189,6 +214,17 @@ GENERIC_LOGOS = {
 }
 
 
+def _voice_line(ui, name):
+    """سطر حالة المحادثة الصوتية لكل خدمة: متاحة بمصدر رسمي، أو غير مؤكد."""
+    status, source = VOICE_INFO.get(name, ("unknown", None))
+    if status == "yes" and source:
+        return (
+            '<p class="voice-line">%s — <a href="%s" rel="noopener" target="_blank">%s</a></p>'
+            % (escape(ui.get("voice_yes", "")), escape(source), escape(ui.get("voice_source", "")))
+        )
+    return '<p class="voice-line">%s</p>' % escape(ui.get("voice_unknown", ""))
+
+
 def tools_list_html(ui, lang="ar"):
     """بطاقات: شعار محلي + اسم (بوسم en/ltr) + وصف بلغة الصفحة + زر نصي واضح."""
     descs = tool_texts.TOOL_DESCS.get(lang) or tool_texts.TOOL_DESCS["en"]
@@ -217,9 +253,18 @@ def tools_list_html(ui, lang="ar"):
             '    <h3><span lang="en" dir="ltr">%s</span></h3>\n'
             '    %s\n'
             '    <p>%s</p>\n'
+            '    %s\n'
             '    <p><a class="contact-link" href="%s" rel="noopener">%s</a></p>\n'
             '  </li>'
-            % (icon_html, name, vendor_html, desc, url, ui.get("tools_open", "Open"))
+            % (
+                icon_html,
+                name,
+                vendor_html,
+                desc,
+                _voice_line(ui, name),
+                url,
+                ui.get("tools_open", "Open"),
+            )
         )
     return '<ul class="tool-cards">\n' + '\n'.join(rows) + '\n</ul>'
 
@@ -371,6 +416,25 @@ def _search_form(ui, lang, prefix="h", extra_class=""):
             escape(ui.get("search_label", "")),
             radios,
         )
+    )
+
+
+def _share_links(mode, lang, page_key, base_url, title, ui):
+    """روابط مشاركة الصفحة الحالية (واتساب، تليجرام، بريد، X)."""
+    import urllib.parse
+
+    page = absolute_url(base_url, mode, lang, page_key)
+    quoted = urllib.parse.quote(page)
+    text = urllib.parse.quote(title or "")
+    items = [
+        ("share_wa", "https://wa.me/?text=" + urllib.parse.quote("%s %s" % (title or "", page))),
+        ("share_tg", "https://t.me/share/url?url=%s&text=%s" % (quoted, text)),
+        ("share_mail", "mailto:?subject=%s&body=%s" % (text, quoted)),
+        ("share_x", "https://twitter.com/intent/tweet?url=%s&text=%s" % (quoted, text)),
+    ]
+    return "\n".join(
+        '      <li><a href="%s" rel="noopener" target="_blank">%s</a></li>' % (escape(href), escape(ui.get(key, "")))
+        for key, href in items
     )
 
 
@@ -625,9 +689,14 @@ def render_page(
         "{{SEARCHGO}}": ui.get("search_go", ""),
         "{{SEARCHFORM}}": _search_form(ui, lang, "h"),
         "{{SEARCHFORM_FOOTER}}": _search_form(ui, lang, "f", "footer-search"),
+        "{{SHARELABEL}}": ui.get("share_label", ""),
+        "{{SHARELINKS}}": _share_links(mode, lang, page_key, base_url, page.get("title", ""), ui),
+        "{{COPYLINK}}": ui.get("copy_link", ""),
+        "{{COPYDONE}}": ui.get("copy_done", ""),
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
     }
+    html = html.replace("</body>", '<script src="/assets/share.js" defer></script>\n</body>')
     if page_key == "chat":
         html = html.replace("</body>", '<script src="/assets/voice.js" defer></script>\n</body>')
     for token, value in replacements.items():
