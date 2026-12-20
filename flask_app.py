@@ -924,6 +924,10 @@ def search_page(lang):
     ui["_action_base"] = ""
     query = (request.args.get("q") or "").strip()[:120]
     mode = (request.args.get("mode") or "site").strip()
+    engine = (request.args.get("engine") or "duckduckgo").strip()
+    if engine not in {key for key, _n, _b in search_mod.ENGINES}:
+        engine = "duckduckgo"
+    all_engines = request.args.get("all") == "1"
     if mode not in ("site", "web", "ai"):
         mode = "site"
     site_results = []
@@ -953,7 +957,18 @@ def search_page(lang):
     override = {
         "title": "%s — %s" % (ui.get("search_h1", ""), ui.get("site_name", "")),
         "description": ui.get("search_lead", ""),
-        "body": search_mod.page_body(ui, query, site_results, web_results, source, mode=mode, ai_answer=ai_answer, ai_error=ai_error),
+        "body": search_mod.page_body(
+            ui,
+            query,
+            site_results,
+            web_results,
+            source,
+            mode=mode,
+            ai_answer=ai_answer,
+            ai_error=ai_error,
+            engine=engine,
+            all_engines=all_engines,
+        ),
     }
     conn = _conn()
     try:

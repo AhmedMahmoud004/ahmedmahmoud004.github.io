@@ -3,6 +3,8 @@
 
 SEARCH_UI = {
     "ar": {
+        "search_engine_label": "محرك البحث",
+        "search_all_engines": "ابحث في كل المحركات",
         "search_mode_site": "في الموقع",
         "search_mode_web": "في الويب",
         "search_mode_ai": "اسأل الذكاء الاصطناعي",
@@ -23,6 +25,8 @@ SEARCH_UI = {
         "search_this": "ابحث عن هذا في الويب",
     },
     "en": {
+        "search_engine_label": "Search engine",
+        "search_all_engines": "Search all engines",
         "search_mode_site": "On this site",
         "search_mode_web": "On the web",
         "search_mode_ai": "Ask the AI",
@@ -43,6 +47,8 @@ SEARCH_UI = {
         "search_this": "Search the web for this",
     },
     "fr": {
+        "search_engine_label": "Moteur de recherche",
+        "search_all_engines": "Rechercher dans tous les moteurs",
         "search_mode_site": "Sur ce site",
         "search_mode_web": "Sur le web",
         "search_mode_ai": "Demander à l'IA",
@@ -63,6 +69,8 @@ SEARCH_UI = {
         "search_this": "Rechercher ceci sur le web",
     },
     "es": {
+        "search_engine_label": "Motor de búsqueda",
+        "search_all_engines": "Buscar en todos los motores",
         "search_mode_site": "En este sitio",
         "search_mode_web": "En la web",
         "search_mode_ai": "Preguntar a la IA",
@@ -83,6 +91,8 @@ SEARCH_UI = {
         "search_this": "Buscar esto en la web",
     },
     "de": {
+        "search_engine_label": "Suchmaschine",
+        "search_all_engines": "In allen Suchmaschinen suchen",
         "search_mode_site": "Auf dieser Website",
         "search_mode_web": "Im Web",
         "search_mode_ai": "Die KI fragen",
@@ -103,6 +113,8 @@ SEARCH_UI = {
         "search_this": "Dies im Web suchen",
     },
     "tr": {
+        "search_engine_label": "Arama motoru",
+        "search_all_engines": "Tüm motorlarda ara",
         "search_mode_site": "Bu sitede",
         "search_mode_web": "Webde",
         "search_mode_ai": "Yapay zekâya sor",

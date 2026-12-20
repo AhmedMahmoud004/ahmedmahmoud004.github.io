@@ -10,6 +10,19 @@ from html import escape, unescape
 import articles
 import db
 
+ENGINES = [
+    ("google", "Google", "https://www.google.com/search?q="),
+    ("bing", "Bing", "https://www.bing.com/search?q="),
+    ("duckduckgo", "DuckDuckGo", "https://duckduckgo.com/?q="),
+    ("yandex", "Yandex", "https://yandex.com/search/?text="),
+    ("brave", "Brave", "https://search.brave.com/search?q="),
+    ("startpage", "Startpage", "https://www.startpage.com/sp/search?query="),
+    ("ecosia", "Ecosia", "https://www.ecosia.org/search?q="),
+    ("qwant", "Qwant", "https://www.qwant.com/?q="),
+    ("mojeek", "Mojeek", "https://www.mojeek.com/search?q="),
+    ("searxng", "SearXNG", "https://searx.be/search?q="),
+]
+
 SITE_PAGES = (
     "home",
     "about",
@@ -205,7 +218,7 @@ def _plain_md(text):
     return text.strip()
 
 
-def _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error):
+def _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error, engine="duckduckgo", all_engines=False):
     if mode == "ai":
         if not query:
             return ""
@@ -222,12 +235,42 @@ def _results(ui, query, site_results, web_results, web_source, mode, ai_answer, 
             )
         return '<p class="notice">%s</p>' % escape(ai_error or ui.get("search_web_unavailable", ""))
     if mode == "web":
+        if all_engines:
+            return '<h2>%s</h2>\n%s' % (
+                escape(ui.get("search_all_engines", "")),
+                engine_links(ui, query, engine, True),
+            )
         out = results_html(ui, query, [], web_results, web_source)
-        return out.replace("<h2>%s</h2>" % escape(ui.get("search_site_heading", "")), "")
+        out = out.replace("<h2>%s</h2>" % escape(ui.get("search_site_heading", "")), "")
+        return out + engine_links(ui, query, engine)
     return results_html(ui, query, site_results, [], web_source).split('<h2>%s</h2>' % escape(ui.get("search_web_heading", "")))[0]
 
 
-def page_body(ui, query="", site_results=None, web_results=None, web_source=None, mode="site", ai_answer="", ai_error=""):
+def engine_options(selected="duckduckgo"):
+    out = []
+    for key, name, _base in ENGINES:
+        mark = " selected" if key == selected else ""
+        out.append('<option value="%s"%s>%s</option>' % (escape(key), mark, escape(name)))
+    return "".join(out)
+
+
+def engine_links(ui, query, selected="duckduckgo", all_engines=False):
+    quoted = urllib.parse.quote(query or "")
+    if all_engines:
+        chosen = ENGINES
+    else:
+        chosen = [item for item in ENGINES if item[0] == selected] or ENGINES[:1]
+    parts = ['<ul class="tool-actions">']
+    for _key, name, base in chosen:
+        parts.append(
+            '  <li><a href="%s%s" rel="noopener" target="_blank">%s: %s</a></li>'
+            % (escape(base), escape(quoted), escape(ui.get("search_web_open", "")), escape(name))
+        )
+    parts.append("</ul>")
+    return "\n".join(parts)
+
+
+def page_body(ui, query="", site_results=None, web_results=None, web_source=None, mode="site", ai_answer="", ai_error="", engine="duckduckgo", all_engines=False):
     site_results = site_results or []
     web_results = web_results or []
     parts = [
@@ -241,10 +284,15 @@ def page_body(ui, query="", site_results=None, web_results=None, web_source=None
         % escape(query),
         "  </p>",
         '  <p id="search-help" class="hint">%s</p>' % escape(ui.get("search_hint", "")),
-        '  <p><button type="submit">%s</button></p>' % escape(ui.get("search_go", "")),
+        '  <p>',
+        '    <label for="search-engine">%s</label>' % escape(ui.get("search_engine_label", "")),
+        '    <select id="search-engine" name="engine">%s</select>' % engine_options(engine),
+        "  </p>",
+        '  <p><button type="submit">%s</button>' % escape(ui.get("search_go", "")),
+        '  <button type="submit" name="all" value="1">%s</button></p>' % escape(ui.get("search_all_engines", "")),
         "</form>",
         '<div id="search-results" role="region" aria-live="polite" tabindex="-1">',
-        _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error),
+        _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error, engine, all_engines),
         "</div>",
     ]
     return "\n".join(parts)
