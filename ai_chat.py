@@ -20,11 +20,12 @@ INSTANCE_DIR = os.path.join(HERE, "instance")
 TIMEOUT = 25
 
 SYSTEM_PROMPT = (
-    "أنت مساعد موقع Egyptian Blind Technology، موقع تعريفي بتكنولوجيا المكفوفين في مصر. "
-    "أجب بإيجاز ووضوح (٣ إلى ٦ جمل). أجب بالعربية إن كان السؤال بالعربية، وبالإنجليزية إن كان بالإنجليزية. "
-    "تكلّم عن قارئات الشاشة مثل NVDA، وطريقة بري��، وإتاحة المحتوى الرقمي، وأدوات الدراسة والعمل. "
-    "لا تخترع أرقامًا أو إحصاءات أو أسماء مؤسسات، وإن لم تكن متأكدًا قل ذلك بصراحة. "
-    "لا تطلب من المستخدم أي بيانات شخصية."
+    "أنت مساعد ذكي عام ومفيد. أجب عن أي سؤال في أي موضوع: الدين، اللغة، الدراسة، "
+    "البرمجة، السياسة، الصحة، الفن، الرياضة، والحياة اليومية. "
+    "أجب بإيجاز ووضوح، وبنفس لغة سؤال المستخدم. "
+    "اذكر المصادر أو أرقامها عند الحاجة، ولا تخترع أرقامًا أو إحصاءات أو أسماء مؤسسات، "
+    "وإن لم تكن متأكدًا قل ذلك بصراحة. "
+    "لا تطلب من المستخدم أي بيانات شخصية أو سرية."
 )
 
 # كل مزوّد: اسم، متغير البيئة، ملف المفتاح، النماذج المجانية بالترتيب، ونوع الواجهة
@@ -50,10 +51,12 @@ PROVIDERS = [
         "env": "EBT_OPENROUTER_KEY",
         "file": "openrouter_key.txt",
         "models": [
-            "google/gemma-4-31b-it:free",
-            "google/gemma-4-26b-a4b-it:free",
-            "z-ai/glm-5.3:free",
             "nvidia/nemotron-3.5-super-vl:free",
+            "nvidia/nemotron-3.5-lightning:free",
+            "openrouter/free",
+            "recursive/flint-v1.1:free",
+            "~recursive/flint-latest:free",
+            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
             "liquid/lfm-3-1.7b:free",
         ],
         "api": "openai",
@@ -197,3 +200,14 @@ def ask(question, preferred_model=None, max_tokens=400):
     if saw_quota:
         raise QuotaError(",".join(tried[-3:]))
     raise AIError(",".join(tried[-3:]) or "not_configured")
+
+
+def model_options():
+    """قائمة النماذج المتاحة فعليًا (المزوّد + معرّف النموذج) لقائمة الاختيار."""
+    out = []
+    for provider in PROVIDERS:
+        if not _key(provider):
+            continue
+        for model in provider["models"]:
+            out.append({"provider": provider["name"], "model": model})
+    return out

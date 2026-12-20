@@ -29,6 +29,8 @@ PAGE_FILES = {
     "tools": "tools.html",
     "learn": "learn-code.html",
     "source": "source.html",
+    "resources": "resources.html",
+    "translate": "translate.html",
     "contact": "contact.html",
 }
 

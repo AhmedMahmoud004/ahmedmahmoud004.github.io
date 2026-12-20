@@ -1935,3 +1935,26 @@ for _code, _extra in _ARTICLES_UI.items():
     if _code not in UI:
         UI[_code] = dict(UI["en"])
     UI[_code].update(_extra)
+
+from ui_extra4 import ASSISTANT_UI as _ASSISTANT_UI  # noqa: E402
+
+for _code, _extra in _ASSISTANT_UI.items():
+    if _code not in UI:
+        UI[_code] = dict(UI["en"])
+    UI[_code].update(_extra)
+
+from ui_extra5 import VOICE_UI as _VOICE_UI  # noqa: E402
+
+for _code, _extra in _VOICE_UI.items():
+    if _code not in UI:
+        UI[_code] = dict(UI["en"])
+    UI[_code].update(_extra)
+
+from ui_extra6 import PAGES_UI as _PAGES_UI  # noqa: E402
+
+for _code, _extra in _PAGES_UI.items():
+    if _code not in UI:
+        UI[_code] = dict(UI["en"])
+    UI[_code].update(_extra)
+    UI[_code]["nav_resources"] = _extra["res_nav"]
+    UI[_code]["nav_translate"] = _extra["tr_nav"]

@@ -22,6 +22,9 @@ from flask import Flask, Response, abort, redirect, request, session
 from markupsafe import escape
 
 import ai_chat
+import resources as resources_mod
+import translate_engine
+import translate_page
 import articles
 import db
 import mailer
@@ -193,6 +196,14 @@ def _ui(lang):
         conn.close()
 
 
+def _model_select_html(ui):
+    options = ['<option value="auto">%s</option>' % escape(ui.get("model_auto", "Automatic"))]
+    for item in ai_chat.model_options():
+        label = "%s — %s" % (item["provider"], item["model"])
+        options.append('<option value="%s">%s</option>' % (escape(item["model"]), escape(label)))
+    return "".join(options)
+
+
 def _chat_form(lang, ui, question="", error=""):
     error_html = (
         '<p class="form-error" role="alert">%s</p>' % escape(error) if error else ""
@@ -203,15 +214,35 @@ def _chat_form(lang, ui, question="", error=""):
     <label for="q">%s</label>
     <textarea id="q" name="q" rows="3" required maxlength="1000" aria-describedby="q-help">%s</textarea>
   </p>
+  <p>
+    <label for="model">%s</label>
+    <select id="model" name="model">%s</select>
+  </p>
   <p id="q-help" class="hint">%s</p>
   <p><button type="submit">%s</button></p>
-</form>""" % (
+</form>
+<p class="voice-tools">
+  <button type="button" id="voice-listen" aria-pressed="false" aria-disabled="true" disabled
+          data-unsupported="%s" data-listening="%s" data-heard="%s">%s</button>
+  <button type="button" id="voice-speak" aria-pressed="false" aria-disabled="true" disabled
+          data-unsupported="%s" data-empty="%s">%s</button>
+</p>
+<p id="voice-status" class="hint" role="status" aria-live="polite"></p>""" % (
         lang,
         error_html,
         escape(ui["chat_label"]),
         escape(question),
+        escape(ui.get("model_label", "Model")),
+        _model_select_html(ui),
         escape(ui["chat_limit_note"]),
         escape(ui["chat_send"]),
+        escape(ui.get("voice_unsupported", "")),
+        escape(ui.get("voice_listen", "")),
+        escape(ui.get("voice_listen", "")),
+        escape(ui.get("voice_listen", "Speak")),
+        escape(ui.get("voice_unsupported", "")),
+        escape(ui.get("chat_empty", "")),
+        escape(ui.get("voice_speak", "Listen")),
     )
 
 
@@ -277,7 +308,8 @@ def chat_post(lang):
         answer = _answer_block(ui, ui["chat_quota"], error=True)
     else:
         try:
-            reply = ai_chat.ask(question)["text"]
+            chosen = (request.form.get("model") or "").strip()
+            reply = ai_chat.ask(question, preferred_model=None if chosen in ("", "auto") else chosen)["text"]
             answer = _answer_block(ui, reply)
         except ai_chat.QuotaError:
             answer = _answer_block(ui, ui["chat_quota"], error=True)
@@ -341,13 +373,131 @@ def source_code(lang):
 
 # ---------------- صفحة الأدوات ----------------
 
+# ---------------- صفحة المصادر ----------------
+
+@app.route("/<lang>/resources", methods=["GET"])
+def resources_page(lang):
+    if lang not in _langs():
+        abort(404)
+    return _render(lang, "resources")
+
+
+# ---------------- صفحة الترجمة ----------------
+
+TR_LIMIT_PER_HOUR = 30
+TR_DAILY_CAP = 300
+
+
+def _tr_conn():
+    os.makedirs(INSTANCE_DIR, exist_ok=True)
+    conn = sqlite3.connect(LIMITS_DB)
+    conn.execute("CREATE TABLE IF NOT EXISTS translate_hits (ip TEXT NOT NULL, ts REAL NOT NULL)")
+    return conn
+
+
+def _tr_check(ip):
+    now = time.time()
+    conn = _tr_conn()
+    try:
+        in_hour = conn.execute(
+            "SELECT COUNT(*) FROM translate_hits WHERE ip = ? AND ts > ?", (ip, now - 3600)
+        ).fetchone()[0]
+        in_day = conn.execute(
+            "SELECT COUNT(*) FROM translate_hits WHERE ts > ?", (now - 86400,)
+        ).fetchone()[0]
+        if in_day >= TR_DAILY_CAP or in_hour >= TR_LIMIT_PER_HOUR:
+            return False
+        conn.execute("INSERT INTO translate_hits (ip, ts) VALUES (?, ?)", (ip, now))
+        conn.execute("DELETE FROM translate_hits WHERE ts < ?", (now - 86400,))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def _tr_render(lang, ui, **kwargs):
+    kwargs.setdefault("form", {})
+    kwargs["form"] = dict(kwargs["form"], lang=lang)
+    override = translate_page.page_override(ui, lang, **kwargs)
+    return _render_override(lang, override)
+
+
+def _render_override(lang, override, status=200):
+    conn = _conn()
+    try:
+        html = renderer.render_page(
+            conn,
+            lang,
+            "translate",
+            BASE_URL,
+            mode="app",
+            css_href=CSS,
+            favicon_href=FAVICON,
+            page_override=override,
+        )
+    finally:
+        conn.close()
+    return _html(html, status=status, max_age=0, lang=lang)
+
+
+@app.route("/<lang>/translate", methods=["GET"])
+def translate_get(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    return _tr_render(lang, ui, target="en" if lang == "ar" else "ar")
+
+
+@app.route("/<lang>/translate", methods=["POST"])
+def translate_post(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    action = (request.form.get("action") or "text").strip()
+    target = (request.form.get("target") or "en").strip()
+    if target not in translate_engine.LANGUAGE_CODES:
+        target = "en"
+    source = (request.form.get("source") or "auto").strip()
+    if source != "auto" and source not in translate_engine.LANGUAGE_CODES:
+        source = "auto"
+    form = {"text": (request.form.get("text") or "").strip(),
+            "url": (request.form.get("url") or "").strip(),
+            "source": source, "target": target}
+
+    if action == "page":
+        url = form["url"]
+        if not (url.startswith("http://") or url.startswith("https://")):
+            return _tr_render(lang, ui, form=form, error=ui.get("tr_bad_url", ""), target=target)
+        link = translate_engine.google_page_link(url, target)
+        return _tr_render(lang, ui, form=form, page_link=link, target=target)
+
+    text = form["text"]
+    if not text:
+        return _tr_render(lang, ui, form=form, error=ui.get("tr_empty", ""), target=target)
+    if len(text) > translate_engine.MAX_CHARS:
+        return _tr_render(lang, ui, form=form, error=ui.get("tr_too_long", ""), target=target)
+    if not _tr_check(_client_ip()):
+        return _tr_render(lang, ui, form=form, error=ui.get("chat_quota", ""), target=target)
+    try:
+        result, provider = translate_engine.translate(text, source, target)
+        return _tr_render(lang, ui, form=form, result=result, provider=provider, target=target)
+    except Exception:
+        fallback = "https://translate.google.com/?sl=%s&tl=%s&text=%s&op=translate" % (
+            "auto" if source == "auto" else source,
+            target,
+            urllib.parse.quote(text[:2000]),
+        )
+        return _tr_render(lang, ui, form=form, error=ui.get("tr_fallback", ""), google_link=fallback, target=target)
+
+
 @app.route("/<lang>/tools", methods=["GET"])
 def tools(lang):
     if lang not in _langs():
         abort(404)
     ui = _ui(lang)
     ui["_lang"] = lang
-    return _render(lang, "tools", extras={"chat_form": _chat_form(lang, ui)})
+    note = '<p class="hint">%s</p>' % escape(ui.get("tools_voice_note", ""))
+    return _render(lang, "tools", extras={"chat_form": note + "\n" + _chat_form(lang, ui)})
 
 
 @app.route("/<lang>/tools", methods=["POST"])
@@ -378,7 +528,8 @@ def tools_post(lang):
         answer = _answer_block(ui, ui["chat_quota"], error=True)
     else:
         try:
-            answer = _answer_block(ui, ai_chat.ask(question)["text"])
+            chosen = (request.form.get("model") or "").strip()
+            answer = _answer_block(ui, ai_chat.ask(question, preferred_model=None if chosen in ("", "auto") else chosen)["text"])
         except ai_chat.QuotaError:
             answer = _answer_block(ui, ui["chat_quota"], error=True)
         except ai_chat.AIError:
@@ -852,3 +1003,5 @@ def admin_article_delete(article_id):
         articles.delete_article(article_id)
         return redirect("/admin?deleted=1")
     return _admin_html(articles.delete_confirm(article, _csrf()))
+
+

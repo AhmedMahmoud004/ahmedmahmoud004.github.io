@@ -7,9 +7,12 @@
 import datetime
 import json
 import re
+from html import escape
 
 import db
 import learn
+import resources as resources_page_mod
+import translate_page as translate_page_mod
 import site_names
 import source
 import tool_texts
@@ -76,15 +79,19 @@ BASE_TEMPLATE = """<!DOCTYPE html>
     <ul class="site-links">
 {{SITELINKS}}
     </ul>
+    <p class="footer-translate">{{FOOTTRLABEL}}</p>
+    <ul class="site-links translate-links">
+{{TRANSFOLINKS}}
+    </ul>
   </div>
 </footer>
 </body>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "source", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "translate", "source", "contact"]
 
-SLUGS = {"learn": "learn-code", "source": "source"}
+SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate"}
 
 TOOLS = [
     ("ChatGPT", "OpenAI", "https://chatgpt.com/", "chatgpt.svg", "Conversational assistant for writing, coding and questions."),
@@ -303,6 +310,27 @@ def trim_html(html):
     return protected
 
 
+FOOTER_TRANSLATE_TARGETS = [("ar", "العربية"), ("en", "English"), ("fr", "Français"), ("es", "Español")]
+
+
+def _translate_links(mode, lang, page_key, base_url):
+    """روابط «ترجم هذه الصفحة» في الفوتر: جوجل ترجمة على الصفحة الحالية نفسها."""
+    import urllib.parse
+
+    target_url = absolute_url(base_url, mode, lang, page_key)
+    items = []
+    for code, label in FOOTER_TRANSLATE_TARGETS:
+        query = urllib.parse.urlencode(
+            {"sl": "auto", "tl": code, "u": target_url}, quote_via=urllib.parse.quote
+        )
+        link = "https://translate.google.com/translate?" + query
+        items.append(
+            '      <li><a href="%s" rel="noopener" target="_blank">%s</a></li>'
+            % (escape(link), escape(label))
+        )
+    return "\n".join(items)
+
+
 def page_url(mode, lang, page_key):
     """مسار الصفحة داخل الموقع: نسبي من جذر الموقع."""
     if page_key == "home":
@@ -432,7 +460,10 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    page = page_override or db.page(conn, lang, page_key)
+    if page_key in ("resources", "translate") and page_override is None:
+        page = {"title": "", "description": "", "body": ""}
+    else:
+        page = page_override or db.page(conn, lang, page_key)
     site_name = site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)
     page = {
         "title": page["title"]
@@ -450,12 +481,33 @@ def render_page(
     email = db.setting(conn, "email")
     nav_pages = NAV_PAGES
 
+    if page_key == "resources" and page_override is None:
+        page = {
+            "title": "%s — %s" % (ui.get("res_h1", ""), site_name),
+            "description": ui.get("res_lead", ""),
+            "body": resources_page_mod.page_body(ui),
+        }
+    if page_key == "translate" and page_override is None:
+        _action_base = base_url.rstrip("/")
+        page = {
+            "title": "%s — %s" % (ui.get("tr_h1", ""), site_name),
+            "description": ui.get("tr_lead", ""),
+            "body": translate_page_mod.page_body(ui, form={"lang": lang, "_action_base": _action_base}),
+        }
     body_html = _fill_links(page["body"], mode, lang, email).strip()
     body_html = body_html.replace("{tools_list}", tools_list_html(ui, lang))
     body_html = body_html.replace("{task_heading}", ui.get("task_heading", ""))
     for key, value in (extras or {}).items():
         body_html = body_html.replace("{%s}" % key, str(value))
 
+    if page_key == "chat" and ui.get("chat_lead"):
+        body_html = re.sub(
+            r'<p class="lead">.*?</p>',
+            '<p class="lead">%s</p>' % ui["chat_lead"],
+            body_html,
+            count=1,
+            flags=re.S,
+        )
     if page_key in ("chat", "tools"):
         _notice = ui.get("chat_privacy", "")
         if _notice:
@@ -504,7 +556,11 @@ def render_page(
         "{{FOOTNOTE}}": ui["footer_note"],
         "{{FOOTCONTACT}}": ui["footer_contact"],
         "{{SITELINKS}}": site_links(lang),
+        "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
+        "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
     }
+    if page_key == "chat":
+        html = html.replace("</body>", '<script src="/assets/voice.js" defer></script>\n</body>')
     for token, value in replacements.items():
         html = html.replace(token, value)
     return trim_html(html)

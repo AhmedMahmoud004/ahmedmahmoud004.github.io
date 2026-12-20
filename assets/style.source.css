@@ -717,3 +717,24 @@ a.mail {
 .form-notice:empty { display: none; }
 .form-notice { border-inline-start: 6px solid #1f7a3f; padding: 0.5rem 1rem; font-weight: 700; }
 button.danger { background: #8a1c1c; border-color: #8a1c1c; }
+
+/* أزرار الصوت في صفحة المساعد */
+.voice-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0 0.5rem;
+}
+.voice-tools button {
+  min-height: 48px;
+  padding: 0.6rem 1.4rem;
+  font-size: 1.05rem;
+}
+.voice-tools button[aria-pressed="true"] {
+  outline: 3px solid #0b4a8f;
+  outline-offset: 2px;
+}
+.voice-tools button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
