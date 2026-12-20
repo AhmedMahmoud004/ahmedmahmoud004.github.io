@@ -290,6 +290,29 @@ def learn_code(lang):
     return _html(html, lang=lang)
 
 
+# ---------------- كود المشروع ----------------
+
+@app.route("/<lang>/source", methods=["GET"])
+def source_code(lang):
+    if lang not in _langs():
+        abort(404)
+    conn = _conn()
+    try:
+        html = renderer.render_page(
+            conn,
+            lang,
+            "source",
+            BASE_URL,
+            mode="app",
+            css_href=CSS,
+            favicon_href=FAVICON,
+            page_override=renderer.source_page(lang),
+        )
+    finally:
+        conn.close()
+    return _html(html, lang=lang)
+
+
 # ---------------- صفحة الأدوات ----------------
 
 @app.route("/<lang>/tools", methods=["GET"])

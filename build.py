@@ -27,6 +27,7 @@ PAGE_FILES = {
     "chat": "chat.html",
     "tools": "tools.html",
     "learn": "learn-code.html",
+    "source": "source.html",
     "contact": "contact.html",
 }
 
@@ -103,7 +104,13 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
                 favicon_href=FAVICON,
                 today=today,
                 extras=_extras(conn, code, page_key),
-                page_override=renderer.learn_page(code) if page_key == "learn" else None,
+                page_override=(
+                    renderer.learn_page(code)
+                    if page_key == "learn"
+                    else renderer.source_page(code)
+                    if page_key == "source"
+                    else None
+                ),
             )
             with open(os.path.join(lang_dir, filename), "w", encoding="utf-8") as fh:
                 fh.write(html)

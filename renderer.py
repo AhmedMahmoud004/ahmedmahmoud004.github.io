@@ -9,6 +9,7 @@ import json
 
 import db
 import learn
+import source
 import tool_texts
 
 BASE_TEMPLATE = """<!DOCTYPE html>
@@ -70,15 +71,18 @@ BASE_TEMPLATE = """<!DOCTYPE html>
     <p><span lang="en" dir="ltr">Egyptian Blind Technology</span> — {{TAGLINE}}</p>
     <p>{{FOOTNOTE}}</p>
     <p><a href="{{CONTACT}}">{{FOOTCONTACT}}</a></p>
+    <ul class="site-links">
+{{SITELINKS}}
+    </ul>
   </div>
 </footer>
 </body>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "source", "contact"]
 
-SLUGS = {"learn": "learn-code"}
+SLUGS = {"learn": "learn-code", "source": "source"}
 
 TOOLS = [
     ("ChatGPT", "OpenAI", "https://chatgpt.com/", "chatgpt.svg", "Conversational assistant for writing, coding and questions."),
@@ -92,6 +96,45 @@ TOOLS = [
     ("Poe", "", "https://poe.com/", "poe.webp", "One place to try several models."),
     ("HuggingChat", "Hugging Face", "https://huggingface.co/chat/", "huggingface.svg", "Chat with open models from Hugging Face."),
 ]
+
+
+def site_links(lang):
+    """روابط المواقع الثلاثة في الفوتر، بنص واضح لكل رابط."""
+    data = source.SOURCE.get(lang) or source.SOURCE["en"]
+    rows = [
+        ("%s" % source.WORDPRESS, data["f_wp"]),
+        ("%s" % source.REPO, data["f_repo"]),
+        ("%s" % source.APP, data["f_app"]),
+    ]
+    return "\n".join(
+        '      <li><a href="%s" rel="noopener">%s</a></li>' % (href, label)
+        for href, label in rows
+    )
+
+
+def source_page(lang):
+    """صفحة كود المشروع: مفتوح المصدر + المستودع + بنية المشروع."""
+    data = source.SOURCE.get(lang) or source.SOURCE["en"]
+    items = "\n".join(
+        "  <h3>%s</h3>\n  <p>%s</p>" % (head, text) for head, text in data["items"]
+    )
+    body = (
+        "<h1>%s</h1>\n"
+        '<p class="lead">%s</p>\n'
+        "<h2>%s</h2>\n"
+        '<p><a class="contact-link" href="%s" rel="noopener"><span lang="en" dir="ltr">%s</span></a></p>\n'
+        "<h2>%s</h2>\n%s"
+        % (
+            data["nav"],
+            data["intro"],
+            data["repo_line"].rstrip(":："),
+            source.REPO,
+            source.REPO,
+            data["structure_title"],
+            items,
+        )
+    )
+    return {"title": data["title"], "description": data["desc"], "body": body}
 
 
 def code_blocks_html(lang):
@@ -203,7 +246,12 @@ def _nav_items(languages, ui, mode, lang, page_key, nav_pages):
     items = []
     for key in nav_pages:
         current = ' aria-current="page"' if key == page_key else ""
-        label = ui.get("nav_" + key) or learn.LEARN.get(lang, {}).get("nav", key)
+        label = (
+            ui.get("nav_" + key)
+            or learn.LEARN.get(lang, {}).get("nav")
+            or source.SOURCE.get(lang, {}).get("nav")
+            or key
+        )
         items.append(
             '          <li><a href="%s"%s>%s</a></li>' % (page_url(mode, lang, key), current, label)
         )
@@ -305,6 +353,7 @@ def render_page(
         "{{TAGLINE}}": ui["brand_tagline"],
         "{{FOOTNOTE}}": ui["footer_note"],
         "{{FOOTCONTACT}}": ui["footer_contact"],
+        "{{SITELINKS}}": site_links(lang),
     }
     for token, value in replacements.items():
         html = html.replace(token, value)
@@ -382,7 +431,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "about", "learn", "chat", "tools", "contact"):
+    for page_key in ("home", "about", "learn", "chat", "tools", "source", "contact"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")

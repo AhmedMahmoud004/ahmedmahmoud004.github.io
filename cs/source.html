@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="cs" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kód projektu — Egyptian Blind Technology</title>
+<meta name="description" content="Kód webu je otevřený: repozitář na GitHubu a struktura projektu: aplikace Flask, překlady v SQLite a build skript.">
+<meta name="author" content="Egyptian Blind Technology">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ahmedmahmoud004.github.io/cs/source.html">
+<link rel="alternate" hreflang="ar" href="https://ahmedmahmoud004.github.io/ar/source.html">
+<link rel="alternate" hreflang="en" href="https://ahmedmahmoud004.github.io/en/source.html">
+<link rel="alternate" hreflang="fr" href="https://ahmedmahmoud004.github.io/fr/source.html">
+<link rel="alternate" hreflang="fa" href="https://ahmedmahmoud004.github.io/fa/source.html">
+<link rel="alternate" hreflang="es" href="https://ahmedmahmoud004.github.io/es/source.html">
+<link rel="alternate" hreflang="tr" href="https://ahmedmahmoud004.github.io/tr/source.html">
+<link rel="alternate" hreflang="he" href="https://ahmedmahmoud004.github.io/he/source.html">
+<link rel="alternate" hreflang="zh" href="https://ahmedmahmoud004.github.io/zh/source.html">
+<link rel="alternate" hreflang="ko" href="https://ahmedmahmoud004.github.io/ko/source.html">
+<link rel="alternate" hreflang="sw" href="https://ahmedmahmoud004.github.io/sw/source.html">
+<link rel="alternate" hreflang="cs" href="https://ahmedmahmoud004.github.io/cs/source.html">
+<link rel="alternate" hreflang="it" href="https://ahmedmahmoud004.github.io/it/source.html">
+<link rel="alternate" hreflang="x-default" href="https://ahmedmahmoud004.github.io/ar/source.html">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Egyptian Blind Technology">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Kód projektu — Egyptian Blind Technology">
+<meta property="og:description" content="Kód webu je otevřený: repozitář na GitHubu a struktura projektu: aplikace Flask, překlady v SQLite a build skript.">
+<meta property="og:url" content="https://ahmedmahmoud004.github.io/cs/source.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Kód projektu — Egyptian Blind Technology">
+<meta name="twitter:description" content="Kód webu je otevřený: repozitář na GitHubu a struktura projektu: aplikace Flask, překlady v SQLite a build skript.">
+<meta name="theme-color" content="#0b2f5e">
+<link rel="stylesheet" href="/assets/style.css?v=0ecf3202">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Kód projektu — Egyptian Blind Technology",
+  "url": "https://ahmedmahmoud004.github.io/cs/source.html",
+  "inLanguage": "cs",
+  "description": "Kód webu je otevřený: repozitář na GitHubu a struktura projektu: aplikace Flask, překlady v SQLite a build skript.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Egyptian Blind Technology",
+    "url": "https://ahmedmahmoud004.github.io/",
+    "inLanguage": [
+      "ar",
+      "en",
+      "fr",
+      "fa",
+      "es",
+      "tr",
+      "he",
+      "zh",
+      "ko",
+      "sw",
+      "cs",
+      "it"
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Přejít na hlavní obsah</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <p class="brand">
+      <a href="/cs/"><span lang="en" dir="ltr">Egyptian Blind Technology</span></a>
+    </p>
+    <div class="header-navs">
+      <nav class="site-nav" aria-label="Hlavní nabídka">
+        <ul>
+          <li><a href="/cs/">Úvod</a></li>
+          <li><a href="/cs/about.html">O webu</a></li>
+          <li><a href="/cs/learn-code.html">Naučit se programovat</a></li>
+          <li><a href="/cs/chat.html">Asistent</a></li>
+          <li><a href="/cs/tools.html">Nástroje AI</a></li>
+          <li><a href="/cs/source.html" aria-current="page">Naučit se programovat</a></li>
+          <li><a href="/cs/contact.html">Kontakt</a></li>
+        </ul>
+      </nav>
+      <details class="lang-switch">
+        <summary>Zvolte jazyk</summary>
+        <ul>
+          <li><a href="/ar/source.html" hreflang="ar" lang="ar">العربية</a></li>
+          <li><a href="/en/source.html" hreflang="en" lang="en">English</a></li>
+          <li><a href="/fr/source.html" hreflang="fr" lang="fr">Français</a></li>
+          <li><a href="/fa/source.html" hreflang="fa" lang="fa">فارسی</a></li>
+          <li><a href="/es/source.html" hreflang="es" lang="es">Español</a></li>
+          <li><a href="/tr/source.html" hreflang="tr" lang="tr">Türkçe</a></li>
+          <li><a href="/he/source.html" hreflang="he" lang="he">עברית</a></li>
+          <li><a href="/zh/source.html" hreflang="zh" lang="zh">中文</a></li>
+          <li><a href="/ko/source.html" hreflang="ko" lang="ko">한국어</a></li>
+          <li><a href="/sw/source.html" hreflang="sw" lang="sw">Kiswahili</a></li>
+          <li><a href="/cs/source.html" hreflang="cs" lang="cs" aria-current="true">Čeština</a> <span class="visually-hidden">(Současný jazyk)</span></li>
+          <li><a href="/it/source.html" hreflang="it" lang="it">Italiano</a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="wrap">
+<h1>Kód projektu</h1>
+<p class="lead">Kód tohoto webu je otevřený a lze ho číst i použít. Projekt je napsaný v Pythonu a běží ve dvou verzích z jednoho zdroje: aplikace Flask na PythonAnywhere a statické stránky na GitHub Pages.</p>
+<h2>Repozitář na GitHubu</h2>
+<p><a class="contact-link" href="https://github.com/AhmedMahmoud004/ahmedmahmoud004.github.io" rel="noopener"><span lang="en" dir="ltr">https://github.com/AhmedMahmoud004/ahmedmahmoud004.github.io</span></a></p>
+<h2>Struktura projektu</h2>
+  <h3>Aplikace Flask</h3>
+  <p>flask_app.py obsahuje cesty: stránky, asistent, kontaktní formulář, sitemap a robots.</p>
+  <h3>Obsah a překlady</h3>
+  <p>Všechny texty jsou v databázi SQLite (site.db) vytvářené z translations.py a čtené přes db.py.</p>
+  <h3>Generátor stránek</h3>
+  <p>renderer.py vytváří HTML pro každou stránku a jazyk: titulek, popis, hreflang, navigaci a strukturovaná data.</p>
+  <h3>Build skript</h3>
+  <p>build.py vytváří statickou verzi pro GitHub Pages ze stejné databáze, bez externích nástrojů.</p>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span lang="en" dir="ltr">Egyptian Blind Technology</span> — Technologie pro nevidomé v Egyptě</p>
+    <p>Úvod do technologií pro nevidomé v Egyptě. Bez formulářů a bez sledování návštěvníků.</p>
+    <p><a href="/cs/contact.html">Napište nám e-mailem</a></p>
+    <ul class="site-links">
+      <li><a href="https://egyptianblindtech.wordpress.com/" rel="noopener">Web na WordPressu</a></li>
+      <li><a href="https://github.com/AhmedMahmoud004/ahmedmahmoud004.github.io" rel="noopener">Repozitář na GitHubu</a></li>
+      <li><a href="https://ahmedmahmoud2005.pythonanywhere.com/ar/" rel="noopener">Verze na PythonAnywhere</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
