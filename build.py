@@ -10,6 +10,7 @@
 """
 import datetime
 import hashlib
+import re
 import os
 import sys
 
@@ -35,6 +36,17 @@ PAGE_FILES = {
 def _asset_version(name):
     with open(os.path.join(HERE, "assets", name), "rb") as fh:
         return hashlib.md5(fh.read()).hexdigest()[:8]
+
+
+def minify_css(source_path, out_path):
+    """يولّد نسخة CSS مصغّرة: يحذف التعليقات والمسافات الزائدة."""
+    text = open(source_path, encoding="utf-8").read()
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r"\s*([{}:;,>])\s*", r"\1", text)
+    text = text.replace(";}", "}")
+    open(out_path, "w", encoding="utf-8").write(text.strip())
+    return out_path
 
 
 CSS = "/assets/style.css?v=%s" % _asset_version("style.css")
@@ -85,6 +97,10 @@ def _extras(conn, lang, page_key):
 def build(base_url=DEFAULT_BASE, out_dir=HERE):
     base_url = base_url.rstrip("/")
     today = datetime.date.today().isoformat()
+    minify_css(
+        os.path.join(out_dir, "assets", "style.source.css"),
+        os.path.join(out_dir, "assets", "style.css"),
+    )
     db_path = build_db.build(os.path.join(out_dir, "site.db"))
     conn = db.connect(db_path)
     written = []

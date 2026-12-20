@@ -1861,3 +1861,21 @@ for _extra in EXTRA_LANGS:
     NAV_LABELS[_code] = dict(NAV_LABELS["en"])
     for _k, _v in NAV_LABELS[_code].items():
         UI[_code]["nav_" + _k] = _v
+
+# ---- دفعة الترجمة الأولى: de, pt, ru, ja, hi ----
+from langs_batch1 import DATA as _BATCH_A  # noqa: E402
+from langs_batch1b import DATA as _BATCH_B  # noqa: E402
+
+BATCH = {}
+BATCH.update(_BATCH_A)
+BATCH.update(_BATCH_B)
+
+for _code, _data in BATCH.items():
+    PAGES[_code] = _data["pages"]
+    UI[_code] = dict(UI["en"])
+    UI[_code].update(_data["ui"])
+    NAV_LABELS[_code] = {
+        _k[4:]: _v for _k, _v in _data["ui"].items() if _k.startswith("nav_")
+    }
+    for _k, _v in NAV_LABELS[_code].items():
+        UI[_code]["nav_" + _k] = _v

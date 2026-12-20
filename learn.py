@@ -134,3 +134,10 @@ LEARN = {
         "compare": "Všechny příklady dělají stejnou práci, liší se tvarem. Python a JavaScript nevyžadují deklaraci typů, HTML a CSS stránku spíš staví a upravují než počítají, a C++, Rust a Go se před spuštěním překládají do spustitelného souboru.",
     },
 }
+
+# ---- دفعة الترجمة الأولى ----
+from langs_batch1 import DATA as _BA  # noqa: E402
+from langs_batch1b import DATA as _BB  # noqa: E402
+
+for _code, _data in list(_BA.items()) + list(_BB.items()):
+    LEARN[_code] = _data["learn"]

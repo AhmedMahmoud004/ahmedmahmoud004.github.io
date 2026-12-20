@@ -267,6 +267,22 @@ def bdi_html(html, lang):
     return result
 
 
+def trim_html(html):
+    """يحذف المسافات وأسطر التنسيق بين الوسوم لتقليل حجم HTML."""
+    saved = []
+
+    def stash(match):
+        saved.append(match.group(0))
+        return "\x00%d\x00" % (len(saved) - 1)
+
+    protected = PROTECT_RE.sub(stash, html)
+    protected = re.sub(r">\s+<", "><", protected)
+    protected = re.sub(r"\n\s*", "", protected)
+    for index, block in enumerate(saved):
+        protected = protected.replace("\x00%d\x00" % index, block)
+    return protected
+
+
 def page_url(mode, lang, page_key):
     """مسار الصفحة داخل الموقع: نسبي من جذر الموقع."""
     if page_key == "home":
@@ -397,6 +413,8 @@ def render_page(
         "description": page["description"].replace(site_names.LATIN_NAME, site_name),
         "body": page["body"],
     }
+    if page_key == "home":
+        page["title"] = site_name
     if " — " in page["title"]:
         left, right = page["title"].split(" — ", 1)
         if left.strip() == right.strip():
@@ -450,7 +468,7 @@ def render_page(
     }
     for token, value in replacements.items():
         html = html.replace(token, value)
-    return html
+    return trim_html(html)
 
 
 def render_chooser(conn, base_url, css_href="/assets/style.css", favicon_href="/assets/favicon.svg"):

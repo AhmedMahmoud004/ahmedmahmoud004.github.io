@@ -215,3 +215,10 @@ SOURCE = {
         "f_app": "Verze na PythonAnywhere",
     },
 }
+
+# ---- دفعة الترجمة الأولى ----
+from langs_batch1 import DATA as _SA  # noqa: E402
+from langs_batch1b import DATA as _SB  # noqa: E402
+
+for _code, _data in list(_SA.items()) + list(_SB.items()):
+    SOURCE[_code] = _data["source"]
