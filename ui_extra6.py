@@ -786,3 +786,37 @@ def _fill_defaults():
 
 
 _fill_defaults()
+
+_ERR_TR_MORE = {
+    "it": ("Link non valido. Inserisci un link che inizia con http o https.", "Scrivi prima un testo.", "Il testo supera i 5000 caratteri."),
+    "pt": ("Link inválido. Introduza um link que comece por http ou https.", "Escreva primeiro um texto.", "O texto tem mais de 5000 caracteres."),
+    "ru": ("Неверная ссылка. Введите ссылку, начинающуюся с http или https.", "Сначала введите текст.", "Текст длиннее 5000 символов."),
+    "tr": ("Geçersiz bağlantı. http veya https ile başlayan bir bağlantı girin.", "Önce bir metin yazın.", "Metin 5000 karakterden uzun."),
+    "fa": ("پیوند نامعتبر است. پیوندی بنویسید که با http یا https شروع شود.", "ابتدا متنی بنویسید.", "متن بیش از ۵۰۰۰ نویسه است."),
+    "he": ("קישור לא תקין. הזינו קישור שמתחיל ב-http או https.", "כתבו קודם טקסט.", "הטקסט ארוך מ-5,000 תווים."),
+    "zh": ("链接无效。请输入以 http 或 https 开头的链接。", "请先输入文本。", "文本超过 5000 个字符。"),
+    "ko": ("잘못된 링크입니다. http 또는 https로 시작하는 링크를 입력하세요.", "먼저 텍스트를 입력하세요.", "텍스트가 5,000자를 넘습니다."),
+    "ja": ("リンクが無効です。http または https で始まるリンクを入力してください。", "先にテキストを入力してください。", "テキストが 5,000 文字を超えています。"),
+    "hi": ("अमान्य लिंक। http या https से शुरू होने वाला लिंक डालें।", "पहले कुछ पाठ लिखें।", "पाठ 5,000 अक्षरों से अधिक है।"),
+    "ur": ("ناقص رابطہ۔ http یا https سے شروع ہونے والا رابطہ لکھیں۔", "پہلے کچھ متن لکھیں۔", "متن 5,000 حروف سے زیادہ ہے۔"),
+    "id": ("Tautan tidak valid. Masukkan tautan yang diawali http atau https.", "Tulis teks terlebih dahulu.", "Teks lebih dari 5.000 karakter."),
+    "nl": ("Ongeldige link. Voer een link in die begint met http of https.", "Typ eerst een tekst.", "De tekst is langer dan 5000 tekens."),
+    "el": ("Μη έγκυρος σύνδεσμος. Εισαγάγετε σύνδεσμο που αρχίζει με http ή https.", "Γράψτε πρώτα κείμενο.", "Το κείμενο ξεπερνά τους 5.000 χαρακτήρες."),
+    "pl": ("Nieprawidłowy link. Wpisz link zaczynający się od http lub https.", "Najpierw wpisz tekst.", "Tekst jest dłuższy niż 5000 znaków."),
+    "cs": ("Neplatný odkaz. Zadejte odkaz začínající na http nebo https.", "Nejprve napište text.", "Text je delší než 5 000 znaků."),
+    "sv": ("Ogiltig länk. Ange en länk som börjar med http eller https.", "Skriv först en text.", "Texten är längre än 5 000 tecken."),
+    "uk": ("Недійсне посилання. Введіть посилання, що починається з http або https.", "Спершу введіть текст.", "Текст довший за 5000 символів."),
+    "ro": ("Link invalid. Introduceți un link care începe cu http sau https.", "Scrieți mai întâi un text.", "Textul depășește 5.000 de caractere."),
+    "sw": ("Kiungo si sahihi. Weka kiungo kinachoanza na http au https.", "Andika maandishi kwanza.", "Maandishi ni zaidi ya herufi 5,000."),
+    "ha": ("Hanyar haɗi ba daidai ba. Saka hanyar da ta fara da http ko https.", "Rubuta rubutu da farko.", "Rubutun ya wuce haruffa 5,000."),
+    "am": ("ልክ ያልሆነ አገናኝ። በhttp ወይም https የሚጀምር አገናኝ ያስገቡ።", "መጀመሪያ ጽሑፍ ይጻፉ።", "ጽሑፉ ከ5,000 ፊደሎች በላይ ነው።"),
+    "bn": ("অবৈধ লিংক। http বা https দিয়ে শুরু হওয়া লিংক দিন।", "আগে কিছু লেখা লিখুন।", "লেখাটি ৫,০০০ অক্ষরের বেশি।"),
+    "vi": ("Liên kết không hợp lệ. Nhập liên kết bắt đầu bằng http hoặc https.", "Hãy nhập văn bản trước.", "Văn bản dài hơn 5.000 ký tự."),
+    "th": ("ลิงก์ไม่ถูกต้อง ใส่ลิงก์ที่ขึ้นต้นด้วย http หรือ https", "พิมพ์ข้อความก่อน", "ข้อความยาวเกิน 5,000 ตัวอักษร"),
+}
+
+for _code, (_bad, _empty, _long) in _ERR_TR_MORE.items():
+    if _code in PAGES_UI:
+        PAGES_UI[_code]["tr_bad_url"] = _bad
+        PAGES_UI[_code]["tr_empty"] = _empty
+        PAGES_UI[_code]["tr_too_long"] = _long
