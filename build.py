@@ -41,6 +41,15 @@ FAVICON = "/assets/favicon.svg"
 
 def _extras(conn, lang, page_key):
     """بدائل النسخة الثابتة: لا خادم هنا، فتُعرض روابط مباشرة بدل النموذج."""
+    if page_key == "tools":
+        ui = db.ui(conn, lang)
+        link = "%s/%s/tools" % (APP_BASE, lang)
+        return {
+            "chat_form": (
+                '<p class="answer"><a class="contact-link" href="%s">%s</a></p>'
+                % (link, ui["nav_chat"])
+            )
+        }
     if page_key == "chat":
         ui = db.ui(conn, lang)
         link = "%s/%s/chat" % (APP_BASE, lang)

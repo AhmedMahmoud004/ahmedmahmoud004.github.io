@@ -269,7 +269,41 @@ def chat_post(lang):
 def tools(lang):
     if lang not in _langs():
         abort(404)
-    return _render(lang, "tools")
+    ui = _ui(lang)
+    ui["_lang"] = lang
+    return _render(lang, "tools", extras={"chat_form": _chat_form(lang, ui)})
+
+
+@app.route("/<lang>/tools", methods=["POST"])
+def tools_post(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    ui["_lang"] = lang
+    question = (request.form.get("q") or "").strip()[:1000]
+    if not question:
+        return _render(
+            lang,
+            "tools",
+            extras={"chat_form": _chat_form(lang, ui, error=ui["chat_empty"])},
+            max_age=0,
+        )
+    state = _check_and_record(_client_ip())
+    if state in ("limit", "quota"):
+        answer = _answer_block(ui, ui["chat_quota"], error=True)
+    else:
+        try:
+            answer = _answer_block(ui, ai_chat.ask(question))
+        except ai_chat.QuotaError:
+            answer = _answer_block(ui, ui["chat_quota"], error=True)
+        except ai_chat.AIError:
+            answer = _answer_block(ui, ui["chat_error"], error=True)
+    return _render(
+        lang,
+        "tools",
+        extras={"chat_form": answer + chr(10) + _chat_form(lang, ui)},
+        max_age=0,
+    )
 
 
 # ---------------- صفحة تواصل + نموذج رسالة ----------------

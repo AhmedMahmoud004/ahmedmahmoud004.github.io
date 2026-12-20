@@ -1159,18 +1159,7 @@ PAGES["ar"]["tools"] = {
 <h1>أدوات الذكاء الاصطناعي</h1>
 <p class="lead">نماذج ووكلاء ذكاء اصطناعي يمكن استخدامها مباشرة من المتصفح، بروابطها الرسمية، لمن يريد التوسع بعد المساعد الذكي في هذا الموقع.</p>
 <h2>النماذج والوكلاء</h2>
-<ul class="tools-list">
-  <li><a href="https://chatgpt.com/" rel="noopener">ChatGPT</a> — OpenAI</li>
-  <li><a href="https://gemini.google.com/" rel="noopener">Gemini</a> — Google</li>
-  <li><a href="https://claude.ai/" rel="noopener">Claude</a> — Anthropic</li>
-  <li><a href="https://copilot.microsoft.com/" rel="noopener">Copilot</a> — Microsoft</li>
-  <li><a href="https://chat.deepseek.com/" rel="noopener">DeepSeek</a></li>
-  <li><a href="https://grok.com/" rel="noopener">Grok</a> — xAI</li>
-  <li><a href="https://www.perplexity.ai/" rel="noopener">Perplexity</a></li>
-  <li><a href="https://chat.mistral.ai/" rel="noopener">Le Chat</a> — Mistral AI</li>
-  <li><a href="https://poe.com/" rel="noopener">Poe</a></li>
-  <li><a href="https://huggingface.co/chat/" rel="noopener">HuggingChat</a> — Hugging Face</li>
-</ul>
+{tools_list}
 <p>هذه روابط رسمية لمواقع النماذج نفسها. لكل موقع حساب وسياسة استخدام خاصة به، وبعضها يحتاج تسجيلًا أو دفعًا لاستخدام النماذج الأقوى.</p>
 """,
 }
@@ -1225,18 +1214,7 @@ PAGES["en"]["tools"] = {
 <h1>AI tools</h1>
 <p class="lead">AI models and agents you can use directly in the browser, with their official links, for anyone who wants to go further than this site's assistant.</p>
 <h2>Models and agents</h2>
-<ul class="tools-list">
-  <li><a href="https://chatgpt.com/" rel="noopener">ChatGPT</a> — OpenAI</li>
-  <li><a href="https://gemini.google.com/" rel="noopener">Gemini</a> — Google</li>
-  <li><a href="https://claude.ai/" rel="noopener">Claude</a> — Anthropic</li>
-  <li><a href="https://copilot.microsoft.com/" rel="noopener">Copilot</a> — Microsoft</li>
-  <li><a href="https://chat.deepseek.com/" rel="noopener">DeepSeek</a></li>
-  <li><a href="https://grok.com/" rel="noopener">Grok</a> — xAI</li>
-  <li><a href="https://www.perplexity.ai/" rel="noopener">Perplexity</a></li>
-  <li><a href="https://chat.mistral.ai/" rel="noopener">Le Chat</a> — Mistral AI</li>
-  <li><a href="https://poe.com/" rel="noopener">Poe</a></li>
-  <li><a href="https://huggingface.co/chat/" rel="noopener">HuggingChat</a> — Hugging Face</li>
-</ul>
+{tools_list}
 <p>These are official links to the model sites themselves. Each site has its own account and terms, and some need signing up or paying to use the strongest models.</p>
 """,
 }
@@ -1848,3 +1826,24 @@ for _code, (_note, _tools, _ready) in _EXTRA_UI.items():
     UI[_code]["chat_limit_note"] = _note
     UI[_code]["chat_tools_link"] = _tools
     UI[_code]["contact_ready"] = _ready
+
+_TOOLS_UI = {
+    "ar": ("شعار", "افتح", "اطلب مهمة"),
+    "en": ("Logo:", "Open", "Ask for a task"),
+    "fr": ("Logo :", "Ouvrir", "Demander une tâche"),
+    "it": ("Logo:", "Apri", "Chiedi un compito"),
+    "fa": ("نشان", "باز کردن", "درخواست یک کار"),
+    "es": ("Logotipo de", "Abrir", "Pedir una tarea"),
+    "tr": ("Logo:", "Aç", "Bir görev iste"),
+    "he": ("סמל", "פתח", "בקש משימה"),
+    "zh": ("标志：", "打开", "请求任务"),
+    "ko": ("로고:", "열기", "작업 요청"),
+    "sw": ("Nembo:", "Fungua", "Omba kazi"),
+    "cs": ("Logo:", "Otevřít", "Požádat o úkol"),
+}
+
+for _code, (_logo, _open, _task) in _TOOLS_UI.items():
+    UI[_code]["logo_alt"] = _logo
+    UI[_code]["tools_open"] = _open
+    UI[_code]["task_heading"] = _task
+    PAGES[_code]["tools"]["body"] = PAGES[_code]["tools"]["body"].rstrip() + "\n<h2>{task_heading}</h2>\n{chat_form}\n"

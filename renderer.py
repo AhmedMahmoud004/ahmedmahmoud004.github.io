@@ -76,27 +76,36 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 
 NAV_PAGES = ["home", "about", "chat", "tools", "contact"]
 
-# روابط رسمية متحققة لنماذج ووكلاء الذكاء الاصطناعي
 TOOLS = [
-    ("ChatGPT", "OpenAI", "https://chatgpt.com/"),
-    ("Gemini", "Google", "https://gemini.google.com/"),
-    ("Claude", "Anthropic", "https://claude.ai/"),
-    ("Copilot", "Microsoft", "https://copilot.microsoft.com/"),
-    ("DeepSeek", "", "https://chat.deepseek.com/"),
-    ("Grok", "xAI", "https://grok.com/"),
-    ("Perplexity", "", "https://www.perplexity.ai/"),
-    ("Le Chat", "Mistral AI", "https://chat.mistral.ai/"),
-    ("Poe", "", "https://poe.com/"),
-    ("HuggingChat", "Hugging Face", "https://huggingface.co/chat/"),
+    ("ChatGPT", "OpenAI", "https://chatgpt.com/", "chatgpt.svg", "Conversational assistant for writing, coding and questions."),
+    ("Gemini", "Google", "https://gemini.google.com/", "gemini.webp", "Google assistant, linked to Google services."),
+    ("Claude", "Anthropic", "https://claude.ai/", "claude.webp", "Assistant focused on long documents and careful writing."),
+    ("Copilot", "Microsoft", "https://copilot.microsoft.com/", "copilot.svg", "Microsoft assistant across Windows and the web."),
+    ("DeepSeek", "", "https://chat.deepseek.com/", "deepseek.svg", "Chat assistant strong at coding and reasoning."),
+    ("Grok", "xAI", "https://grok.com/", "grok.svg", "Assistant from xAI, linked to X."),
+    ("Perplexity", "", "https://www.perplexity.ai/", "perplexity.webp", "Answers built on web search with cited sources."),
+    ("Le Chat", "Mistral AI", "https://chat.mistral.ai/", "mistral.svg", "Chat assistant from the European provider Mistral AI."),
+    ("Poe", "", "https://poe.com/", "poe.webp", "One place to try several models."),
+    ("HuggingChat", "Hugging Face", "https://huggingface.co/chat/", "huggingface.svg", "Chat with open models from Hugging Face."),
 ]
 
 
-def tools_list_html():
+def tools_list_html(ui):
     rows = []
-    for name, vendor, url in TOOLS:
-        label = "%s — %s" % (name, vendor) if vendor else name
-        rows.append('  <li><a href="%s" rel="noopener">%s</a></li>' % (url, label))
-    return '<ul class="tools-list">\n' + "\n".join(rows) + "\n</ul>"
+    for name, vendor, url, icon, desc in TOOLS:
+        alt = "%s %s" % (ui.get("logo_alt", "Logo:"), name)
+        vendor_html = '<p class="tool-vendor">%s</p>' % vendor if vendor else ""
+        rows.append(
+            '  <li class="tool-card">\n'
+            '    <img src="/assets/logos/%s" alt="%s" width="48" height="48" loading="lazy" decoding="async">\n'
+            '    <h3>%s</h3>\n'
+            '    %s\n'
+            '    <p>%s</p>\n'
+            '    <p><a class="contact-link" href="%s" rel="noopener">%s</a></p>\n'
+            '  </li>'
+            % (icon, alt, name, vendor_html, desc, url, ui.get("tools_open", "Open"))
+        )
+    return '<ul class="tool-cards">\n' + '\n'.join(rows) + '\n</ul>'
 
 
 OG_LOCALES = {
@@ -226,7 +235,8 @@ def render_page(
     nav_pages = NAV_PAGES
 
     body_html = _fill_links(page["body"], mode, lang, email).strip()
-    body_html = body_html.replace("{tools_list}", tools_list_html())
+    body_html = body_html.replace("{tools_list}", tools_list_html(ui))
+    body_html = body_html.replace("{task_heading}", ui.get("task_heading", ""))
     for key, value in (extras or {}).items():
         body_html = body_html.replace("{%s}" % key, str(value))
 
