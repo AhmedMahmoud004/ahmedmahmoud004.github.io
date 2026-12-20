@@ -561,3 +561,141 @@ pre.code:focus {
 .site-links li {
   margin: 0;
 }
+/* ===== إضافات: خطوط لكل لغة، أهداف لمس، ووضع داكن تلقائي ===== */
+
+/* خطوط النظام أولًا، مع بدائل مناسبة لكل نص: لاتيني، عربي/فارسي/أردو، عبري، صيني، ياباني، كوري، هندي، بنغالي، تايلاندي، أمهري */
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", Arial,
+    "Noto Naskh Arabic", "Vazirmatn", "Noto Nastaliq Urdu", "Noto Sans Hebrew",
+    "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Noto Sans JP",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans KR", "Malgun Gothic",
+    "Noto Sans Devanagari", "Nirmala UI", "Noto Sans Bengali", "Noto Sans Thai",
+    "Leelawadee UI", "Noto Sans Ethiopic", sans-serif;
+  line-height: 1.7;
+}
+
+/* أهداف لمس مريحة (٤٤ بكسل على الأقل) */
+.site-nav a,
+.site-links a,
+.contact-link,
+.site-form button,
+.lang-switch a,
+.lang-switch summary,
+a.mail {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* لا حركة ولا وميض */
+* {
+  animation: none !important;
+}
+
+/* ===== الوضع الداكن تلقائيًا ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #eef2f7;
+    --muted: #c3cedb;
+    --link: #9dc4ff;
+    --link-hover: #cfe1ff;
+    --visited: #d7b8ff;
+    --header-bg: #0a2540;
+    --header-fg: #ffffff;
+    --surface: #161d27;
+    --rule: #3d4a5c;
+    --focus: #ffd166;
+    --focus-on-dark: #ffd166;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .site-header {
+    background: var(--header-bg);
+    border-bottom-color: #ffd166;
+  }
+
+  .site-nav a[aria-current="page"] {
+    background: #ffffff;
+    color: #0a2540;
+  }
+
+  .lang-switch a[aria-current="true"] {
+    background: #ffffff;
+    color: #0a2540;
+  }
+
+  .site-nav a:hover,
+  .lang-switch a:hover,
+  .lang-switch summary:hover,
+  .site-header a:focus-visible {
+    background: #14406b;
+  }
+
+  .site-form input[type="text"],
+  .site-form textarea {
+    background: #0f1620;
+    color: var(--fg);
+    border-color: #6b7c94;
+  }
+
+  .site-form button {
+    background: #9dc4ff;
+    color: #0a1a2b;
+    border-color: #9dc4ff;
+  }
+
+  .site-form button:hover {
+    background: #cfe1ff;
+  }
+
+  .contact-link {
+    border-color: var(--link);
+  }
+
+  .contact-link:hover,
+  .contact-link.primary {
+    background: #9dc4ff;
+    color: #0a1a2b;
+  }
+
+  .form-error,
+  .answer-error {
+    background: #3a1418;
+    color: #ffd7d9;
+    border-color: #ff8a8f;
+  }
+
+  .answer {
+    background: var(--surface);
+    border-color: var(--rule);
+  }
+
+  .tool-card {
+    background: var(--surface);
+    border-color: var(--rule);
+  }
+
+  .tool-card img {
+    background: #ffffff;
+  }
+
+  pre.code {
+    background: #05080d;
+    color: #eef2f7;
+    border-color: #3d4a5c;
+  }
+
+  .chooser-list li {
+    border-bottom-color: var(--rule);
+  }
+
+  .skip-link {
+    background: #ffd166;
+    color: #0a1a2b;
+  }
+}
