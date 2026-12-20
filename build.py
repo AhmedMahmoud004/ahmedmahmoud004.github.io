@@ -9,6 +9,7 @@
 مثال:    python3 build.py https://ahmedmahmoud004.github.io
 """
 import datetime
+import hashlib
 import os
 import sys
 
@@ -18,6 +19,15 @@ import renderer
 
 DEFAULT_BASE = "https://ahmedmahmoud004.github.io"
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _asset_version(name):
+    with open(os.path.join(HERE, "assets", name), "rb") as fh:
+        return hashlib.md5(fh.read()).hexdigest()[:8]
+
+
+CSS = "/assets/style.css?v=%s" % _asset_version("style.css")
+FAVICON = "/assets/favicon.svg"
 PAGE_FILES = {"home": "index.html", "about": "about.html", "contact": "contact.html"}
 
 
@@ -34,21 +44,35 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
         os.makedirs(lang_dir, exist_ok=True)
         for page_key, filename in PAGE_FILES.items():
             html = renderer.render_page(
-                conn, code, page_key, base_url, mode="static", today=today
+                conn,
+                code,
+                page_key,
+                base_url,
+                mode="static",
+                css_href=CSS,
+                favicon_href=FAVICON,
+                today=today,
             )
             with open(os.path.join(lang_dir, filename), "w", encoding="utf-8") as fh:
                 fh.write(html)
             written.append("%s/%s" % (code, filename))
 
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(renderer.render_chooser(conn, base_url))
+        fh.write(renderer.render_chooser(conn, base_url, css_href=CSS, favicon_href=FAVICON))
     written.append("index.html")
 
     default_lang = db.default_language(conn)
     with open(os.path.join(out_dir, "404.html"), "w", encoding="utf-8") as fh:
         fh.write(
             renderer.render_page(
-                conn, default_lang, "notfound", base_url, mode="static", today=today
+                conn,
+                default_lang,
+                "notfound",
+                base_url,
+                mode="static",
+                css_href=CSS,
+                favicon_href=FAVICON,
+                today=today,
             )
         )
     written.append("404.html")

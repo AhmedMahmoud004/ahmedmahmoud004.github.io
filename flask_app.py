@@ -4,16 +4,76 @@
 الرابط: https://ahmedmahmoud2005.pythonanywhere.com
 المحتوى من قاعدة بيانات SQLite (site.db) بإحدى عشرة لغة.
 """
-from flask import Flask, Response, abort, redirect
+import gzip
+import hashlib
+import os
+
+from flask import Flask, Response, abort, redirect, request
 
 import db
 import renderer
 
 BASE_URL = "https://ahmedmahmoud2005.pythonanywhere.com"
-CSS = "/assets/style.css"
+ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+
+
+def _asset_version(name):
+    """بصمة قصيرة للملف حتى يُبطَل كاش المتصفح عند تغيّر التنسيق."""
+    try:
+        with open(os.path.join(ASSETS_DIR, name), "rb") as fh:
+            return hashlib.md5(fh.read()).hexdigest()[:8]
+    except OSError:
+        return "1"
+
+
+CSS = "/assets/style.css?v=%s" % _asset_version("style.css")
 FAVICON = "/assets/favicon.svg"
 
 app = Flask(__name__, static_folder="assets", static_url_path="/assets")
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800  # أسبوع كامل لملفات assets
+
+
+@app.after_request
+def _cache_headers(response):
+    """كاش طويل للتنسيق والأيقونة، وكاش قصير للصفحات."""
+    if response.mimetype in ("text/css", "image/svg+xml"):
+        response.headers["Cache-Control"] = "public, max-age=604800"
+    elif response.mimetype == "text/html":
+        response.headers.setdefault("Cache-Control", "public, max-age=300")
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+COMPRESSIBLE = (
+    "text/html",
+    "text/css",
+    "text/plain",
+    "application/xml",
+    "text/xml",
+    "image/svg+xml",
+    "application/javascript",
+)
+
+
+@app.after_request
+def _gzip(response):
+    """ضغط gzip للصفحات والتنسيق حتى تفتح أسرع على الشبكات البطيئة."""
+    if (
+        response.status_code == 200
+        and not response.direct_passthrough
+        and response.mimetype in COMPRESSIBLE
+        and "Content-Encoding" not in response.headers
+        and "gzip" in request.headers.get("Accept-Encoding", "")
+    ):
+        data = response.get_data()
+        if len(data) > 500:
+            packed = gzip.compress(data, 6)
+            if len(packed) < len(data):
+                response.set_data(packed)
+                response.headers["Content-Encoding"] = "gzip"
+                response.headers["Content-Length"] = str(len(packed))
+    response.headers.setdefault("Vary", "Accept-Encoding")
+    return response
 
 
 def _conn():
@@ -28,9 +88,9 @@ def _langs():
         conn.close()
 
 
-def _html(html, status=200, max_age=300):
+def _html(html, status=200, max_age=300, lang="ar"):
     resp = Response(html, status=status, mimetype="text/html; charset=utf-8")
-    resp.headers["Content-Language"] = "ar"
+    resp.headers["Content-Language"] = lang
     resp.headers["Cache-Control"] = "public, max-age=%d" % max_age
     return resp
 
@@ -38,10 +98,12 @@ def _html(html, status=200, max_age=300):
 def _render(lang, page_key, status=200):
     conn = _conn()
     try:
-        html = renderer.render_page(conn, lang, page_key, BASE_URL, mode="app", css_href=CSS, favicon_href=FAVICON)
+        html = renderer.render_page(
+            conn, lang, page_key, BASE_URL, mode="app", css_href=CSS, favicon_href=FAVICON
+        )
     finally:
         conn.close()
-    return _html(html, status=status)
+    return _html(html, status=status, lang=lang)
 
 
 @app.route("/", methods=["GET"])
@@ -109,7 +171,7 @@ def not_found(_error):
         html = renderer.render_page(conn, lang, "notfound", BASE_URL, mode="app", css_href=CSS, favicon_href=FAVICON)
     finally:
         conn.close()
-    return _html(html, status=404, max_age=0)
+    return _html(html, status=404, max_age=0, lang=lang)
 
 
 @app.errorhandler(500)

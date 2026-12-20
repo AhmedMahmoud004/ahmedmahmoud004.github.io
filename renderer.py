@@ -86,6 +86,7 @@ OG_LOCALES = {
     "ko": "ko_KR",
     "sw": "sw_KE",
     "cs": "cs_CZ",
+    "it": "it_IT",
 }
 
 
@@ -270,7 +271,7 @@ def render_chooser(conn, base_url, css_href="/assets/style.css", favicon_href="/
 <main id="main" tabindex="-1">
   <div class="wrap">
     <h1>اختر اللغة</h1>
-    <p class="lead">هذا الموقع متاح بإحدى عشرة لغة. اختر اللغة التي تريد القراءة بها. <span lang="en" dir="ltr">This site is available in eleven languages. Choose the one you want to read in.</span></p>
+    <p class="lead">هذا الموقع متاح باثنتي عشرة لغة. اختر اللغة التي تريد القراءة بها. <span lang="en" dir="ltr">This site is available in twelve languages. Choose the one you want to read in.</span></p>
     <h2>اللغات</h2>
     <ul class="chooser-list">
 %s
