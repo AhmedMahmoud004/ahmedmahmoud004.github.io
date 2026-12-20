@@ -375,6 +375,7 @@ def source_code(lang):
 
 # ---------------- صفحة المصادر ----------------
 
+@app.route("/<lang>/free-courses", methods=["GET"])
 @app.route("/<lang>/courses", methods=["GET"])
 def courses_page(lang):
     if lang not in _langs():
