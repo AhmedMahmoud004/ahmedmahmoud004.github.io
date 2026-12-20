@@ -1,0 +1,331 @@
+# -*- coding: utf-8 -*-
+"""يبني صفحات HTML متاحة (WCAG 2.2 AA) بإحدى عشرة لغة من قاعدة بيانات SQLite.
+
+يُستخدم في نسختين: تطبيق Flask على PythonAnywhere، والسكربت الذي يبني
+الصفحات الثابتة لـ GitHub Pages. لا يعتمد على أي مكتبة خارجية.
+"""
+import datetime
+import json
+
+import db
+
+BASE_TEMPLATE = """<!DOCTYPE html>
+<html lang="{{LANG}}" dir="{{DIR}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="author" content="Egyptian Blind Technology">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{CANONICAL}}">
+{{ALTERNATES}}
+<link rel="icon" href="{{FAVICON}}" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Egyptian Blind Technology">
+<meta property="og:locale" content="{{OGLOCALE}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{CANONICAL}}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{TITLE}}">
+<meta name="twitter:description" content="{{DESC}}">
+<meta name="theme-color" content="#0b2f5e">
+<link rel="stylesheet" href="{{CSS}}">
+<script type="application/ld+json">
+{{SCHEMA}}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">{{SKIP}}</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <p class="brand">
+      <a href="{{HOME}}"><span lang="en" dir="ltr">Egyptian Blind Technology</span></a>
+    </p>
+    <div class="header-navs">
+      <nav class="site-nav" aria-label="{{NAV}}">
+        <ul>
+{{NAVITEMS}}
+        </ul>
+      </nav>
+      <details class="lang-switch">
+        <summary>{{LANGNAV}}</summary>
+        <ul>
+{{LANGITEMS}}
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="wrap">
+{{CONTENT}}
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span lang="en" dir="ltr">Egyptian Blind Technology</span> — {{TAGLINE}}</p>
+    <p>{{FOOTNOTE}}</p>
+    <p><a href="{{CONTACT}}">{{FOOTCONTACT}}</a></p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+OG_LOCALES = {
+    "ar": "ar_EG",
+    "en": "en_GB",
+    "fr": "fr_FR",
+    "fa": "fa_IR",
+    "es": "es_ES",
+    "tr": "tr_TR",
+    "he": "he_IL",
+    "zh": "zh_CN",
+    "ko": "ko_KR",
+    "sw": "sw_KE",
+    "cs": "cs_CZ",
+}
+
+
+def page_url(mode, lang, page_key):
+    """مسار الصفحة داخل الموقع: نسبي من جذر الموقع."""
+    if page_key == "home":
+        return "/%s/" % lang
+    if mode == "static":
+        return "/%s/%s.html" % (lang, page_key)
+    return "/%s/%s" % (lang, page_key)
+
+
+def absolute_url(base_url, mode, lang, page_key):
+    return base_url.rstrip("/") + page_url(mode, lang, page_key)
+
+
+def _fill_links(body, mode, lang, email):
+    out = body
+    for key in ("home", "about", "contact"):
+        out = out.replace("{%s}" % key, page_url(mode, lang, key))
+    return out.replace("{email}", email)
+
+
+def _alternates(languages, base_url, mode, lang, page_key, default_lang):
+    rows = []
+    for item in languages:
+        rows.append(
+            '<link rel="alternate" hreflang="%s" href="%s">'
+            % (item["code"], absolute_url(base_url, mode, item["code"], page_key))
+        )
+    rows.append(
+        '<link rel="alternate" hreflang="x-default" href="%s">'
+        % absolute_url(base_url, mode, default_lang, page_key)
+    )
+    return "\n".join(rows)
+
+
+def _nav_items(languages, ui, mode, lang, page_key, nav_pages):
+    items = []
+    for key in nav_pages:
+        current = ' aria-current="page"' if key == page_key else ""
+        label = ui["nav_" + key]
+        items.append(
+            '          <li><a href="%s"%s>%s</a></li>' % (page_url(mode, lang, key), current, label)
+        )
+    return "\n".join(items)
+
+
+def _lang_items(languages, ui, mode, lang, page_key):
+    items = []
+    for item in languages:
+        code = item["code"]
+        if code == lang:
+            current = ' aria-current="true"'
+            extra = ' <span class="visually-hidden">(%s)</span>' % ui["lang_current"]
+        else:
+            current = ""
+            extra = ""
+        items.append(
+            '          <li><a href="%s" hreflang="%s" lang="%s"%s>%s</a>%s</li>'
+            % (page_url(mode, lang=code, page_key=page_key), code, code, current, item["native"], extra)
+        )
+    return "\n".join(items)
+
+
+def _schema(page, lang, base_url, mode, languages, page_key):
+    site = {
+        "@type": "WebSite",
+        "name": "Egyptian Blind Technology",
+        "url": base_url.rstrip("/") + "/",
+        "inLanguage": [item["code"] for item in languages],
+    }
+    if page_key == "home":
+        data = {"@context": "https://schema.org"}
+        data.update(site)
+        data["description"] = page["description"]
+        data["publisher"] = {
+            "@type": "Organization",
+            "name": "Egyptian Blind Technology",
+            "url": base_url.rstrip("/") + "/",
+        }
+    else:
+        data = {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": page["title"],
+            "url": absolute_url(base_url, mode, lang, page_key),
+            "inLanguage": lang,
+            "description": page["description"],
+            "isPartOf": site,
+        }
+    return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+
+def render_page(
+    conn,
+    lang,
+    page_key,
+    base_url,
+    mode="app",
+    css_href="/assets/style.css",
+    favicon_href="/assets/favicon.svg",
+    today=None,
+):
+    languages = db.languages(conn)
+    default_lang = db.default_language(conn)
+    lang_info = db.language(conn, lang)
+    ui = db.ui(conn, lang)
+    page = db.page(conn, lang, page_key)
+    email = db.setting(conn, "email")
+    nav_pages = ["home", "about", "contact"]
+
+    html = BASE_TEMPLATE
+    replacements = {
+        "{{LANG}}": lang,
+        "{{DIR}}": lang_info["dir"],
+        "{{TITLE}}": page["title"],
+        "{{DESC}}": page["description"],
+        "{{CANONICAL}}": absolute_url(base_url, mode, lang, page_key),
+        "{{ALTERNATES}}": _alternates(languages, base_url, mode, lang, page_key, default_lang),
+        "{{OGLOCALE}}": OG_LOCALES.get(lang, lang),
+        "{{CSS}}": css_href,
+        "{{FAVICON}}": favicon_href,
+        "{{SCHEMA}}": _schema(page, lang, base_url, mode, languages, page_key),
+        "{{SKIP}}": ui["skip"],
+        "{{NAV}}": ui["nav"],
+        "{{LANGNAV}}": ui["lang_nav"],
+        "{{NAVITEMS}}": _nav_items(languages, ui, mode, lang, page_key, nav_pages),
+        "{{LANGITEMS}}": _lang_items(languages, ui, mode, lang, page_key),
+        "{{CONTENT}}": _fill_links(page["body"], mode, lang, email).strip(),
+        "{{HOME}}": page_url(mode, lang, "home"),
+        "{{CONTACT}}": page_url(mode, lang, "contact"),
+        "{{TAGLINE}}": ui["brand_tagline"],
+        "{{FOOTNOTE}}": ui["footer_note"],
+        "{{FOOTCONTACT}}": ui["footer_contact"],
+    }
+    for token, value in replacements.items():
+        html = html.replace(token, value)
+    return html
+
+
+def render_chooser(conn, base_url, css_href="/assets/style.css", favicon_href="/assets/favicon.svg"):
+    """صفحة اختيار اللغة في جذر الموقع الثابت."""
+    languages = db.languages(conn)
+    default_lang = db.default_language(conn)
+    items = []
+    for item in languages:
+        code = item["code"]
+        items.append(
+            '      <li><a href="%s" hreflang="%s" lang="%s">%s</a> '
+            '<span class="chooser-en" lang="en" dir="ltr">%s</span></li>'
+            % (page_url("static", code, "home"), code, code, item["native"], item["english"])
+        )
+    alternates = "\n".join(
+        '<link rel="alternate" hreflang="%s" href="%s">'
+        % (item["code"], absolute_url(base_url, "static", item["code"], "home"))
+        for item in languages
+    ) + '\n<link rel="alternate" hreflang="x-default" href="%s">' % absolute_url(
+        base_url, "static", default_lang, "home"
+    )
+    return """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختر اللغة — Egyptian Blind Technology</title>
+<meta name="description" content="اختر لغة موقع Egyptian Blind Technology. Choose a language for the Egyptian Blind Technology site.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="%s">
+%s
+<link rel="icon" href="%s" type="image/svg+xml">
+<meta name="theme-color" content="#0b2f5e">
+<link rel="stylesheet" href="%s">
+</head>
+<body>
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <p class="brand"><span lang="en" dir="ltr">Egyptian Blind Technology</span></p>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <h1>اختر اللغة</h1>
+    <p class="lead">هذا الموقع متاح بإحدى عشرة لغة. اختر اللغة التي تريد القراءة بها. <span lang="en" dir="ltr">This site is available in eleven languages. Choose the one you want to read in.</span></p>
+    <h2>اللغات</h2>
+    <ul class="chooser-list">
+%s
+    </ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><span lang="en" dir="ltr">Egyptian Blind Technology</span></p>
+  </div>
+</footer>
+</body>
+</html>
+""" % (
+        absolute_url(base_url, "static", default_lang, "home"),
+        alternates,
+        favicon_href,
+        css_href,
+        "\n".join(items),
+    )
+
+
+def sitemap_xml(conn, base_url, mode="app", today=None):
+    today = today or datetime.date.today().isoformat()
+    languages = db.languages(conn)
+    default_lang = db.default_language(conn)
+    rows = []
+    for page_key in ("home", "about", "contact"):
+        for item in languages:
+            code = item["code"]
+            rows.append("  <url>")
+            rows.append("    <loc>%s</loc>" % absolute_url(base_url, mode, code, page_key))
+            rows.append("    <lastmod>%s</lastmod>" % today)
+            rows.append(
+                "    <changefreq>monthly</changefreq>\n    <priority>%s</priority>"
+                % ("1.0" if page_key == "home" and code == default_lang else "0.8")
+            )
+            for alt in languages:
+                rows.append(
+                    '    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>'
+                    % (alt["code"], absolute_url(base_url, mode, alt["code"], page_key))
+                )
+            rows.append(
+                '    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>'
+                % absolute_url(base_url, mode, default_lang, page_key)
+            )
+            rows.append("  </url>")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(rows)
+        + "\n</urlset>\n"
+    )
+
+
+def robots_txt(base_url):
+    return "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % base_url.rstrip("/")
