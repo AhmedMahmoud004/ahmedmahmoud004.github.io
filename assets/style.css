@@ -35,7 +35,7 @@ body {
     "Noto Sans CJK SC", "Microsoft YaHei", "Malgun Gothic", "Noto Sans", Arial, sans-serif;
   font-size: 1.125rem;
   line-height: 1.9;
-  text-align: right;
+  text-align: start;
 }
 
 .wrap {
