@@ -230,7 +230,9 @@ OG_LOCALES = {
 
 
 RTL_LANGS = ("ar", "fa", "he", "ur")
-LATIN_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.#_\-/:]*")
+LATIN_RE = re.compile(
+    r"[A-Za-z][A-Za-z0-9+.#_\-/:]*(?:[ \t]+[A-Za-z][A-Za-z0-9+.#_\-/:]*)*"
+)
 PROTECT_RE = re.compile(
     r"<(pre|code|textarea|script)\b[^>]*>.*?</\1>", re.S | re.I
 )
@@ -304,12 +306,13 @@ def _nav_items(languages, ui, mode, lang, page_key, nav_pages):
     items = []
     for key in nav_pages:
         current = ' aria-current="page"' if key == page_key else ""
-        label = (
-            ui.get("nav_" + key)
-            or learn.LEARN.get(lang, {}).get("nav")
-            or source.SOURCE.get(lang, {}).get("nav")
-            or key
-        )
+        label = ui.get("nav_" + key)
+        if not label:
+            if key == "learn":
+                label = learn.LEARN.get(lang, {}).get("nav")
+            elif key == "source":
+                label = source.SOURCE.get(lang, {}).get("nav")
+            label = label or key
         if lang in RTL_LANGS:
             label = bdi_text(label)
         items.append(
