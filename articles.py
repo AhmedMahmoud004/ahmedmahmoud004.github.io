@@ -653,3 +653,52 @@ def login_form_email(csrf, message="", error=False):
   <p><button type="submit">أرسل رابط الدخول</button></p>
 </form>""" % {"message": message_html, "csrf": _esc(csrf)}
     return admin_layout("دخول لوحة التحكم", body)
+
+
+# ---------------- توكن الدخول المباشر (بلا بريد) ----------------
+
+ENTER_DAYS = 365
+
+
+def _enter_table(conn):
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS enter_tokens (
+               token_hash TEXT PRIMARY KEY,
+               created_at REAL NOT NULL,
+               used       INTEGER NOT NULL DEFAULT 0
+           )"""
+    )
+
+
+def create_enter_token():
+    token = secrets.token_urlsafe(48)
+    conn = _conn()
+    try:
+        _enter_table(conn)
+        conn.execute(
+            "INSERT INTO enter_tokens (token_hash, created_at, used) VALUES (?, ?, 0)",
+            (_token_hash(token), time.time()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return token
+
+
+def consume_enter_token(token):
+    if not token:
+        return False
+    conn = _conn()
+    try:
+        _enter_table(conn)
+        digest = _token_hash(token)
+        row = conn.execute(
+            "SELECT used FROM enter_tokens WHERE token_hash = ?", (digest,)
+        ).fetchone()
+        if not row or row["used"]:
+            return False
+        conn.execute("UPDATE enter_tokens SET used = 1 WHERE token_hash = ?", (digest,))
+        conn.commit()
+        return True
+    finally:
+        conn.close()

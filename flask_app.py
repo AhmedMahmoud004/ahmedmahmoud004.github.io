@@ -56,7 +56,7 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=True,
-    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    PERMANENT_SESSION_LIFETIME=timedelta(days=365),
 )
 
 
@@ -583,6 +583,8 @@ def articles_list_page(lang):
     ui = _ui(lang)
     rows = articles.list_articles(lang=lang, only_published=True)
     body = articles.public_list_body(ui, rows)
+    if _is_admin():
+        body = _owner_tools() + "\n" + body
     conn = _conn()
     try:
         html_out = renderer.render_page(
@@ -613,6 +615,8 @@ def article_page(lang, slug):
         abort(404)
     ui = _ui(lang)
     body = articles.public_article_body(ui, article)
+    if _is_admin():
+        body = body + "\n" + _owner_tools(article)
     conn = _conn()
     try:
         html_out = renderer.render_page(
@@ -668,13 +672,36 @@ def _language_options():
         rows = db.languages(conn)
     finally:
         conn.close()
-    return [(row["code"], "%s — %s" % (row["native_name"], row["english_name"])) for row in rows]
+    return [(row["code"], "%s — %s" % (row.get("native") or row["code"], row.get("english") or row["code"])) for row in rows]
 
 
 @app.before_request
 def _load_secret():
     if not app.secret_key:
         app.secret_key = articles.session_secret() or "temporary-key-until-admin-setup"
+
+
+def _owner_tools(article=None):
+    """أدوات المالك: تظهر فقط لصاحب الجلسة، ولا أثر لها للزوار."""
+    parts = ['<div class="owner-tools">', '<h2>أدوات التحرير</h2>', '<ul class="nav-list">']
+    if article:
+        parts.append('<li><a href="/admin/articles/%d/edit">تعديل هذا المقال</a></li>' % article["id"])
+        parts.append('<li><a href="/admin/articles/%d/delete">حذف هذا المقال</a></li>' % article["id"])
+    parts.append('<li><a href="/admin/articles/new">مقال جديد</a></li>')
+    parts.append('<li><a href="/admin">لوحة التحكم</a></li>')
+    parts.append("</ul></div>")
+    return "\n".join(parts)
+
+
+@app.route("/admin/enter/<token>", methods=["GET"])
+def admin_enter(token):
+    if not articles.consume_enter_token(token):
+        abort(403)
+    session.clear()
+    session["admin"] = True
+    session["csrf"] = secrets.token_urlsafe(32)
+    session.permanent = True
+    return redirect("/ar/")
 
 
 @app.route("/admin/login", methods=["GET", "POST"])
