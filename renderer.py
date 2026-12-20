@@ -8,6 +8,7 @@ import datetime
 import json
 
 import db
+import learn
 import tool_texts
 
 BASE_TEMPLATE = """<!DOCTYPE html>
@@ -75,7 +76,9 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "chat", "tools", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "contact"]
+
+SLUGS = {"learn": "learn-code"}
 
 TOOLS = [
     ("ChatGPT", "OpenAI", "https://chatgpt.com/", "chatgpt.svg", "Conversational assistant for writing, coding and questions."),
@@ -89,6 +92,36 @@ TOOLS = [
     ("Poe", "", "https://poe.com/", "poe.webp", "One place to try several models."),
     ("HuggingChat", "Hugging Face", "https://huggingface.co/chat/", "huggingface.svg", "Chat with open models from Hugging Face."),
 ]
+
+
+def code_blocks_html(lang):
+    """بلوكات كود نصية: pre + code مع aria-label باسم اللغة، بلا صور ولا جداول."""
+    rows = []
+    note = learn.LEARN.get(lang, learn.LEARN["en"])["note"]
+    for name, code in learn.CODE:
+        rows.append(
+            '  <h2><span lang="en" dir="ltr">%s</span></h2>\n'
+            '  <p>%s</p>\n'
+            '  <pre class="code" dir="ltr" tabindex="0"><code aria-label="%s" lang="en">%s</code></pre>'
+            % (name, note, name, code.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+        )
+    return "\n".join(rows)
+
+
+def learn_page(lang):
+    """يبني قاموس صفحة تعلّم البرمجة بلغة الصفحة."""
+    data = learn.LEARN.get(lang) or learn.LEARN["en"]
+    body = (
+        "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n%s\n<h2>%s</h2>\n<p>%s</p>"
+        % (
+            data["nav"],
+            data["intro"],
+            code_blocks_html(lang),
+            "المقارنة" if lang == "ar" else "Comparison",
+            data["compare"],
+        )
+    )
+    return {"title": data["title"], "description": data["desc"], "body": body}
 
 
 def tools_list_html(ui, lang="ar"):
@@ -135,9 +168,10 @@ def page_url(mode, lang, page_key):
     """مسار الصفحة داخل الموقع: نسبي من جذر الموقع."""
     if page_key == "home":
         return "/%s/" % lang
+    slug = SLUGS.get(page_key, page_key)
     if mode == "static":
-        return "/%s/%s.html" % (lang, page_key)
-    return "/%s/%s" % (lang, page_key)
+        return "/%s/%s.html" % (lang, slug)
+    return "/%s/%s" % (lang, slug)
 
 
 def absolute_url(base_url, mode, lang, page_key):
@@ -169,7 +203,7 @@ def _nav_items(languages, ui, mode, lang, page_key, nav_pages):
     items = []
     for key in nav_pages:
         current = ' aria-current="page"' if key == page_key else ""
-        label = ui["nav_" + key]
+        label = ui.get("nav_" + key) or learn.LEARN.get(lang, {}).get("nav", key)
         items.append(
             '          <li><a href="%s"%s>%s</a></li>' % (page_url(mode, lang, key), current, label)
         )
@@ -232,12 +266,13 @@ def render_page(
     favicon_href="/assets/favicon.svg",
     today=None,
     extras=None,
+    page_override=None,
 ):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    page = db.page(conn, lang, page_key)
+    page = page_override or db.page(conn, lang, page_key)
     email = db.setting(conn, "email")
     nav_pages = NAV_PAGES
 
@@ -347,7 +382,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "about", "contact"):
+    for page_key in ("home", "about", "learn", "chat", "tools", "contact"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")

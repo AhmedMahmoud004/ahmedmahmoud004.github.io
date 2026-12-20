@@ -99,8 +99,9 @@ def _langs():
 def _html(html, status=200, max_age=300, lang="ar"):
     resp = Response(html, status=status, mimetype="text/html; charset=utf-8")
     resp.headers["Content-Language"] = lang
+    # الصفحات لا تُخزَّن: المحتوى يتغيّر، والكاش القديم يعرض نسخة قديمة للزائر
     if max_age:
-        resp.headers["Cache-Control"] = "public, max-age=%d" % max_age
+        resp.headers["Cache-Control"] = "no-cache, max-age=0, must-revalidate"
     else:
         resp.headers["Cache-Control"] = "no-store"
     return resp
@@ -264,6 +265,29 @@ def chat_post(lang):
         extras={"chat_form": answer + "\n" + form, "limit": CHAT_LIMIT_PER_HOUR},
         max_age=0,
     )
+
+
+# ---------------- تعلّم البرمجة ----------------
+
+@app.route("/<lang>/learn-code", methods=["GET"])
+def learn_code(lang):
+    if lang not in _langs():
+        abort(404)
+    conn = _conn()
+    try:
+        html = renderer.render_page(
+            conn,
+            lang,
+            "learn",
+            BASE_URL,
+            mode="app",
+            css_href=CSS,
+            favicon_href=FAVICON,
+            page_override=renderer.learn_page(lang),
+        )
+    finally:
+        conn.close()
+    return _html(html, lang=lang)
 
 
 # ---------------- صفحة الأدوات ----------------

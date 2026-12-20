@@ -520,3 +520,30 @@ select:focus-visible {
 .tool-card p {
   margin: 0 0 0.6rem;
 }
+
+/* بلوكات الكود في صفحة تعلّم البرمجة */
+pre.code {
+  margin: 0.5rem 0 1.5rem;
+  padding: 0.9rem 1rem;
+  max-width: 100%;
+  overflow-x: auto;
+  background: #0b1b2f;
+  color: #f2f6ff;
+  border: 2px solid #0b2f5e;
+  border-radius: var(--radius);
+  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre;
+}
+
+pre.code code {
+  font: inherit;
+  color: inherit;
+}
+
+pre.code:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
