@@ -6,6 +6,7 @@
 والمفتاح السري للمساعد يبقى على السيرفر فقط.
 """
 import gzip
+import json
 import hashlib
 import mimetypes
 import os

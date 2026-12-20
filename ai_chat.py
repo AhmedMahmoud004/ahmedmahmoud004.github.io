@@ -50,8 +50,11 @@ PROVIDERS = [
         "env": "EBT_OPENROUTER_KEY",
         "file": "openrouter_key.txt",
         "models": [
-            "meta-llama/llama-3.3-70b-instruct:free",
-            "google/gemma-2-9b-it:free",
+            "google/gemma-4-31b-it:free",
+            "google/gemma-4-26b-a4b-it:free",
+            "z-ai/glm-5.3:free",
+            "nvidia/nemotron-3.5-super-vl:free",
+            "liquid/lfm-3-1.7b:free",
         ],
         "api": "openai",
         "url": "https://openrouter.ai/api/v1/chat/completions",
@@ -136,7 +139,14 @@ def _call_openai(provider, key, model, question, max_tokens):
     )
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         data = json.loads(response.read().decode("utf-8"))
-    return (data["choices"][0]["message"]["content"] or "").strip()
+    choice = (data.get("choices") or [{}])[0]
+    message = choice.get("message") or {}
+    text = (message.get("content") or "").strip()
+    if not text:
+        text = (message.get("reasoning") or message.get("reasoning_content") or "").strip()
+    if not text:
+        text = (choice.get("text") or "").strip()
+    return text
 
 
 def ask(question, preferred_model=None, max_tokens=400):
@@ -163,9 +173,12 @@ def ask(question, preferred_model=None, max_tokens=400):
                     text = _call_openai(provider, key, model, question, max_tokens)
             except urllib.error.HTTPError as error:
                 tried.append("%s/%s:http_%s" % (provider["name"], model, error.code))
-                if error.code in (429, 402):
+                if error.code == 402:
                     saw_quota = True
-                    break  # جرّب المزوّد التالي
+                    break  # يحتاج دفعًا: جرّب المزوّد التالي
+                if error.code == 429:
+                    saw_quota = True
+                    continue  # حدود المعدل تختلف بين النماذج: جرّب النموذج التالي
                 continue
             except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, IndexError, TypeError):
                 tried.append("%s/%s:error" % (provider["name"], model))
