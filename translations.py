@@ -1921,3 +1921,10 @@ for _code, _extra in _UI_EXTRA.items():
     if _code not in UI:
         UI[_code] = dict(UI["en"])
     UI[_code].update(_extra)
+
+from ui_extra2 import PROVIDER_NOTE as _PROVIDER_NOTE  # noqa: E402
+
+for _code, _note in _PROVIDER_NOTE.items():
+    if _code not in UI:
+        UI[_code] = dict(UI["en"])
+    UI[_code]["provider_note"] = _note

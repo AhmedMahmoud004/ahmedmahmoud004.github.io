@@ -170,6 +170,15 @@ def learn_page(lang):
     return {"title": data["title"], "description": data["desc"], "body": body}
 
 
+GENERIC_LOGOS = {
+    "copilot.svg",
+    "deepseek.svg",
+    "grok.svg",
+    "huggingface.svg",
+    "mistral.svg",
+}
+
+
 def tools_list_html(ui, lang="ar"):
     """بطاقات: شعار محلي + اسم (بوسم en/ltr) + وصف بلغة الصفحة + زر نصي واضح."""
     descs = tool_texts.TOOL_DESCS.get(lang) or tool_texts.TOOL_DESCS["en"]
@@ -181,15 +190,26 @@ def tools_list_html(ui, lang="ar"):
             '<p class="tool-vendor"><span lang="en" dir="ltr">%s</span></p>' % vendor
             if vendor else ""
         )
+        if icon in GENERIC_LOGOS:
+            # لا يوجد شعار رسمي: أيقونة محايدة، والاسم مكتوب نصًا بجانبها
+            icon_html = (
+                '    <img src="/assets/logos/generic.svg" alt="" width="48" height="48"'
+                ' loading="lazy" decoding="async">\n'
+            )
+        else:
+            icon_html = (
+                '    <img src="/assets/logos/%s" alt="%s" width="48" height="48"'
+                ' loading="lazy" decoding="async">\n' % (icon, alt)
+            )
         rows.append(
             '  <li class="tool-card">\n'
-            '    <img src="/assets/logos/%s" alt="%s" width="48" height="48" loading="lazy" decoding="async">\n'
+            '%s'
             '    <h3><span lang="en" dir="ltr">%s</span></h3>\n'
             '    %s\n'
             '    <p>%s</p>\n'
             '    <p><a class="contact-link" href="%s" rel="noopener">%s</a></p>\n'
             '  </li>'
-            % (icon, alt, name, vendor_html, desc, url, ui.get("tools_open", "Open"))
+            % (icon_html, name, vendor_html, desc, url, ui.get("tools_open", "Open"))
         )
     return '<ul class="tool-cards">\n' + '\n'.join(rows) + '\n</ul>'
 
@@ -431,10 +451,12 @@ def render_page(
     if page_key in ("chat", "tools"):
         _notice = ui.get("chat_privacy", "")
         if _notice:
+            _extra_html = '<p class="privacy-notice">%s</p>' % _notice
+            _provider = ui.get("provider_note", "")
+            if page_key == "chat" and _provider:
+                _extra_html += '\n<p class="hint provider-note">%s</p>' % _provider
             body_html = body_html.replace(
-                '<p class="lead">',
-                '<p class="privacy-notice">%s</p>\n<p class="lead">' % _notice,
-                1,
+                '<p class="lead">', _extra_html + '\n<p class="lead">', 1
             )
     if page_key == "home":
         # h1 الرئيسي = اسم الموقع بلغة الصفحة
