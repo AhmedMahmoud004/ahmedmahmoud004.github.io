@@ -18,7 +18,7 @@ import urllib.parse
 
 from datetime import timedelta
 
-from flask import Flask, Response, abort, redirect, request, session
+from flask import jsonify, Flask, Response, abort, redirect, request, session
 from markupsafe import escape
 
 import ai_chat
@@ -923,26 +923,26 @@ def search_page(lang):
     ui["_lang"] = lang
     ui["_action_base"] = ""
     query = (request.args.get("q") or "").strip()[:120]
-    mode = (request.args.get("mode") or "site").strip()
+    mode = (request.args.get("mode") or "both").strip()
     engine = (request.args.get("engine") or "duckduckgo").strip()
     if engine not in {key for key, _n, _b in search_mod.ENGINES}:
         engine = "duckduckgo"
     all_engines = request.args.get("all") == "1"
-    if mode not in ("site", "web", "ai"):
-        mode = "site"
+    if mode not in ("both", "site", "web", "ai"):
+        mode = "both"
     site_results = []
     web_results = []
     source = None
     ai_answer = ""
     ai_error = ""
     if query:
-        if mode in ("site", "ai"):
+        if mode in ("both", "site", "ai"):
             conn = _conn()
             try:
                 site_results = search_mod.search_site(conn, lang, query, search_mod.page_url)
             finally:
                 conn.close()
-        if mode == "web":
+        if mode in ("both", "web"):
             web_results, source = search_mod.search_web(query)
         if mode == "ai":
             if _check_and_record(_client_ip()) in ("limit", "quota"):

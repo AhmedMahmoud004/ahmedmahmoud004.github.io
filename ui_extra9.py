@@ -672,3 +672,80 @@ SEARCH_UI.update({
         "search_all_engines": "ค้นหาในทุกเอนจิน",
     },
 })
+
+# الاختيار الرابع (الافتراضي) + رسالة فراغ الويب
+_BOTH = {
+    "ar": ("في الموقع والويب معًا", "لا توجد نتائج من الويب."),
+    "en": ("On the site and the web together", "No results from the web."),
+    "fr": ("Sur le site et sur le web ensemble", "Aucun résultat du web."),
+    "es": ("En el sitio y en la web a la vez", "Sin resultados de la web."),
+    "de": ("Auf der Website und im Web zusammen", "Keine Ergebnisse aus dem Web."),
+    "tr": ("Sitede ve webde birlikte", "Webden sonuç yok."),
+    "it": ("Sul sito e sul web insieme", "Nessun risultato dal web."),
+    "pt": ("No site e na web em conjunto", "Sem resultados da web."),
+    "ru": ("На сайте и в интернете вместе", "Нет результатов из интернета."),
+    "fa": ("در سایت و وب با هم", "نتیجه‌ای از وب نیست."),
+    "he": ("באתר וברשת יחד", "אין תוצאות מהרשת."),
+    "zh": ("同时搜索本站和网络", "没有来自网络的结果。"),
+    "ko": ("사이트와 웹 동시에", "웹 결과가 없습니다."),
+    "ja": ("サイトとウェブを同時に", "ウェブからの結果はありません。"),
+    "hi": ("साइट और वेब दोनों में", "वेब से कोई परिणाम नहीं।"),
+    "ur": ("سائٹ اور ویب دونوں میں", "ویب سے کوئی نتیجہ نہیں۔"),
+    "id": ("Di situs dan web sekaligus", "Tidak ada hasil dari web."),
+    "nl": ("Op de site en op het web samen", "Geen resultaten van het web."),
+    "el": ("Στον ιστότοπο και στον ιστό μαζί", "Κανένα αποτέλεσμα από τον ιστό."),
+    "pl": ("W serwisie i w internecie razem", "Brak wyników z internetu."),
+    "cs": ("Na webu a v internetu současně", "Žádné výsledky z internetu."),
+    "sv": ("På webbplatsen och på webben samtidigt", "Inga resultat från webben."),
+    "uk": ("На сайті та в інтернеті разом", "Немає результатів з інтернету."),
+    "ro": ("Pe site și pe web împreună", "Niciun rezultat de pe web."),
+    "sw": ("Kwenye tovuti na wavuti pamoja", "Hakuna matokeo kutoka wavuti."),
+    "ha": ("A shafi da yanar gizo tare", "Babu sakamako daga yanar gizo."),
+    "am": ("በጣቢያውና በድረ-ገጹ አብረው", "ከድረ-ገጹ ውጤት የለም።"),
+    "bn": ("সাইট ও ওয়েব একসঙ্গে", "ওয়েব থেকে কোনো ফলাফল নেই।"),
+    "vi": ("Trên trang và trên web cùng lúc", "Không có kết quả từ web."),
+    "th": ("ในเว็บไซต์และเว็บพร้อมกัน", "ไม่มีผลลัพธ์จากเว็บ"),
+}
+
+for _code, (_both, _webb_empty) in _BOTH.items():
+    if _code in SEARCH_UI:
+        SEARCH_UI[_code]["search_mode_both"] = _both
+        SEARCH_UI[_code]["search_web_no_results"] = _webb_empty
+
+_LIVE = {
+    "ar": ("نتائج البحث الحي من", "المحركات دي بترفض البحث من السيرفر، فبتفتح برّه في تاب جديد."),
+    "en": ("Live results from", "These engines refuse searches from this server, so they open outside in a new tab."),
+    "fr": ("Résultats en direct de", "Ces moteurs refusent les recherches depuis ce serveur ; ils s'ouvrent donc à l'extérieur dans un nouvel onglet."),
+    "es": ("Resultados en vivo de", "Estos motores rechazan las búsquedas desde este servidor, así que se abren fuera en una pestaña nueva."),
+    "de": ("Live-Ergebnisse von", "Diese Suchmaschinen lehnen Suchanfragen von diesem Server ab, daher öffnen sie sich außerhalb in einem neuen Tab."),
+    "tr": ("Canlı sonuçlar:", "Bu motorlar bu sunucudan yapılan aramaları reddediyor, bu yüzden yeni sekmede dışarıda açılır."),
+    "it": ("Risultati in diretta da", "Questi motori rifiutano le ricerche da questo server, quindi si aprono fuori in una nuova scheda."),
+    "pt": ("Resultados em direto de", "Estes motores recusam pesquisas deste servidor, por isso abrem fora num novo separador."),
+    "ru": ("Живые результаты от", "Эти поисковики отклоняют запросы с этого сервера, поэтому открываются снаружи в новой вкладке."),
+    "fa": ("نتایج زنده از", "این موتورها جست‌وجو از این سرور را رد می‌کنند، پس در زبانهٔ تازه بیرون باز می‌شوند."),
+    "he": ("תוצאות חיות מ", "המנועים האלה מסרבים לחיפושים מהשרת הזה, ולכן נפתחים בחוץ בכרטיסייה חדשה."),
+    "zh": ("实时结果来自", "这些引擎拒绝来自此服务器的搜索，因此会在新标签页中在外部打开。"),
+    "ko": ("실시간 결과:", "이 엔진들은 이 서버의 검색을 거부하므로 새 탭에서 외부로 열립니다."),
+    "ja": ("ライブ結果:", "これらのエンジンはこのサーバーからの検索を拒否するため、新しいタブで外部に開きます。"),
+    "hi": ("लाइव परिणाम यहाँ से", "ये इंजन इस सर्वर से खोज अस्वीकार करते हैं, इसलिए नए टैब में बाहर खुलते हैं।"),
+    "ur": ("براہِ راست نتائج از", "یہ انجن اِس سرور سے تلاش قبول نہیں کرتے، اِس لیے نئے ٹیب میں باہر کھلتے ہیں۔"),
+    "id": ("Hasil langsung dari", "Mesin ini menolak pencarian dari server ini, jadi terbuka di luar pada tab baru."),
+    "nl": ("Live resultaten van", "Deze machines weigeren zoekopdrachten vanaf deze server, dus ze openen buiten in een nieuw tabblad."),
+    "el": ("Ζωντανά αποτελέσματα από", "Αυτές οι μηχανές αρνούνται αναζητήσεις από αυτόν τον διακομιστή, οπότε ανοίγουν έξω σε νέα καρτέλα."),
+    "pl": ("Wyniki na żywo z", "Te wyszukiwarki odrzucają zapytania z tego serwera, więc otwierają się na zewnątrz w nowej karcie."),
+    "cs": ("Živé výsledky z", "Tyto vyhledávače odmítají dotazy z tohoto serveru, proto se otevírají venku v nové kartě."),
+    "sv": ("Live-resultat från", "Dessa motorer avvisar sökningar från den här servern, så de öppnas utanför i en ny flik."),
+    "uk": ("Живі результати від", "Ці системи відхиляють запити з цього сервера, тому відкриваються зовні в новій вкладці."),
+    "ro": ("Rezultate live de la", "Aceste motoare refuză căutările de pe acest server, așa că se deschid în exterior într-o filă nouă."),
+    "sw": ("Matokeo ya moja kwa moja kutoka", "Injini hizi hukataa utafutaji kutoka seva hii, kwa hiyo hufunguka nje katika kichupo kipya."),
+    "ha": ("Sakamako kai tsaye daga", "Waɗannan injuna suna ƙin bincike daga wannan uwar garke, don haka suna buɗewa waje a sabon shafi."),
+    "am": ("ቀጥታ ውጤቶች ከ", "እነዚህ ሞተሮች ከዚህ አገልጋይ ፍለጋን ይክዳሉ፣ ስለዚህ ከውጭ በአዲስ ትር ይከፈታሉ።"),
+    "bn": ("সরাসরি ফলাফল থেকে", "এই ইঞ্জিনগুলো এই সার্ভার থেকে অনুসন্ধান গ্রহণ করে না, তাই নতুন ট্যাবে বাইরে খোলে।"),
+    "vi": ("Kết quả trực tiếp từ", "Các công cụ này từ chối tìm kiếm từ máy chủ này, nên chúng mở bên ngoài trong tab mới."),
+    "th": ("ผลลัพธ์สดจาก", "เอนจินเหล่านี้ปฏิเสธการค้นหาจากเซิร์ฟเวอร์นี้ จึงเปิดภายนอกในแท็บใหม่"),
+}
+
+for _code, (_from, _note) in _LIVE.items():
+    if _code in SEARCH_UI:
+        SEARCH_UI[_code]["search_web_source_from"] = _from
+        SEARCH_UI[_code]["search_engines_note"] = _note

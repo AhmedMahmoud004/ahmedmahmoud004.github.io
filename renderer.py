@@ -338,6 +338,7 @@ def _search_form(ui, lang, prefix="h", extra_class=""):
     """نموذج البحث الظاهر دائمًا (هيدر وفوتر). prefix يضمن معرّفات فريدة."""
     label = escape(ui.get("search_go", ""))
     modes = [
+        ("both", ui.get("search_mode_both", "")),
         ("site", ui.get("search_mode_site", "")),
         ("web", ui.get("search_mode_web", "")),
         ("ai", ui.get("search_mode_ai", "")),

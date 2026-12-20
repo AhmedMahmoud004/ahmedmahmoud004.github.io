@@ -96,55 +96,95 @@ def search_site(conn, lang, query, page_url):
     return results
 
 
+SEARX_INSTANCES = [
+    "https://searx.be",
+    "https://search.bus-hit.me",
+    "https://priv.au",
+    "https://searxng.site",
+    "https://searx.tiekoetter.com",
+    "https://opnxng.com",
+    "https://search.inetol.net",
+]
+
+
+def _fetch(url, timeout=8, accept="text/html"):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept, "Accept-Language": "ar,en"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def _from_searx(base, query, limit):
+    url = base.rstrip("/") + "/search?q=" + urllib.parse.quote(query) + "&format=json&language=ar"
+    data = json.loads(_fetch(url, timeout=7, accept="application/json"))
+    items = []
+    for row in (data.get("results") or [])[:limit]:
+        if row.get("url") and row.get("title"):
+            items.append({"title": row["title"], "url": row["url"], "snippet": _strip(row.get("content", ""))})
+    return items
+
+
+def _from_mojeek(query, limit):
+    html_text = _fetch("https://www.mojeek.com/search?q=" + urllib.parse.quote(query), timeout=7)
+    items = []
+    for match in re.finditer(r'<a[^>]+class="ob"[^>]+href="([^"]+)"[^>]*>(.*?)</a>.*?<p class="s">(.*?)</p>', html_text, re.S):
+        items.append({"title": _strip(match.group(2)), "url": unescape(match.group(1)), "snippet": _strip(match.group(3))})
+        if len(items) >= limit:
+            break
+    return items
+
+
+def _from_marginalia(query, limit):
+    html_text = _fetch("https://search.marginalia.nu/search?query=" + urllib.parse.quote(query), timeout=7)
+    items = []
+    for match in re.finditer(r'<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', html_text, re.S):
+        title = _strip(match.group(2))
+        if len(title) > 12:
+            items.append({"title": title, "url": unescape(match.group(1)), "snippet": ""})
+        if len(items) >= limit:
+            break
+    return items
+
+
+def _from_wikipedia(query, limit):
+    api = (
+        "https://ar.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=%d&srsearch=%s"
+        % (limit, urllib.parse.quote(query))
+    )
+    data = json.loads(_fetch(api, timeout=7, accept="application/json"))
+    items = []
+    for row in (data.get("query", {}).get("search") or [])[:limit]:
+        title = row.get("title", "")
+        items.append(
+            {
+                "title": title,
+                "url": "https://ar.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")),
+                "snippet": _strip(row.get("snippet", "")),
+            }
+        )
+    return items
+
+
 def search_web(query, limit=6):
-    """بحث ويب مجاني: DuckDuckGo HTML ثم Wikipedia. يعيد (نتائج، مصدر) أو ([], None)."""
+    """يبحث في مصادر مجانية بالترتيب. يعيد (نتائج، اسم المصدر) أو ([], None)."""
     needle = (query or "").strip()
     if not needle:
         return [], None
-
-    ddg = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(needle)
+    for base in SEARX_INSTANCES:
+        try:
+            items = _from_searx(base, needle, limit)
+            if items:
+                return items, "searxng"
+        except Exception:  # noqa: BLE001
+            continue
+    for name, func in (("mojeek", _from_mojeek),):
+        try:
+            items = func(needle, limit)
+            if items:
+                return items, name
+        except Exception:  # noqa: BLE001
+            continue
     try:
-        req = urllib.request.Request(ddg, headers={"User-Agent": UA, "Accept-Language": "ar,en"})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            html_text = resp.read().decode("utf-8", "replace")
-        items = []
-        pattern = re.compile(
-            r'<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>(.*?)</a>.*?'
-            r'(?:class="result__snippet"[^>]*>(.*?)</a>)?',
-            re.S,
-        )
-        for match in pattern.finditer(html_text):
-            href = unescape(match.group(1))
-            if "uddg=" in href:
-                href = urllib.parse.unquote(href.split("uddg=")[1].split("&")[0])
-            title = _strip(match.group(2))
-            snippet = _strip(match.group(3) or "")
-            if href.startswith("http") and title:
-                items.append({"title": title, "url": href, "snippet": snippet})
-            if len(items) >= limit:
-                break
-        if items:
-            return items, "duckduckgo"
-    except Exception:  # noqa: BLE001
-        pass
-
-    api = (
-        "https://%s.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=%d&srsearch=%s"
-        % ({"ar": "ar"}.get("ar", "ar"), limit, urllib.parse.quote(needle))
-    )
-    try:
-        req = urllib.request.Request(api, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            data = json.loads(resp.read().decode("utf-8", "replace"))
-        items = []
-        for row in (data.get("query", {}).get("search") or [])[:limit]:
-            items.append(
-                {
-                    "title": row.get("title", ""),
-                    "url": "https://ar.wikipedia.org/wiki/" + urllib.parse.quote(row.get("title", "").replace(" ", "_")),
-                    "snippet": _strip(row.get("snippet", "")),
-                }
-            )
+        items = _from_wikipedia(needle, limit)
         if items:
             return items, "wikipedia"
     except Exception:  # noqa: BLE001
@@ -192,7 +232,7 @@ def results_html(ui, query, site_results, web_results, web_source):
             parts.append("</ul>")
             parts.append(
                 '<p class="hint">%s</p>'
-                % escape((ui.get("search_web_source_%s" % (web_source or "none")) or ui.get("search_web_source_none", "")))
+                % escape("%s %s" % (ui.get("search_web_source_from", ""), (web_source or "").title()))
             )
         else:
             parts.append('<p class="notice">%s</p>' % escape(ui.get("search_web_unavailable", "")))
@@ -211,6 +251,27 @@ def results_html(ui, query, site_results, web_results, web_source):
     return "\n".join(parts)
 
 
+def engine_options(selected="duckduckgo"):
+    out = []
+    for key, name, _base in ENGINES:
+        mark = " selected" if key == selected else ""
+        out.append('<option value="%s"%s>%s</option>' % (escape(key), mark, escape(name)))
+    return "".join(out)
+
+
+def engine_links(ui, query, selected="duckduckgo", all_engines=False):
+    quoted = urllib.parse.quote(query or "")
+    chosen = ENGINES if all_engines else ([item for item in ENGINES if item[0] == selected] or ENGINES[:1])
+    parts = ['<ul class="tool-actions">']
+    for _key, name, base in chosen:
+        parts.append(
+            '  <li><a href="%s%s" rel="noopener" target="_blank">%s: %s</a></li>'
+            % (escape(base), escape(quoted), escape(ui.get("search_web_open", "")), escape(name))
+        )
+    parts.append("</ul>")
+    return "\n".join(parts)
+
+
 def _plain_md(text):
     """يشيل علامات الماركداون البسيطة من رد النموذج."""
     text = re.sub(r"\*\*|__|`{1,3}", "", text or "")
@@ -218,10 +279,47 @@ def _plain_md(text):
     return text.strip()
 
 
+def _site_section(ui, query, site_results):
+    parts = ["<h2>%s</h2>" % escape(ui.get("search_site_heading", ""))]
+    if site_results:
+        parts.append('<ul class="link-list">')
+        for item in site_results:
+            parts.append(
+                '  <li><a href="%s">%s</a><br><span class="search-snippet">%s</span></li>'
+                % (escape(item["url"]), escape(item["title"]), escape(item["snippet"]))
+            )
+        parts.append("</ul>")
+    else:
+        parts.append('<p class="notice">%s</p>' % escape(ui.get("search_no_results", "")))
+    return "\n".join(parts)
+
+
+def _web_section(ui, query, web_results, web_source, engine="duckduckgo", all_engines=False):
+    parts = ["<h2>%s</h2>" % escape(ui.get("search_web_heading", ""))]
+    if web_results:
+        parts.append('<ul class="link-list">')
+        for item in web_results:
+            parts.append(
+                '  <li><a href="%s" rel="noopener" target="_blank">%s</a><br>'
+                '<span class="search-snippet">%s</span></li>'
+                % (escape(item["url"]), escape(item["title"]), escape(item["snippet"]))
+            )
+        parts.append("</ul>")
+        parts.append(
+            '<p class="hint">%s</p>'
+            % escape("%s %s" % (ui.get("search_web_source_from", ""), (web_source or "").title()))
+        )
+    else:
+        parts.append('<p class="notice">%s</p>' % escape(ui.get("search_web_no_results", "")))
+    parts.append('<p class="hint">%s</p>' % escape(ui.get("search_engines_note", "")))
+    parts.append(engine_links(ui, query, engine, all_engines))
+    return "\n".join(parts)
+
+
 def _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error, engine="duckduckgo", all_engines=False):
+    if not query:
+        return ""
     if mode == "ai":
-        if not query:
-            return ""
         if ai_answer:
             return (
                 '<h2>%s</h2>\n<p class="translation-output" dir="auto">%s</p>\n'
@@ -235,42 +333,14 @@ def _results(ui, query, site_results, web_results, web_source, mode, ai_answer, 
             )
         return '<p class="notice">%s</p>' % escape(ai_error or ui.get("search_web_unavailable", ""))
     if mode == "web":
-        if all_engines:
-            return '<h2>%s</h2>\n%s' % (
-                escape(ui.get("search_all_engines", "")),
-                engine_links(ui, query, engine, True),
-            )
-        out = results_html(ui, query, [], web_results, web_source)
-        out = out.replace("<h2>%s</h2>" % escape(ui.get("search_site_heading", "")), "")
-        return out + engine_links(ui, query, engine)
-    return results_html(ui, query, site_results, [], web_source).split('<h2>%s</h2>' % escape(ui.get("search_web_heading", "")))[0]
+        return _web_section(ui, query, web_results, web_source, engine, all_engines)
+    if mode == "site":
+        return _site_section(ui, query, site_results)
+    # both: القسمان معًا، ولو واحد فاضي تظهر رسالة تحته
+    return _site_section(ui, query, site_results) + "\n" + _web_section(ui, query, web_results, web_source, engine, all_engines)
 
 
-def engine_options(selected="duckduckgo"):
-    out = []
-    for key, name, _base in ENGINES:
-        mark = " selected" if key == selected else ""
-        out.append('<option value="%s"%s>%s</option>' % (escape(key), mark, escape(name)))
-    return "".join(out)
-
-
-def engine_links(ui, query, selected="duckduckgo", all_engines=False):
-    quoted = urllib.parse.quote(query or "")
-    if all_engines:
-        chosen = ENGINES
-    else:
-        chosen = [item for item in ENGINES if item[0] == selected] or ENGINES[:1]
-    parts = ['<ul class="tool-actions">']
-    for _key, name, base in chosen:
-        parts.append(
-            '  <li><a href="%s%s" rel="noopener" target="_blank">%s: %s</a></li>'
-            % (escape(base), escape(quoted), escape(ui.get("search_web_open", "")), escape(name))
-        )
-    parts.append("</ul>")
-    return "\n".join(parts)
-
-
-def page_body(ui, query="", site_results=None, web_results=None, web_source=None, mode="site", ai_answer="", ai_error="", engine="duckduckgo", all_engines=False):
+def page_body(ui, query="", site_results=None, web_results=None, web_source=None, mode="both", ai_answer="", ai_error="", engine="duckduckgo", all_engines=False):
     site_results = site_results or []
     web_results = web_results or []
     parts = [
@@ -296,3 +366,28 @@ def page_body(ui, query="", site_results=None, web_results=None, web_source=None
         "</div>",
     ]
     return "\n".join(parts)
+
+
+def diagnose(query):
+    """تشخيص: أي مصدر بيرد من السيرفر وبأي رمز. تُستخدم مرة واحدة ثم تُشال."""
+    out = []
+    for base in SEARX_INSTANCES:
+        try:
+            items = _from_searx(base, query, 3)
+            out.append([base, "ok:%d" % len(items)])
+        except Exception as exc:  # noqa: BLE001
+            code = getattr(exc, "code", None)
+            out.append([base, "fail:%s" % (code or type(exc).__name__)])
+    try:
+        items = _from_mojeek(query, 3)
+        out.append(["mojeek", "ok:%d" % len(items)])
+    except Exception as exc:  # noqa: BLE001
+        code = getattr(exc, "code", None)
+        out.append(["mojeek", "fail:%s" % (code or type(exc).__name__)])
+    try:
+        items = _from_wikipedia(query, 3)
+        out.append(["wikipedia", "ok:%d" % len(items)])
+    except Exception as exc:  # noqa: BLE001
+        code = getattr(exc, "code", None)
+        out.append(["wikipedia", "fail:%s" % (code or type(exc).__name__)])
+    return out
