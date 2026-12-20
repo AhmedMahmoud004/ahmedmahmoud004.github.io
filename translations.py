@@ -1976,3 +1976,8 @@ def _fill_courses():
 
 
 _fill_courses()
+
+from ui_extra8 import CHAT_SHORT as _CHAT_SHORT  # noqa: E402
+
+for _code, _vals in UI.items():
+    _vals["chat_short"] = _CHAT_SHORT.get(_code, _CHAT_SHORT["en"])

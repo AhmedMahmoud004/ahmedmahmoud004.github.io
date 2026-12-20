@@ -507,8 +507,14 @@ def render_page(
         body_html = body_html.replace("{%s}" % key, str(value))
 
     if page_key == "chat":
-        # لا جملة مقدمة في صفحة المساعد (بناءً على طلب صاحب الموقع)
-        body_html = re.sub(r'\s*<p class="lead">.*?</p>', "", body_html, count=1, flags=re.S)
+        # سطر قصير جدًا بدل الجملة الطويلة (طلب صاحب الموقع)
+        body_html = re.sub(
+            r'<p class="lead">.*?</p>',
+            '<p class="lead">%s</p>' % escape(ui.get("chat_short", "")),
+            body_html,
+            count=1,
+            flags=re.S,
+        )
     if page_key in ("chat", "tools"):
         _notice = ui.get("chat_privacy", "")
         if _notice:
