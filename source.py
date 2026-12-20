@@ -228,3 +228,15 @@ from langs_batch2b import DATA as _S2B  # noqa: E402
 
 for _code, _data in list(_S2A.items()) + list(_S2B.items()):
     SOURCE[_code] = _data["source"]
+
+from langs_batch3 import DATA as _M_BATCH3  # noqa: E402
+from langs_batch3b import DATA as _M_BATCH3B  # noqa: E402
+from langs_batch3c import DATA as _M_BATCH3C  # noqa: E402
+from langs_batch3d import DATA as _M_BATCH3D  # noqa: E402
+from langs_batch3e import DATA as _M_BATCH3E  # noqa: E402
+from langs_batch4 import DATA as _M_BATCH4  # noqa: E402
+from langs_batch4b import DATA as _M_BATCH4B  # noqa: E402
+from langs_batch4c import DATA as _M_BATCH4C  # noqa: E402
+
+for _code, _data in list(_M_BATCH3.items()) + list(_M_BATCH3B.items()) + list(_M_BATCH3C.items()) + list(_M_BATCH3D.items()) + list(_M_BATCH3E.items()) + list(_M_BATCH4.items()) + list(_M_BATCH4B.items()) + list(_M_BATCH4C.items()):
+    SOURCE[_code] = _data["source"]

@@ -163,7 +163,7 @@ PAGES["ar"] = {
   <li>للمطورين وصنّاع المحتوى الذين يريدون مواقع ومستندات تعمل مع قارئ الشاشة.</li>
 </ul>
 <h2>كيف بُني الموقع</h2>
-<p>الموقع مكتوب بلغة HTML وبتنسيق CSS، ومحتواه متاح باثنتي عشرة لغة، وكل صفحة تعلن لغتها واتجاهها، بما في ذلك الاتجاه من اليمين إلى اليسار للعربية والعبرية والفارسية. وقد روعيت فيه العناصر الآتية:</p>
+<p>الموقع مكتوب بلغة HTML وبتنسيق CSS، ومحتواه متاح بثلاثين لغة، وكل صفحة تعلن لغتها واتجاهها، بما في ذلك الاتجاه من اليمين إلى اليسار للعربية والعبرية والفارسية. وقد روعيت فيه العناصر الآتية:</p>
 <ul>
   <li>عناوين هيكلية متسلسلة، ونص بديل لكل صورة.</li>
   <li>لا توجد أي جداول في أي صفحة؛ تُعرض المعلومات في صورة عناوين وقوائم.</li>
@@ -243,7 +243,7 @@ PAGES["en"] = {
   <li>Developers and content creators who want sites and documents that work with a screen reader.</li>
 </ul>
 <h2>How the site was built</h2>
-<p>The site is written in HTML and styled with CSS. Its content is available in twelve languages, and every page declares its own language and direction, including right-to-left for Arabic, Hebrew and Persian. It includes:</p>
+<p>The site is written in HTML and styled with CSS. Its content is available in thirty languages, and every page declares its own language and direction, including right-to-left for Arabic, Hebrew and Persian. It includes:</p>
 <ul>
   <li>Sequential headings, and a text alternative for every image.</li>
   <li>No tables on any page; information is presented as headings and lists.</li>
@@ -323,7 +323,7 @@ PAGES["fr"] = {
   <li>Aux développeurs et aux créateurs de contenu qui veulent des sites et des documents qui fonctionnent avec un lecteur d'écran.</li>
 </ul>
 <h2>Comment le site a été conçu</h2>
-<p>Le site est écrit en HTML et mis en forme en CSS. Son contenu est disponible en douze langues, et chaque page déclare sa langue et son sens de lecture, y compris de droite à gauche pour l'arabe, l'hébreu et le persan. Il comprend :</p>
+<p>Le site est écrit en HTML et mis en forme en CSS. Son contenu est disponible en trente langues, et chaque page déclare sa langue et son sens de lecture, y compris de droite à gauche pour l'arabe, l'hébreu et le persan. Il comprend :</p>
 <ul>
   <li>Des titres hiérarchisés, et une alternative textuelle pour chaque image.</li>
   <li>Aucun tableau sur aucune page ; les informations sont présentées sous forme de titres et de listes.</li>
@@ -403,7 +403,7 @@ PAGES["fa"] = {
   <li>برای برنامه‌نویسان و تولیدکنندگان محتوا که می‌خواهند وب‌سایت‌ها و سندهایشان با صفحه‌خوان کار کند.</li>
 </ul>
 <h2>سایت چگونه ساخته شده است</h2>
-<p>این سایت با HTML نوشته و با CSS آرایش شده است. محتوای آن به دوازده زبان در دسترس است و هر صفحه زبان و جهت نوشتار خود را اعلام می‌کند، از جمله راست‌به‌چپ برای عربی، عبری و فارسی. این موارد در آن رعایت شده است:</p>
+<p>این سایت با HTML نوشته و با CSS آرایش شده است. محتوای آن به سی زبان در دسترس است و هر صفحه زبان و جهت نوشتار خود را اعلام می‌کند، از جمله راست‌به‌چپ برای عربی، عبری و فارسی. این موارد در آن رعایت شده است:</p>
 <ul>
   <li>عنوان‌های ساختاری به ترتیب، و متن جانشین برای هر تصویر.</li>
   <li>هیچ جدولی در هیچ صفحه‌ای نیست؛ اطلاعات در قالب عنوان و فهرست نمایش داده می‌شود.</li>
@@ -483,7 +483,7 @@ PAGES["es"] = {
   <li>Para desarrolladores y creadores de contenido que quieren sitios y documentos que funcionen con un lector de pantalla.</li>
 </ul>
 <h2>Cómo se construyó el sitio</h2>
-<p>El sitio está escrito en HTML y con estilos CSS. Su contenido está disponible en doce idiomas, y cada página declara su idioma y su dirección de lectura, incluida la dirección de derecha a izquierda para el árabe, el hebreo y el persa. Incluye:</p>
+<p>El sitio está escrito en HTML y con estilos CSS. Su contenido está disponible en treinta idiomas, y cada página declara su idioma y su dirección de lectura, incluida la dirección de derecha a izquierda para el árabe, el hebreo y el persa. Incluye:</p>
 <ul>
   <li>Encabezados jerárquicos y una alternativa textual para cada imagen.</li>
   <li>Ninguna tabla en ninguna página; la información se presenta con encabezados y listas.</li>
@@ -563,7 +563,7 @@ PAGES["tr"] = {
   <li>Sitelerinin ve belgelerinin bir ekran okuyucuyla çalışmasını isteyen geliştiriciler ve içerik üreticileri için.</li>
 </ul>
 <h2>Site nasıl kuruldu</h2>
-<p>Site HTML ile yazıldı ve CSS ile biçimlendirildi. İçeriği on iki dilde sunuluyor ve her sayfa kendi dilini ve yazı yönünü bildiriyor; Arapça, İbranice ve Farsça için sağdan sola yön dâhil. Şunlar gözetildi:</p>
+<p>Site HTML ile yazıldı ve CSS ile biçimlendirildi. İçeriği otuz dilde sunuluyor ve her sayfa kendi dilini ve yazı yönünü bildiriyor; Arapça, İbranice ve Farsça için sağdan sola yön dâhil. Şunlar gözetildi:</p>
 <ul>
   <li>Sıralı başlıklar ve her görsel için metin alternatifi.</li>
   <li>Hiçbir sayfada tablo yok; bilgiler başlıklar ve listeler hâlinde sunuluyor.</li>
@@ -643,7 +643,7 @@ PAGES["he"] = {
   <li>למפתחים וליוצרי תוכן שרוצים אתרים ומסמכים שעובדים עם קורא מסך.</li>
 </ul>
 <h2>כיצד נבנה האתר</h2>
-<p>האתר כתוב ב-HTML ומעוצב ב-CSS. התוכן זמין בשתים עשרה שפות, וכל עמוד מצהיר על השפה ועל כיוון הכתיבה שלו, כולל כיוון מימין לשמאל לערבית, לעברית ולפרסית. הושם לב לדברים האלה:</p>
+<p>האתר כתוב ב-HTML ומעוצב ב-CSS. התוכן זמין בשלושים שפות, וכל עמוד מצהיר על השפה ועל כיוון הכתיבה שלו, כולל כיוון מימין לשמאל לערבית, לעברית ולפרסית. הושם לב לדברים האלה:</p>
 <ul>
   <li>כותרות בסדר היררכי, וחלופת טקסט לכל תמונה.</li>
   <li>אין טבלאות באף עמוד; המידע מוצג בכותרות וברשימות.</li>
@@ -723,7 +723,7 @@ PAGES["zh"] = {
   <li>写给希望网站和文档能与屏幕阅读器配合工作的开发者和内容创作者。</li>
 </ul>
 <h2>本站是如何构建的</h2>
-<p>本站用 HTML 编写，用 CSS 排版。内容提供十二种语言，每个页面都声明自己的语言和文字方向，包括阿拉伯语、希伯来语和波斯语的从右到左。本站注意了以下几点：</p>
+<p>本站用 HTML 编写，用 CSS 排版。内容提供三十种语言，每个页面都声明自己的语言和文字方向，包括阿拉伯语、希伯来语和波斯语的从右到左。本站注意了以下几点：</p>
 <ul>
   <li>层次分明的标题，每个图像都有替代文本。</li>
   <li>任何页面都没有表格；信息以标题和列表的形式呈现。</li>
@@ -803,7 +803,7 @@ PAGES["ko"] = {
   <li>자신의 사이트와 문서가 화면 낭독기와 함께 작동하기를 바라는 개발자와 콘텐츠 제작자.</li>
 </ul>
 <h2>사이트를 만든 방법</h2>
-<p>사이트는 HTML로 쓰고 CSS로 꾸몄습니다. 콘텐츠는 열두 개 언어로 제공되며, 모든 페이지가 자신의 언어와 글자 방향을 밝힙니다. 아랍어, 히브리어, 페르시아어의 오른쪽에서 왼쪽 방향도 포함됩니다. 다음을 지켰습니다:</p>
+<p>사이트는 HTML로 쓰고 CSS로 꾸몄습니다. 콘텐츠는 서른 개 언어로 제공되며, 모든 페이지가 자신의 언어와 글자 방향을 밝힙니다. 아랍어, 히브리어, 페르시아어의 오른쪽에서 왼쪽 방향도 포함됩니다. 다음을 지켰습니다:</p>
 <ul>
   <li>순서에 맞는 제목 구조와 모든 이미지의 대체 텍스트.</li>
   <li>어떤 페이지에도 표가 없고, 정보는 제목과 목록으로 제시합니다.</li>
@@ -883,7 +883,7 @@ PAGES["sw"] = {
   <li>Watengenezaji na waundaji wa maudhui wanaotaka tovuti na hati zifanye kazi na kisomaji cha skrini.</li>
 </ul>
 <h2>Tovuti ilijengwaje</h2>
-<p>Tovuti imeandikwa kwa HTML na kupambwa kwa CSS. Maudhui yake yanapatikana kwa lugha kumi na mbili, na kila ukurasa unatangaza lugha yake na mwelekeo wake, ikiwemo mwelekeo wa kulia kwenda kushoto kwa Kiarabu, Kiebrania na Kiajemi. Mambo yafuatayo yamezingatiwa:</p>
+<p>Tovuti imeandikwa kwa HTML na kupambwa kwa CSS. Maudhui yake yanapatikana kwa lugha thelathini, na kila ukurasa unatangaza lugha yake na mwelekeo wake, ikiwemo mwelekeo wa kulia kwenda kushoto kwa Kiarabu, Kiebrania na Kiajemi. Mambo yafuatayo yamezingatiwa:</p>
 <ul>
   <li>Vichwa vya habari kwa mpangilio, na maandishi mbadala kwa kila picha.</li>
   <li>Hakuna jedwali kwenye ukurasa wowote; taarifa zinaonyeshwa kwa vichwa na orodha.</li>
@@ -963,7 +963,7 @@ PAGES["cs"] = {
   <li>Pro vývojáře a tvůrce obsahu, kteří chtějí weby a dokumenty fungující se čtečkou obrazovky.</li>
 </ul>
 <h2>Jak byl web postaven</h2>
-<p>Web je napsán v HTML a upraven pomocí CSS. Jeho obsah je k dispozici ve dvanácti jazycích a každá stránka uvádí svůj jazyk a směr písma, včetně směru zprava doleva pro arabštinu, hebrejštinu a perštinu. Byly dodrženy tyto zásady:</p>
+<p>Web je napsán v HTML a upraven pomocí CSS. Jeho obsah je k dispozici ve třiceti jazycích a každá stránka uvádí svůj jazyk a směr písma, včetně směru zprava doleva pro arabštinu, hebrejštinu a perštinu. Byly dodrženy tyto zásady:</p>
 <ul>
   <li>Hierarchické nadpisy a textová alternativa pro každý obrázek.</li>
   <li>Na žádné stránce nejsou tabulky; informace se zobrazují jako nadpisy a seznamy.</li>
@@ -1062,7 +1062,7 @@ PAGES["it"] = {
   <li>Agli sviluppatori e ai creatori di contenuti che vogliono siti e documenti che funzionano con un lettore di schermo.</li>
 </ul>
 <h2>Come è stato costruito il sito</h2>
-<p>Il sito è scritto in HTML e impaginato con CSS. I contenuti sono disponibili in dodici lingue e ogni pagina dichiara la propria lingua e il proprio verso di scrittura, compreso il verso da destra a sinistra per arabo, ebraico e persiano. Sono stati rispettati questi elementi:</p>
+<p>Il sito è scritto in HTML e impaginato con CSS. I contenuti sono disponibili in trenta lingue e ogni pagina dichiara la propria lingua e il proprio verso di scrittura, compreso il verso da destra a sinistra per arabo, ebraico e persiano. Sono stati rispettati questi elementi:</p>
 <ul>
   <li>Titoli in ordine gerarchico e un'alternativa testuale per ogni immagine.</li>
   <li>Nessuna tabella in nessuna pagina; le informazioni sono presentate come titoli ed elenchi.</li>
@@ -1885,6 +1885,26 @@ from langs_batch2 import DATA as _BATCH2_A  # noqa: E402
 from langs_batch2b import DATA as _BATCH2_B  # noqa: E402
 
 for _code, _data in list(_BATCH2_A.items()) + list(_BATCH2_B.items()):
+    PAGES[_code] = _data["pages"]
+    UI[_code] = dict(UI["en"])
+    UI[_code].update(_data["ui"])
+    NAV_LABELS[_code] = {
+        _k[4:]: _v for _k, _v in _data["ui"].items() if _k.startswith("nav_")
+    }
+    for _k, _v in NAV_LABELS[_code].items():
+        UI[_code]["nav_" + _k] = _v
+
+# ---- الدفعتان الثالثة والرابعة: sv, uk, bn, vi, th, ha, am, ro ----
+from langs_batch3 import DATA as _M_BATCH3  # noqa: E402
+from langs_batch3b import DATA as _M_BATCH3B  # noqa: E402
+from langs_batch3c import DATA as _M_BATCH3C  # noqa: E402
+from langs_batch3d import DATA as _M_BATCH3D  # noqa: E402
+from langs_batch3e import DATA as _M_BATCH3E  # noqa: E402
+from langs_batch4 import DATA as _M_BATCH4  # noqa: E402
+from langs_batch4b import DATA as _M_BATCH4B  # noqa: E402
+from langs_batch4c import DATA as _M_BATCH4C  # noqa: E402
+
+for _code, _data in list(_M_BATCH3.items()) + list(_M_BATCH3B.items()) + list(_M_BATCH3C.items()) + list(_M_BATCH3D.items()) + list(_M_BATCH3E.items()) + list(_M_BATCH4.items()) + list(_M_BATCH4B.items()) + list(_M_BATCH4C.items()):
     PAGES[_code] = _data["pages"]
     UI[_code] = dict(UI["en"])
     UI[_code].update(_data["ui"])
