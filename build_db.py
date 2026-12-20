@@ -48,18 +48,7 @@ CREATE TABLE pages (
 );
 """
 
-UI_KEYS = [
-    "skip",
-    "nav",
-    "nav_home",
-    "nav_about",
-    "nav_contact",
-    "lang_nav",
-    "lang_current",
-    "footer_note",
-    "footer_contact",
-    "brand_tagline",
-]
+UI_KEYS = sorted(T.UI[T.DEFAULT_LANG].keys())
 
 
 def build(db_path=DB_PATH):

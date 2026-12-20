@@ -2,11 +2,11 @@
 """يبني صفحات موقع Egyptian Blind Technology الثابتة لـ GitHub Pages.
 
 يقرأ المحتوى من قاعدة بيانات SQLite (site.db) ويولّد:
-صفحة اختيار اللغة في الجذر، ومجلدًا لكل لغة فيه index.html وabout.html وcontact.html،
+صفحة اختيار اللغة في الجذر، ومجلدًا لكل لغة فيه index/about/chat/tools/contact،
 وصفحة 404، وsitemap.xml، وrobots.txt.
 
-التشغيل:  python3 build.py [عنوان-الموقع]
-مثال:    python3 build.py https://ahmedmahmoud004.github.io
+المساعد الذكي ونموذج الرسالة يعملان على نسخة Flask؛ وفي النسخة الثابتة
+يظهر بدلهما رابط مباشر إلى النسخة التي تعمل.
 """
 import datetime
 import hashlib
@@ -18,7 +18,16 @@ import db
 import renderer
 
 DEFAULT_BASE = "https://ahmedmahmoud004.github.io"
+APP_BASE = "https://ahmedmahmoud2005.pythonanywhere.com"
+WHATSAPP = "https://wa.me/201119085934"
 HERE = os.path.dirname(os.path.abspath(__file__))
+PAGE_FILES = {
+    "home": "index.html",
+    "about": "about.html",
+    "chat": "chat.html",
+    "tools": "tools.html",
+    "contact": "contact.html",
+}
 
 
 def _asset_version(name):
@@ -28,7 +37,38 @@ def _asset_version(name):
 
 CSS = "/assets/style.css?v=%s" % _asset_version("style.css")
 FAVICON = "/assets/favicon.svg"
-PAGE_FILES = {"home": "index.html", "about": "about.html", "contact": "contact.html"}
+
+
+def _extras(conn, lang, page_key):
+    """بدائل النسخة الثابتة: لا خادم هنا، فتُعرض روابط مباشرة بدل النموذج."""
+    if page_key == "chat":
+        ui = db.ui(conn, lang)
+        link = "%s/%s/chat" % (APP_BASE, lang)
+        return {
+            "chat_form": (
+                '<p class="answer"><a class="contact-link" href="%s">%s</a></p>'
+                % (link, ui["nav_chat"])
+            ),
+            "limit": 20,
+        }
+    if page_key == "contact":
+        ui = db.ui(conn, lang)
+        email = db.setting(conn, "email")
+        return {
+            "contact_form": (
+                '<p><a class="contact-link" href="mailto:%s">%s</a></p>\n'
+                '<p><a class="contact-link" href="%s">%s</a></p>\n'
+                '<p class="note">%s</p>'
+                % (
+                    email,
+                    ui["contact_send_mail"],
+                    WHATSAPP,
+                    ui["contact_send_wa"],
+                    ui["contact_form_note"],
+                )
+            )
+        }
+    return None
 
 
 def build(base_url=DEFAULT_BASE, out_dir=HERE):
@@ -52,6 +92,7 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
                 css_href=CSS,
                 favicon_href=FAVICON,
                 today=today,
+                extras=_extras(conn, code, page_key),
             )
             with open(os.path.join(lang_dir, filename), "w", encoding="utf-8") as fh:
                 fh.write(html)

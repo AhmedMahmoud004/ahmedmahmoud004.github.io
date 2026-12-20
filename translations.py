@@ -1123,3 +1123,728 @@ NAV_LABELS["it"] = {"home": "Pagina iniziale", "about": "Informazioni sul sito",
 
 for _k, _v in NAV_LABELS["it"].items():
     UI["it"]["nav_" + _k] = _v
+
+# ---- إضافات: المساعد الذكي، أدوات الذكاء الاصطناعي، وصفحة تواصل الجديدة ----
+
+UI["ar"].update({
+    "chat_label": "سؤالك",
+    "chat_send": "أرسل السؤال",
+    "chat_answer_heading": "الرد",
+    "chat_empty": "اكتب سؤالًا أولًا.",
+    "chat_quota": "خدمة المساعد وصلت إلى حد الاستخدام المجاني الآن. جرّب بعد قليل، أو استخدم أدوات الذكاء الاصطناعي مباشرة من صفحة الأدوات.",
+    "chat_error": "تعذّر الحصول على رد الآن. حاول مرة أخرى بعد قليل.",
+    "contact_name": "اسمك (اختياري)",
+    "contact_message": "رسالتك",
+    "contact_send_mail": "إرسال بالبريد الإلكتروني",
+    "contact_send_wa": "إرسال عبر واتساب",
+    "contact_form_note": "لا تُخزَّن رسالتك على خادم الموقع: يجهّز النموذج رسالة جاهزة في بريدك أو في واتساب، وأنت من يرسلها.",
+    "contact_empty": "اكتب نص الرسالة أولًا.",
+})
+
+PAGES["ar"]["chat"] = {
+    "title": "المساعد الذكي — تكنولوجيا المكفوفين في مصر",
+    "desc": "مساعد ذكي يجيب بالعربية والإنجليزية عن تكنولوجيا المكفوفين في مصر وأدواتها.",
+    "body": """
+<h1>المساعد الذكي</h1>
+<p class="lead">اسأل عن تكنولوجيا المكفوفين في مصر: قارئات الشاشة، وطريقة برايل، وإتاحة المحتوى، وأدوات الدراسة والعمل. يجيب المساعد بالعربية والإنجليزية.</p>
+{chat_form}
+<p class="note">لا نحتفظ بنص سؤالك ولا بالرد على خادم الموقع؛ يُرسل السؤال إلى مزوّد النموذج لعرض الرد. الحد الأقصى <strong>{limit}</strong> رسالة في الساعة، وإن انتهت حصة الخدمة المجانية ستظهر رسالة واضحة مع روابط بديلة.</p>
+""",
+}
+
+PAGES["ar"]["tools"] = {
+    "title": "أدوات الذكاء الاصطناعي — تكنولوجيا المكفوفين في مصر",
+    "desc": "روابط رسمية لنماذج ووكلاء الذكاء الاصطناعي التي يمكن استخدامها مباشرة من المتصفح.",
+    "body": """
+<h1>أدوات الذكاء الاصطناعي</h1>
+<p class="lead">نماذج ووكلاء ذكاء اصطناعي يمكن استخدامها مباشرة من المتصفح، بروابطها الرسمية، لمن يريد التوسع بعد المساعد الذكي في هذا الموقع.</p>
+<h2>النماذج والوكلاء</h2>
+<ul class="tools-list">
+  <li><a href="https://chatgpt.com/" rel="noopener">ChatGPT</a> — OpenAI</li>
+  <li><a href="https://gemini.google.com/" rel="noopener">Gemini</a> — Google</li>
+  <li><a href="https://claude.ai/" rel="noopener">Claude</a> — Anthropic</li>
+  <li><a href="https://copilot.microsoft.com/" rel="noopener">Copilot</a> — Microsoft</li>
+  <li><a href="https://chat.deepseek.com/" rel="noopener">DeepSeek</a></li>
+  <li><a href="https://grok.com/" rel="noopener">Grok</a> — xAI</li>
+  <li><a href="https://www.perplexity.ai/" rel="noopener">Perplexity</a></li>
+  <li><a href="https://chat.mistral.ai/" rel="noopener">Le Chat</a> — Mistral AI</li>
+  <li><a href="https://poe.com/" rel="noopener">Poe</a></li>
+  <li><a href="https://huggingface.co/chat/" rel="noopener">HuggingChat</a> — Hugging Face</li>
+</ul>
+<p>هذه روابط رسمية لمواقع النماذج نفسها. لكل موقع حساب وسياسة استخدام خاصة به، وبعضها يحتاج تسجيلًا أو دفعًا لاستخدام النماذج الأقوى.</p>
+""",
+}
+
+PAGES["ar"]["contact"] = {
+    "title": "تواصل — تكنولوجيا المكفوفين في مصر",
+    "desc": "وسائل التواصل مع موقع Egyptian Blind Technology: واتساب، وتليجرام، والبريد الإلكتروني، ونموذج رسالة.",
+    "body": """
+<h1>تواصل</h1>
+<p class="lead">لأي سؤال أو ملاحظة عن الموقع أو محتواه، اختر الطريقة الأنسب لك.</p>
+<h2>واتساب</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934">مراسلة على واتساب: 01119085934</a></p>
+<h2>تليجرام</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934">مراسلة على تليجرام</a></p>
+<h2>البريد الإلكتروني</h2>
+<p><a class="mail" href="mailto:{email}" dir="ltr">{email}</a></p>
+<h2>نموذج رسالة</h2>
+{contact_form}
+""",
+}
+
+UI["en"].update({
+    "chat_label": "Your question",
+    "chat_send": "Send question",
+    "chat_answer_heading": "Answer",
+    "chat_empty": "Write a question first.",
+    "chat_quota": "The assistant has reached its free usage limit for now. Try again a little later, or use the AI tools directly from the tools page.",
+    "chat_error": "No answer right now. Please try again in a moment.",
+    "contact_name": "Your name (optional)",
+    "contact_message": "Your message",
+    "contact_send_mail": "Send by email",
+    "contact_send_wa": "Send on WhatsApp",
+    "contact_form_note": "Your message is not stored on the site's server: the form prepares a ready message in your email or WhatsApp, and you send it yourself.",
+    "contact_empty": "Write the message first.",
+})
+
+PAGES["en"]["chat"] = {
+    "title": "Assistant — Egyptian Blind Technology",
+    "desc": "An assistant that answers in Arabic and English about blind technology in Egypt and its tools.",
+    "body": """
+<h1>Assistant</h1>
+<p class="lead">Ask about blind technology in Egypt: screen readers, braille, accessible content, and tools for study and work. The assistant answers in Arabic and English.</p>
+{chat_form}
+<p class="note">Neither your question nor the answer is stored on the site's server; the question goes to the model provider to show the answer. The limit is <strong>{limit}</strong> messages per hour, and when the free quota runs out a clear message appears with alternative links.</p>
+""",
+}
+
+PAGES["en"]["tools"] = {
+    "title": "AI tools — Egyptian Blind Technology",
+    "desc": "Official links to AI models and agents that can be used directly in the browser.",
+    "body": """
+<h1>AI tools</h1>
+<p class="lead">AI models and agents you can use directly in the browser, with their official links, for anyone who wants to go further than this site's assistant.</p>
+<h2>Models and agents</h2>
+<ul class="tools-list">
+  <li><a href="https://chatgpt.com/" rel="noopener">ChatGPT</a> — OpenAI</li>
+  <li><a href="https://gemini.google.com/" rel="noopener">Gemini</a> — Google</li>
+  <li><a href="https://claude.ai/" rel="noopener">Claude</a> — Anthropic</li>
+  <li><a href="https://copilot.microsoft.com/" rel="noopener">Copilot</a> — Microsoft</li>
+  <li><a href="https://chat.deepseek.com/" rel="noopener">DeepSeek</a></li>
+  <li><a href="https://grok.com/" rel="noopener">Grok</a> — xAI</li>
+  <li><a href="https://www.perplexity.ai/" rel="noopener">Perplexity</a></li>
+  <li><a href="https://chat.mistral.ai/" rel="noopener">Le Chat</a> — Mistral AI</li>
+  <li><a href="https://poe.com/" rel="noopener">Poe</a></li>
+  <li><a href="https://huggingface.co/chat/" rel="noopener">HuggingChat</a> — Hugging Face</li>
+</ul>
+<p>These are official links to the model sites themselves. Each site has its own account and terms, and some need signing up or paying to use the strongest models.</p>
+""",
+}
+
+PAGES["en"]["contact"] = {
+    "title": "Contact — Egyptian Blind Technology",
+    "desc": "Ways to contact the Egyptian Blind Technology site: WhatsApp, Telegram, email, and a message form.",
+    "body": """
+<h1>Contact</h1>
+<p class="lead">For any question or comment about the site or its content, choose whatever suits you.</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934">Message on WhatsApp: 01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934">Message on Telegram</a></p>
+<h2>Email</h2>
+<p><a class="mail" href="mailto:{email}">{email}</a></p>
+<h2>Message form</h2>
+{contact_form}
+""",
+}
+
+UI["fr"].update({
+    "chat_label": "Votre question",
+    "chat_send": "Envoyer la question",
+    "chat_answer_heading": "Réponse",
+    "chat_empty": "Écrivez d'abord une question.",
+    "chat_quota": "L'assistant a atteint sa limite d'utilisation gratuite pour le moment. Réessayez plus tard ou utilisez directement les outils d'IA depuis la page des outils.",
+    "chat_error": "Aucune réponse pour l'instant. Réessayez dans un moment.",
+    "contact_name": "Votre nom (facultatif)",
+    "contact_message": "Votre message",
+    "contact_send_mail": "Envoyer par e-mail",
+    "contact_send_wa": "Envoyer sur WhatsApp",
+    "contact_form_note": "Votre message n'est pas stocké sur le serveur du site : le formulaire prépare un message prêt dans votre e-mail ou WhatsApp, et c'est vous qui l'envoyez.",
+    "contact_empty": "Écrivez d'abord le message.",
+})
+
+PAGES["fr"]["chat"] = {
+    "title": "Assistant — Egyptian Blind Technology",
+    "desc": "Un assistant qui répond en arabe et en anglais sur les technologies pour les aveugles en Égypte.",
+    "body": """
+<h1>Assistant</h1>
+<p class="lead">Posez une question sur les technologies pour les aveugles en Égypte : lecteurs d'écran, braille, accessibilité des contenus, outils d'étude et de travail. L'assistant répond en arabe et en anglais.</p>
+{chat_form}
+<p class="note">Ni votre question ni la réponse ne sont stockées sur le serveur du site ; la question est envoyée au fournisseur du modèle pour afficher la réponse. La limite est de <strong>{limit}</strong> messages par heure ; lorsque le quota gratuit est épuisé, un message clair apparaît avec des liens de remplacement.</p>
+""",
+}
+
+PAGES["fr"]["tools"] = {
+    "title": "Outils d'IA — Egyptian Blind Technology",
+    "desc": "Liens officiels vers des modèles et agents d'IA utilisables directement dans le navigateur.",
+    "body": """
+<h1>Outils d'IA</h1>
+<p class="lead">Des modèles et agents d'IA utilisables directement dans le navigateur, avec leurs liens officiels, pour celles et ceux qui veulent aller plus loin que l'assistant de ce site.</p>
+<h2>Modèles et agents</h2>
+{tools_list}
+<p>Ce sont des liens officiels vers les sites des modèles eux-mêmes. Chaque site a son propre compte et ses conditions, et certains demandent une inscription ou un paiement pour les modèles les plus puissants.</p>
+""",
+}
+
+PAGES["fr"]["contact"] = {
+    "title": "Contact — Egyptian Blind Technology",
+    "desc": "Comment contacter le site Egyptian Blind Technology : WhatsApp, Telegram, e-mail et formulaire de message.",
+    "body": """
+<h1>Contact</h1>
+<p class="lead">Pour toute question ou remarque sur le site ou son contenu, choisissez ce qui vous convient.</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934">Écrire sur WhatsApp : 01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934">Écrire sur Telegram</a></p>
+<h2>E-mail</h2>
+<p><a class="mail" href="mailto:{email}">{email}</a></p>
+<h2>Formulaire de message</h2>
+{contact_form}
+""",
+}
+
+UI["it"].update({
+    "chat_label": "La tua domanda",
+    "chat_send": "Invia la domanda",
+    "chat_answer_heading": "Risposta",
+    "chat_empty": "Scrivi prima una domanda.",
+    "chat_quota": "L'assistente ha raggiunto il limite di utilizzo gratuito per ora. Riprova più tardi oppure usa direttamente gli strumenti di IA dalla pagina degli strumenti.",
+    "chat_error": "Nessuna risposta al momento. Riprova tra poco.",
+    "contact_name": "Il tuo nome (facoltativo)",
+    "contact_message": "Il tuo messaggio",
+    "contact_send_mail": "Invia via e-mail",
+    "contact_send_wa": "Invia su WhatsApp",
+    "contact_form_note": "Il messaggio non viene memorizzato sul server del sito: il modulo prepara un messaggio pronto nella tua e-mail o su WhatsApp e sei tu a inviarlo.",
+    "contact_empty": "Scrivi prima il messaggio.",
+})
+
+PAGES["it"]["chat"] = {
+    "title": "Assistente — Egyptian Blind Technology",
+    "desc": "Un assistente che risponde in arabo e in inglese sulle tecnologie per le persone cieche in Egitto.",
+    "body": """
+<h1>Assistente</h1>
+<p class="lead">Fai una domanda sulle tecnologie per le persone cieche in Egitto: lettori di schermo, braille, accessibilità dei contenuti, strumenti di studio e lavoro. L'assistente risponde in arabo e in inglese.</p>
+{chat_form}
+<p class="note">Né la domanda né la risposta vengono memorizzate sul server del sito; la domanda viene inviata al fornitore del modello per mostrare la risposta. Il limite è di <strong>{limit}</strong> messaggi all'ora; quando la quota gratuita è esaurita appare un messaggio chiaro con link alternativi.</p>
+""",
+}
+
+PAGES["it"]["tools"] = {
+    "title": "Strumenti di IA — Egyptian Blind Technology",
+    "desc": "Link ufficiali a modelli e agenti di IA utilizzabili direttamente nel browser.",
+    "body": """
+<h1>Strumenti di IA</h1>
+<p class="lead">Modelli e agenti di IA utilizzabili direttamente nel browser, con i loro link ufficiali, per chi vuole andare oltre l'assistente di questo sito.</p>
+<h2>Modelli e agenti</h2>
+{tools_list}
+<p>Sono link ufficiali ai siti dei modelli stessi. Ogni sito ha un proprio account e proprie condizioni, e alcuni richiedono una registrazione o un pagamento per i modelli più potenti.</p>
+""",
+}
+
+PAGES["it"]["contact"] = {
+    "title": "Contatti — Egyptian Blind Technology",
+    "desc": "Come contattare il sito Egyptian Blind Technology: WhatsApp, Telegram, e-mail e modulo per un messaggio.",
+    "body": """
+<h1>Contatti</h1>
+<p class="lead">Per qualsiasi domanda o osservazione sul sito o sui suoi contenuti, scegli ciò che preferisci.</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934">Scrivi su WhatsApp: 01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934">Scrivi su Telegram</a></p>
+<h2>E-mail</h2>
+<p><a class="mail" href="mailto:{email}">{email}</a></p>
+<h2>Modulo per un messaggio</h2>
+{contact_form}
+""",
+}
+
+UI["fa"].update({
+    "chat_label": "پرسش شما",
+    "chat_send": "ارسال پرسش",
+    "chat_answer_heading": "پاسخ",
+    "chat_empty": "نخست یک پرسش بنویسید.",
+    "chat_quota": "دستیار به سقف استفادهٔ رایگان رسیده است. کمی بعد دوباره تلاش کنید یا ابزارهای هوش مصنوعی را مستقیم از صفحهٔ ابزارها به کار ببرید.",
+    "chat_error": "اکنون پاسخی دریافت نشد. کمی بعد دوباره تلاش کنید.",
+    "contact_name": "نام شما (اختیاری)",
+    "contact_message": "پیام شما",
+    "contact_send_mail": "ارسال با ایمیل",
+    "contact_send_wa": "ارسال با واتساپ",
+    "contact_form_note": "پیام شما روی سرور سایت ذخیره نمی‌شود: فرم پیامی آماده در ایمیل یا واتساپ شما می‌سازد و خودتان آن را می‌فرستید.",
+    "contact_empty": "نخست متن پیام را بنویسید.",
+})
+
+PAGES["fa"]["chat"] = {
+    "title": "دستیار — Egyptian Blind Technology",
+    "desc": "دستیاری که به فارسی‌نویسان و انگلیسی‌زبانان دربارهٔ فناوری نابینایان در مصر پاسخ می‌دهد.",
+    "body": """
+<h1>دستیار</h1>
+<p class="lead">دربارهٔ فناوری نابینایان در مصر بپرسید: صفحه‌خوان‌ها، خط بریل، دسترس‌پذیری محتوا، و ابزارهای تحصیل و کار. دستیار به عربی و انگلیسی پاسخ می‌دهد.</p>
+{chat_form}
+<p class="note">نه پرسش شما و نه پاسخ روی سرور سایت ذخیره نمی‌شود؛ پرسش برای نمایش پاسخ به ارائه‌دهندهٔ مدل فرستاده می‌شود. سقف <strong>{limit}</strong> پیام در ساعت است و با پایان سهمیهٔ رایگان، پیامی روشن همراه با پیوندهای جانشین نمایش داده می‌شود.</p>
+""",
+}
+
+PAGES["fa"]["tools"] = {
+    "title": "ابزارهای هوش مصنوعی — Egyptian Blind Technology",
+    "desc": "پیوندهای رسمی مدل‌ها و عامل‌های هوش مصنوعی که مستقیم در مرورگر به کار می‌روند.",
+    "body": """
+<h1>ابزارهای هوش مصنوعی</h1>
+<p class="lead">مدل‌ها و عامل‌های هوش مصنوعی که مستقیم در مرورگر به کار می‌روند، با پیوندهای رسمی، برای کسانی که فراتر از دستیار این سایت می‌خواهند.</p>
+<h2>مدل‌ها و عامل‌ها</h2>
+{tools_list}
+<p>این‌ها پیوندهای رسمی خود سایت‌های مدل‌ها هستند. هر سایت حساب و شرایط خود را دارد و برخی برای مدل‌های قوی‌تر به ثبت‌نام یا پرداخت نیاز دارند.</p>
+""",
+}
+
+PAGES["fa"]["contact"] = {
+    "title": "تماس — Egyptian Blind Technology",
+    "desc": "راه‌های تماس با سایت Egyptian Blind Technology: واتساپ، تلگرام، ایمیل و فرم پیام.",
+    "body": """
+<h1>تماس</h1>
+<p class="lead">برای هر پرسش یا نظر دربارهٔ سایت یا محتوای آن، هر راهی را که مناسب‌تر است انتخاب کنید.</p>
+<h2>واتساپ</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934" dir="ltr">واتساپ: 01119085934</a></p>
+<h2>تلگرام</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934" dir="ltr">تلگرام</a></p>
+<h2>ایمیل</h2>
+<p><a class="mail" href="mailto:{email}" dir="ltr">{email}</a></p>
+<h2>فرم پیام</h2>
+{contact_form}
+""",
+}
+
+UI["es"].update({
+    "chat_label": "Tu pregunta",
+    "chat_send": "Enviar la pregunta",
+    "chat_answer_heading": "Respuesta",
+    "chat_empty": "Escribe primero una pregunta.",
+    "chat_quota": "El asistente ha alcanzado su límite de uso gratuito por ahora. Inténtalo más tarde o usa directamente las herramientas de IA desde la página de herramientas.",
+    "chat_error": "Ahora mismo no hay respuesta. Inténtalo de nuevo en un momento.",
+    "contact_name": "Tu nombre (opcional)",
+    "contact_message": "Tu mensaje",
+    "contact_send_mail": "Enviar por correo",
+    "contact_send_wa": "Enviar por WhatsApp",
+    "contact_form_note": "Tu mensaje no se guarda en el servidor del sitio: el formulario prepara un mensaje listo en tu correo o en WhatsApp y lo envías tú.",
+    "contact_empty": "Escribe primero el mensaje.",
+})
+
+PAGES["es"]["chat"] = {
+    "title": "Asistente — Egyptian Blind Technology",
+    "desc": "Un asistente que responde en árabe y en inglés sobre la tecnología para personas ciegas en Egipto.",
+    "body": """
+<h1>Asistente</h1>
+<p class="lead">Pregunta sobre la tecnología para personas ciegas en Egipto: lectores de pantalla, braille, accesibilidad de los contenidos y herramientas de estudio y trabajo. El asistente responde en árabe y en inglés.</p>
+{chat_form}
+<p class="note">Ni tu pregunta ni la respuesta se guardan en el servidor del sitio; la pregunta se envía al proveedor del modelo para mostrar la respuesta. El límite es de <strong>{limit}</strong> mensajes por hora, y cuando se agota la cuota gratuita aparece un mensaje claro con enlaces alternativos.</p>
+""",
+}
+
+PAGES["es"]["tools"] = {
+    "title": "Herramientas de IA — Egyptian Blind Technology",
+    "desc": "Enlaces oficiales a modelos y agentes de IA que se pueden usar directamente en el navegador.",
+    "body": """
+<h1>Herramientas de IA</h1>
+<p class="lead">Modelos y agentes de IA que se pueden usar directamente en el navegador, con sus enlaces oficiales, para quien quiera ir más allá del asistente de este sitio.</p>
+<h2>Modelos y agentes</h2>
+{tools_list}
+<p>Son enlaces oficiales a los sitios de los propios modelos. Cada sitio tiene su cuenta y sus condiciones, y algunos piden registro o pago para los modelos más potentes.</p>
+""",
+}
+
+PAGES["es"]["contact"] = {
+    "title": "Contacto — Egyptian Blind Technology",
+    "desc": "Formas de contactar con el sitio Egyptian Blind Technology: WhatsApp, Telegram, correo electrónico y formulario de mensaje.",
+    "body": """
+<h1>Contacto</h1>
+<p class="lead">Para cualquier pregunta o comentario sobre el sitio o su contenido, elige lo que te resulte más cómodo.</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934">Escribir por WhatsApp: 01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934">Escribir por Telegram</a></p>
+<h2>Correo electrónico</h2>
+<p><a class="mail" href="mailto:{email}">{email}</a></p>
+<h2>Formulario de mensaje</h2>
+{contact_form}
+""",
+}
+
+UI["tr"].update({
+    "chat_label": "Sorunuz",
+    "chat_send": "Soruyu gönder",
+    "chat_answer_heading": "Yanıt",
+    "chat_empty": "Önce bir soru yazın.",
+    "chat_quota": "Asistan şu an ücretsiz kullanım sınırına ulaştı. Biraz sonra tekrar deneyin veya yapay zekâ araçlarını doğrudan araçlar sayfasından kullanın.",
+    "chat_error": "Şu anda yanıt alınamadı. Biraz sonra tekrar deneyin.",
+    "contact_name": "Adınız (isteğe bağlı)",
+    "contact_message": "Mesajınız",
+    "contact_send_mail": "E-posta ile gönder",
+    "contact_send_wa": "WhatsApp ile gönder",
+    "contact_form_note": "Mesajınız sitenin sunucusunda saklanmaz: form, e-postanızda veya WhatsApp'ta hazır bir mesaj oluşturur ve onu siz gönderirsiniz.",
+    "contact_empty": "Önce mesajı yazın.",
+})
+
+PAGES["tr"]["chat"] = {
+    "title": "Asistan — Egyptian Blind Technology",
+    "desc": "Mısır'da görme engelliler için teknoloji hakkında Arapça ve İngilizce yanıt veren bir asistan.",
+    "body": """
+<h1>Asistan</h1>
+<p class="lead">Mısır'da görme engelliler için teknolojiyi sorun: ekran okuyucular, braille, içerik erişilebilirliği, öğrenme ve çalışma araçları. Asistan Arapça ve İngilizce yanıt verir.</p>
+{chat_form}
+<p class="note">Ne sorunuz ne de yanıt sitenin sunucusunda saklanır; soru, yanıtı göstermek için model sağlayıcısına gönderilir. Sınır saatte <strong>{limit}</strong> mesajdır ve ücretsiz kota dolduğunda alternatif bağlantılarla birlikte açık bir mesaj görünür.</p>
+""",
+}
+
+PAGES["tr"]["tools"] = {
+    "title": "Yapay zekâ araçları — Egyptian Blind Technology",
+    "desc": "Tarayıcıda doğrudan kullanılabilen yapay zekâ modellerine ve ajanlarına resmî bağlantılar.",
+    "body": """
+<h1>Yapay zekâ araçları</h1>
+<p class="lead">Tarayıcıda doğrudan kullanılabilen yapay zekâ modelleri ve ajanları, resmî bağlantılarıyla; bu sitenin asistanının ötesine geçmek isteyenler için.</p>
+<h2>Modeller ve ajanlar</h2>
+{tools_list}
+<p>Bunlar model sitelerinin kendi resmî bağlantılarıdır. Her sitenin kendi hesabı ve koşulları vardır; bazıları en güçlü modeller için kayıt veya ödeme ister.</p>
+""",
+}
+
+PAGES["tr"]["contact"] = {
+    "title": "İletişim — Egyptian Blind Technology",
+    "desc": "Egyptian Blind Technology sitesiyle iletişim yolları: WhatsApp, Telegram, e-posta ve mesaj formu.",
+    "body": """
+<h1>İletişim</h1>
+<p class="lead">Site veya içeriği hakkında her soru ya da görüş için size uygun olanı seçin.</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934">WhatsApp'tan yazın: 01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934">Telegram'dan yazın</a></p>
+<h2>E-posta</h2>
+<p><a class="mail" href="mailto:{email}">{email}</a></p>
+<h2>Mesaj formu</h2>
+{contact_form}
+""",
+}
+
+UI["he"].update({
+    "chat_label": "השאלה שלכם",
+    "chat_send": "שליחת השאלה",
+    "chat_answer_heading": "התשובה",
+    "chat_empty": "כתבו תחילה שאלה.",
+    "chat_quota": "העוזר הגיע למגבלת השימוש החינמי לעת עתה. נסו שוב מאוחר יותר, או השתמשו בכלי הבינה המלאכותית ישירות מעמוד הכלים.",
+    "chat_error": "לא התקבלה תשובה כרגע. נסו שוב בעוד רגע.",
+    "contact_name": "השם שלכם (רשות)",
+    "contact_message": "ההודעה שלכם",
+    "contact_send_mail": "שליחה בדואר אלקטרוני",
+    "contact_send_wa": "שליחה בוואטסאפ",
+    "contact_form_note": "ההודעה שלכם אינה נשמרת בשרת האתר: הטופס מכין הודעה מוכנה בדואר האלקטרוני או בוואטסאפ, ואתם שולחים אותה.",
+    "contact_empty": "כתבו תחילה את ההודעה.",
+})
+
+PAGES["he"]["chat"] = {
+    "title": "עוזר — Egyptian Blind Technology",
+    "desc": "עוזר שעונה בערבית ובאנגלית על טכנולוגיה לעיוורים במצרים.",
+    "body": """
+<h1>עוזר</h1>
+<p class="lead">שאלו על טכנולוגיה לעיוורים במצרים: קוראי מסך, כתב ברייל, נגישות תוכן וכלים ללימודים ולעבודה. העוזר עונה בערבית ובאנגלית.</p>
+{chat_form}
+<p class="note">השאלה והתשובה אינן נשמרות בשרת האתר; השאלה נשלחת לספק המודל כדי להציג את התשובה. המגבלה היא <strong>{limit}</strong> הודעות בשעה, וכשהמכסה החינמית נגמרת מופיעה הודעה ברורה עם קישורים חלופיים.</p>
+""",
+}
+
+PAGES["he"]["tools"] = {
+    "title": "כלי בינה מלאכותית — Egyptian Blind Technology",
+    "desc": "קישורים רשמיים למודלים ולסוכני בינה מלאכותית שאפשר להשתמש בהם ישירות בדפדפן.",
+    "body": """
+<h1>כלי בינה מלאכותית</h1>
+<p class="lead">מודלים וסוכני בינה מלאכותית שאפשר להשתמש בהם ישירות בדפדפן, עם הקישורים הרשמיים שלהם, למי שרוצה להרחיב מעבר לעוזר של האתר הזה.</p>
+<h2>מודלים וסוכנים</h2>
+{tools_list}
+<p>אלה קישורים רשמיים לאתרי המודלים עצמם. לכל אתר חשבון ותנאים משלו, וחלקם דורשים הרשמה או תשלום עבור המודלים החזקים.</p>
+""",
+}
+
+PAGES["he"]["contact"] = {
+    "title": "יצירת קשר — Egyptian Blind Technology",
+    "desc": "דרכים ליצירת קשר עם אתר Egyptian Blind Technology: וואטסאפ, טלגרם, דואר אלקטרוני וטופס הודעה.",
+    "body": """
+<h1>יצירת קשר</h1>
+<p class="lead">לכל שאלה או הערה על האתר או על התוכן שלו, בחרו את הדרך הנוחה לכם.</p>
+<h2>וואטסאפ</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934" dir="ltr">וואטסאפ: 01119085934</a></p>
+<h2>טלגרם</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934" dir="ltr">טלגרם</a></p>
+<h2>דואר אלקטרוני</h2>
+<p><a class="mail" href="mailto:{email}" dir="ltr">{email}</a></p>
+<h2>טופס הודעה</h2>
+{contact_form}
+""",
+}
+
+UI["zh"].update({
+    "chat_label": "您的问题",
+    "chat_send": "发送问题",
+    "chat_answer_heading": "回答",
+    "chat_empty": "请先写一个问题。",
+    "chat_quota": "助手目前已达到免费使用上限。请稍后再试，或直接从工具页面使用人工智能工具。",
+    "chat_error": "现在无法获取回答。请稍后再试。",
+    "contact_name": "您的姓名（可选）",
+    "contact_message": "您的消息",
+    "contact_send_mail": "通过电子邮件发送",
+    "contact_send_wa": "通过 WhatsApp 发送",
+    "contact_form_note": "您的消息不会保存在网站服务器上：表单会在您的邮箱或 WhatsApp 中生成一条现成的消息，由您自己发送。",
+    "contact_empty": "请先写消息内容。",
+})
+
+PAGES["zh"]["chat"] = {
+    "title": "助手 — Egyptian Blind Technology",
+    "desc": "一个用阿拉伯语和英语回答埃及盲人科技问题的助手。",
+    "body": """
+<h1>助手</h1>
+<p class="lead">可以询问埃及的盲人科技：屏幕阅读器、盲文、内容无障碍，以及学习和工作工具。助手用阿拉伯语和英语回答。</p>
+{chat_form}
+<p class="note">您的问题和回答都不会保存在网站服务器上；问题会发送给模型提供方以显示回答。上限为每小时 <strong>{limit}</strong> 条消息；免费额度用尽时会显示清楚的提示和替代链接。</p>
+""",
+}
+
+PAGES["zh"]["tools"] = {
+    "title": "人工智能工具 — Egyptian Blind Technology",
+    "desc": "可直接在浏览器中使用的人工智能模型和智能体的官方链接。",
+    "body": """
+<h1>人工智能工具</h1>
+<p class="lead">可直接在浏览器中使用的人工智能模型和智能体，附官方链接，供想在本站助手之外继续使用的读者参考。</p>
+<h2>模型和智能体</h2>
+{tools_list}
+<p>这些是模型网站本身的官方链接。每个网站都有自己的账户和条款，部分网站使用更强的模型需要注册或付费。</p>
+""",
+}
+
+PAGES["zh"]["contact"] = {
+    "title": "联系我们 — Egyptian Blind Technology",
+    "desc": "联系 Egyptian Blind Technology 网站的方式：WhatsApp、Telegram、电子邮件和消息表单。",
+    "body": """
+<h1>联系我们</h1>
+<p class="lead">对本站或本站内容有任何问题或意见，请选择您方便的方式。</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934" dir="ltr">WhatsApp：01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934" dir="ltr">Telegram</a></p>
+<h2>电子邮件</h2>
+<p><a class="mail" href="mailto:{email}" dir="ltr">{email}</a></p>
+<h2>消息表单</h2>
+{contact_form}
+""",
+}
+
+UI["ko"].update({
+    "chat_label": "질문",
+    "chat_send": "질문 보내기",
+    "chat_answer_heading": "답변",
+    "chat_empty": "먼저 질문을 적어 주세요.",
+    "chat_quota": "도우미가 지금은 무료 사용 한도에 도달했습니다. 잠시 후 다시 시도하거나 도구 페이지에서 인공지능 도구를 직접 사용하세요.",
+    "chat_error": "지금은 답변을 받을 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "contact_name": "이름 (선택)",
+    "contact_message": "메시지",
+    "contact_send_mail": "이메일로 보내기",
+    "contact_send_wa": "WhatsApp으로 보내기",
+    "contact_form_note": "메시지는 사이트 서버에 저장되지 않습니다. 양식이 이메일이나 WhatsApp에서 보낼 메시지를 준비하고, 보내는 것은 이용자입니다.",
+    "contact_empty": "먼저 메시지를 적어 주세요.",
+})
+
+PAGES["ko"]["chat"] = {
+    "title": "도우미 — Egyptian Blind Technology",
+    "desc": "이집트의 시각장애인 기술에 대해 아랍어와 영어로 답하는 도우미입니다.",
+    "body": """
+<h1>도우미</h1>
+<p class="lead">이집트의 시각장애인 기술에 대해 물어보세요: 화면 낭독기, 점자, 콘텐츠 접근성, 학습과 업무 도구. 도우미는 아랍어와 영어로 답합니다.</p>
+{chat_form}
+<p class="note">질문과 답변은 사이트 서버에 저장되지 않습니다. 질문은 답변을 표시하기 위해 모델 제공자에게 전송됩니다. 한도는 시간당 <strong>{limit}</strong>개 메시지이며, 무료 할당량이 끝나면 대체 링크와 함께 분명한 안내가 표시됩니다.</p>
+""",
+}
+
+PAGES["ko"]["tools"] = {
+    "title": "인공지능 도구 — Egyptian Blind Technology",
+    "desc": "브라우저에서 바로 사용할 수 있는 인공지능 모델과 에이전트의 공식 링크입니다.",
+    "body": """
+<h1>인공지능 도구</h1>
+<p class="lead">브라우저에서 바로 사용할 수 있는 인공지능 모델과 에이전트를 공식 링크와 함께 소개합니다. 이 사이트의 도우미보다 더 넓게 쓰고 싶은 분을 위한 것입니다.</p>
+<h2>모델과 에이전트</h2>
+{tools_list}
+<p>각 모델 사이트의 공식 링크입니다. 사이트마다 계정과 약관이 따로 있고, 더 강한 모델을 쓰려면 가입이나 결제가 필요한 곳도 있습니다.</p>
+""",
+}
+
+PAGES["ko"]["contact"] = {
+    "title": "문의 — Egyptian Blind Technology",
+    "desc": "Egyptian Blind Technology 사이트에 문의하는 방법: WhatsApp, Telegram, 이메일, 메시지 양식.",
+    "body": """
+<h1>문의</h1>
+<p class="lead">사이트나 콘텐츠에 관한 질문이나 의견은 편한 방법으로 보내 주세요.</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934" dir="ltr">WhatsApp: 01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934" dir="ltr">Telegram</a></p>
+<h2>이메일</h2>
+<p><a class="mail" href="mailto:{email}" dir="ltr">{email}</a></p>
+<h2>메시지 양식</h2>
+{contact_form}
+""",
+}
+
+UI["sw"].update({
+    "chat_label": "Swali lako",
+    "chat_send": "Tuma swali",
+    "chat_answer_heading": "Jibu",
+    "chat_empty": "Andika swali kwanza.",
+    "chat_quota": "Msaidizi amefikia kikomo cha matumizi ya bure kwa sasa. Jaribu tena baadaye, au tumia zana za AI moja kwa moja kutoka ukurasa wa zana.",
+    "chat_error": "Hakuna jibu kwa sasa. Tafadhali jaribu tena baada ya muda mfupi.",
+    "contact_name": "Jina lako (si lazima)",
+    "contact_message": "Ujumbe wako",
+    "contact_send_mail": "Tuma kwa barua pepe",
+    "contact_send_wa": "Tuma kwa WhatsApp",
+    "contact_form_note": "Ujumbe wako hauhifadhiwi kwenye seva ya tovuti: fomu huandaa ujumbe tayari katika barua pepe au WhatsApp yako, na wewe ndiye unautuma.",
+    "contact_empty": "Andika ujumbe kwanza.",
+})
+
+PAGES["sw"]["chat"] = {
+    "title": "Msaidizi — Egyptian Blind Technology",
+    "desc": "Msaidizi anayejibu kwa Kiarabu na Kiingereza kuhusu teknolojia kwa wasioona nchini Misri.",
+    "body": """
+<h1>Msaidizi</h1>
+<p class="lead">Uliza kuhusu teknolojia kwa wasioona nchini Misri: visomaji vya skrini, braille, ufikivu wa maudhui, na zana za masomo na kazi. Msaidizi hujibu kwa Kiarabu na Kiingereza.</p>
+{chat_form}
+<p class="note">Swali lako wala jibu hakuhifadhiwi kwenye seva ya tovuti; swali hutumwa kwa mtoa huduma wa modeli ili jibu lionyeshwe. Kikomo ni <strong>{limit}</strong> ujumbe kwa saa, na kikomo cha bure kikimalizika huonekana ujumbe wazi pamoja na viungo mbadala.</p>
+""",
+}
+
+PAGES["sw"]["tools"] = {
+    "title": "Zana za AI — Egyptian Blind Technology",
+    "desc": "Viungo rasmi vya modeli na mawakala wa AI vinavyoweza kutumika moja kwa moja kwenye kivinjari.",
+    "body": """
+<h1>Zana za AI</h1>
+<p class="lead">Modeli na mawakala wa AI wanaoweza kutumika moja kwa moja kwenye kivinjari, pamoja na viungo vyao rasmi, kwa wanaotaka kwenda mbali zaidi ya msaidizi wa tovuti hii.</p>
+<h2>Modeli na mawakala</h2>
+{tools_list}
+<p>Hivi ni viungo rasmi vya tovuti za modeli zenyewe. Kila tovuti ina akaunti na masharti yake, na baadhi huhitaji kujisajili au kulipa kwa modeli zenye nguvu zaidi.</p>
+""",
+}
+
+PAGES["sw"]["contact"] = {
+    "title": "Mawasiliano — Egyptian Blind Technology",
+    "desc": "Njia za kuwasiliana na tovuti ya Egyptian Blind Technology: WhatsApp, Telegram, barua pepe na fomu ya ujumbe.",
+    "body": """
+<h1>Mawasiliano</h1>
+<p class="lead">Kwa swali au maoni yoyote kuhusu tovuti au maudhui yake, chagua njia inayokufaa.</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934">Tuma ujumbe kwa WhatsApp: 01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934">Tuma ujumbe kwa Telegram</a></p>
+<h2>Barua pepe</h2>
+<p><a class="mail" href="mailto:{email}">{email}</a></p>
+<h2>Fomu ya ujumbe</h2>
+{contact_form}
+""",
+}
+
+UI["cs"].update({
+    "chat_label": "Váš dotaz",
+    "chat_send": "Odeslat dotaz",
+    "chat_answer_heading": "Odpověď",
+    "chat_empty": "Nejprve napište dotaz.",
+    "chat_quota": "Asistent nyní dosáhl limitu bezplatného používání. Zkuste to později nebo použijte nástroje umělé inteligence přímo ze stránky nástrojů.",
+    "chat_error": "Teď se nepodařilo získat odpověď. Zkuste to za chvíli znovu.",
+    "contact_name": "Vaše jméno (nepovinné)",
+    "contact_message": "Vaše zpráva",
+    "contact_send_mail": "Odeslat e-mailem",
+    "contact_send_wa": "Odeslat přes WhatsApp",
+    "contact_form_note": "Vaše zpráva se na serveru webu neukládá: formulář připraví hotovou zprávu ve vašem e-mailu nebo v WhatsApp a odešlete ji vy.",
+    "contact_empty": "Nejprve napište zprávu.",
+})
+
+PAGES["cs"]["chat"] = {
+    "title": "Asistent — Egyptian Blind Technology",
+    "desc": "Asistent, který odpovídá arabsky a anglicky na otázky o technologiích pro nevidomé v Egyptě.",
+    "body": """
+<h1>Asistent</h1>
+<p class="lead">Zeptejte se na technologie pro nevidomé v Egyptě: čtečky obrazovky, braille, přístupnost obsahu a nástroje pro studium a práci. Asistent odpovídá arabsky a anglicky.</p>
+{chat_form}
+<p class="note">Ani dotaz, ani odpověď se na serveru webu neukládají; dotaz se posílá poskytovateli modelu, aby se odpověď zobrazila. Limit je <strong>{limit}</strong> zpráv za hodinu a po vyčerpání bezplatné kvóty se zobrazí jasná zpráva s náhradními odkazy.</p>
+""",
+}
+
+PAGES["cs"]["tools"] = {
+    "title": "Nástroje umělé inteligence — Egyptian Blind Technology",
+    "desc": "Oficiální odkazy na modely a agenty umělé inteligence, které lze použít přímo v prohlížeči.",
+    "body": """
+<h1>Nástroje umělé inteligence</h1>
+<p class="lead">Modely a agenti umělé inteligence, které lze použít přímo v prohlížeči, s oficiálními odkazy, pro ty, kdo chtějí jít dál než asistent tohoto webu.</p>
+<h2>Modely a agenti</h2>
+{tools_list}
+<p>Jsou to oficiální odkazy na weby samotných modelů. Každý web má vlastní účet a podmínky a některé vyžadují registraci nebo platbu za nejsilnější modely.</p>
+""",
+}
+
+PAGES["cs"]["contact"] = {
+    "title": "Kontakt — Egyptian Blind Technology",
+    "desc": "Způsoby, jak kontaktovat web Egyptian Blind Technology: WhatsApp, Telegram, e-mail a formulář zprávy.",
+    "body": """
+<h1>Kontakt</h1>
+<p class="lead">S jakoukoli otázkou nebo připomínkou k webu či jeho obsahu si vyberte, co vám vyhovuje.</p>
+<h2>WhatsApp</h2>
+<p><a class="contact-link" href="https://wa.me/201119085934">Napsat na WhatsApp: 01119085934</a></p>
+<h2>Telegram</h2>
+<p><a class="contact-link" href="https://t.me/+201119085934">Napsat na Telegram</a></p>
+<h2>E-mail</h2>
+<p><a class="mail" href="mailto:{email}">{email}</a></p>
+<h2>Formulář zprávy</h2>
+{contact_form}
+""",
+}
+
+PAGE_KEYS = ["home", "about", "chat", "tools", "contact", "notfound"]
+
+NAV_LABELS.update({
+    "ar": {"home": "الرئيسية", "about": "عن الموقع", "chat": "المساعد الذكي", "tools": "أدوات الذكاء الاصطناعي", "contact": "تواصل"},
+    "en": {"home": "Home", "about": "About", "chat": "Assistant", "tools": "AI tools", "contact": "Contact"},
+    "fr": {"home": "Accueil", "about": "À propos", "chat": "Assistant", "tools": "Outils d'IA", "contact": "Contact"},
+    "it": {"home": "Pagina iniziale", "about": "Informazioni sul sito", "chat": "Assistente", "tools": "Strumenti di IA", "contact": "Contatti"},
+    "fa": {"home": "خانه", "about": "دربارهٔ سایت", "chat": "دستیار", "tools": "ابزارهای هوش مصنوعی", "contact": "تماس"},
+    "es": {"home": "Inicio", "about": "Sobre el sitio", "chat": "Asistente", "tools": "Herramientas de IA", "contact": "Contacto"},
+    "tr": {"home": "Ana sayfa", "about": "Site hakkında", "chat": "Asistan", "tools": "Yapay zekâ araçları", "contact": "İletişim"},
+    "he": {"home": "עמוד הבית", "about": "אודות האתר", "chat": "עוזר", "tools": "כלי בינה מלאכותית", "contact": "יצירת קשר"},
+    "zh": {"home": "首页", "about": "关于本站", "chat": "助手", "tools": "人工智能工具", "contact": "联系我们"},
+    "ko": {"home": "첫 페이지", "about": "사이트 소개", "chat": "도우미", "tools": "인공지능 도구", "contact": "문의"},
+    "sw": {"home": "Mwanzo", "about": "Kuhusu tovuti", "chat": "Msaidizi", "tools": "Zana za AI", "contact": "Mawasiliano"},
+    "cs": {"home": "Úvod", "about": "O webu", "chat": "Asistent", "tools": "Nástroje AI", "contact": "Kontakt"},
+})
+
+for _code, _labels in NAV_LABELS.items():
+    for _k, _v in _labels.items():
+        UI[_code]["nav_" + _k] = _v
+
+_EXTRA_UI = {
+    "ar": ("حتى 20 رسالة في الساعة. لا نحتفظ بمحادثاتك.", "أدوات الذكاء الاصطناعي", "رسالتك جاهزة"),
+    "en": ("Up to 20 messages an hour. Your conversations are not stored.", "AI tools", "Your message is ready"),
+    "fr": ("Jusqu'à 20 messages par heure. Vos conversations ne sont pas conservées.", "Outils d'IA", "Votre message est prêt"),
+    "it": ("Fino a 20 messaggi all'ora. Le conversazioni non vengono conservate.", "Strumenti di IA", "Il messaggio è pronto"),
+    "fa": ("حداکثر ۲۰ پیام در ساعت. گفت‌وگوهای شما نگه داشته نمی‌شود.", "ابزارهای هوش مصنوعی", "پیام شما آماده است"),
+    "es": ("Hasta 20 mensajes por hora. Tus conversaciones no se guardan.", "Herramientas de IA", "Tu mensaje está listo"),
+    "tr": ("Saatte en fazla 20 mesaj. Görüşmeleriniz saklanmaz.", "Yapay zekâ araçları", "Mesajınız hazır"),
+    "he": ("עד 20 הודעות בשעה. השיחות שלכם אינן נשמרות.", "כלי בינה מלאכותית", "ההודעה שלכם מוכנה"),
+    "zh": ("每小时最多 20 条消息。您的对话不会被保存。", "人工智能工具", "您的消息已准备好"),
+    "ko": ("시간당 최대 20개 메시지. 대화 내용은 저장되지 않습니다.", "인공지능 도구", "메시지가 준비되었습니다"),
+    "sw": ("Hadi ujumbe 20 kwa saa. Mazungumzo yako hayahifadhiwi.", "Zana za AI", "Ujumbe wako uko tayari"),
+    "cs": ("Až 20 zpráv za hodinu. Vaše konverzace se neukládají.", "Nástroje AI", "Vaše zpráva je připravena"),
+}
+
+for _code, (_note, _tools, _ready) in _EXTRA_UI.items():
+    UI[_code]["chat_limit_note"] = _note
+    UI[_code]["chat_tools_link"] = _tools
+    UI[_code]["contact_ready"] = _ready

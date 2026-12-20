@@ -74,6 +74,31 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
+NAV_PAGES = ["home", "about", "chat", "tools", "contact"]
+
+# روابط رسمية متحققة لنماذج ووكلاء الذكاء الاصطناعي
+TOOLS = [
+    ("ChatGPT", "OpenAI", "https://chatgpt.com/"),
+    ("Gemini", "Google", "https://gemini.google.com/"),
+    ("Claude", "Anthropic", "https://claude.ai/"),
+    ("Copilot", "Microsoft", "https://copilot.microsoft.com/"),
+    ("DeepSeek", "", "https://chat.deepseek.com/"),
+    ("Grok", "xAI", "https://grok.com/"),
+    ("Perplexity", "", "https://www.perplexity.ai/"),
+    ("Le Chat", "Mistral AI", "https://chat.mistral.ai/"),
+    ("Poe", "", "https://poe.com/"),
+    ("HuggingChat", "Hugging Face", "https://huggingface.co/chat/"),
+]
+
+
+def tools_list_html():
+    rows = []
+    for name, vendor, url in TOOLS:
+        label = "%s — %s" % (name, vendor) if vendor else name
+        rows.append('  <li><a href="%s" rel="noopener">%s</a></li>' % (url, label))
+    return '<ul class="tools-list">\n' + "\n".join(rows) + "\n</ul>"
+
+
 OG_LOCALES = {
     "ar": "ar_EG",
     "en": "en_GB",
@@ -190,6 +215,7 @@ def render_page(
     css_href="/assets/style.css",
     favicon_href="/assets/favicon.svg",
     today=None,
+    extras=None,
 ):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
@@ -197,7 +223,12 @@ def render_page(
     ui = db.ui(conn, lang)
     page = db.page(conn, lang, page_key)
     email = db.setting(conn, "email")
-    nav_pages = ["home", "about", "contact"]
+    nav_pages = NAV_PAGES
+
+    body_html = _fill_links(page["body"], mode, lang, email).strip()
+    body_html = body_html.replace("{tools_list}", tools_list_html())
+    for key, value in (extras or {}).items():
+        body_html = body_html.replace("{%s}" % key, str(value))
 
     html = BASE_TEMPLATE
     replacements = {
@@ -216,7 +247,7 @@ def render_page(
         "{{LANGNAV}}": ui["lang_nav"],
         "{{NAVITEMS}}": _nav_items(languages, ui, mode, lang, page_key, nav_pages),
         "{{LANGITEMS}}": _lang_items(languages, ui, mode, lang, page_key),
-        "{{CONTENT}}": _fill_links(page["body"], mode, lang, email).strip(),
+        "{{CONTENT}}": body_html,
         "{{HOME}}": page_url(mode, lang, "home"),
         "{{CONTACT}}": page_url(mode, lang, "contact"),
         "{{TAGLINE}}": ui["brand_tagline"],
