@@ -53,17 +53,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
     <p class="brand">
       <a href="{{HOME}}">{{SITENAME}}</a>
     </p>
-    <form class="header-search" method="get" action="/{{LANGCODE}}/search" role="search">
-      <label class="search-label" for="hsearch-q"><svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2"/></svg>{{SEARCHLABEL}}</label>
-      <input id="hsearch-q" name="q" type="search" value="{{SEARCHVALUE}}">
-      <fieldset class="search-modes">
-        <legend>{{SEARCHMODES}}</legend>
-        <label><input type="radio" name="mode" value="site" checked> {{MODESITE}}</label>
-        <label><input type="radio" name="mode" value="web"> {{MODEWEB}}</label>
-        <label><input type="radio" name="mode" value="ai"> {{MODEAI}}</label>
-      </fieldset>
-      <button type="submit">{{SEARCHGO}}</button>
-    </form>
+    {{SEARCHFORM}}
     <div class="header-navs">
       <nav class="site-nav" aria-label="{{NAV}}">
         <ul>
@@ -95,6 +85,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
     <ul class="site-links translate-links">
 {{TRANSFOLINKS}}
     </ul>
+    {{SEARCHFORM_FOOTER}}
   </div>
 </footer>
 </body>
@@ -341,6 +332,45 @@ def _translate_links(mode, lang, page_key, base_url):
             % (escape(link), escape(label))
         )
     return "\n".join(items)
+
+
+def _search_form(ui, lang, prefix="h", extra_class=""):
+    """نموذج البحث الظاهر دائمًا (هيدر وفوتر). prefix يضمن معرّفات فريدة."""
+    label = escape(ui.get("search_go", ""))
+    modes = [
+        ("site", ui.get("search_mode_site", "")),
+        ("web", ui.get("search_mode_web", "")),
+        ("ai", ui.get("search_mode_ai", "")),
+    ]
+    radios = "\n        ".join(
+        '<label><input type="radio" name="mode" value="%s"%s> %s</label>'
+        % (value, " checked" if index == 0 else "", escape(text))
+        for index, (value, text) in enumerate(modes)
+    )
+    return (
+        '<form class="header-search %s" method="get" action="/%s/search" role="search">\n'
+        '      <label class="search-label" for="%ssearch-q">'
+        '<svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
+        '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>'
+        '<line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2"/></svg>%s</label>\n'
+        '      <input id="%ssearch-q" name="q" type="search">\n'
+        '      <button type="submit">%s</button>\n'
+        '      <fieldset class="search-modes">\n'
+        '        <legend>%s</legend>\n'
+        '        %s\n'
+        '      </fieldset>\n'
+        '    </form>'
+        % (
+            extra_class,
+            escape(lang),
+            prefix,
+            label,
+            prefix,
+            label,
+            escape(ui.get("search_label", "")),
+            radios,
+        )
+    )
 
 
 def page_url(mode, lang, page_key):
@@ -592,6 +622,8 @@ def render_page(
         "{{MODEWEB}}": ui.get("search_mode_web", ""),
         "{{MODEAI}}": ui.get("search_mode_ai", ""),
         "{{SEARCHGO}}": ui.get("search_go", ""),
+        "{{SEARCHFORM}}": _search_form(ui, lang, "h"),
+        "{{SEARCHFORM_FOOTER}}": _search_form(ui, lang, "f", "footer-search"),
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
     }
