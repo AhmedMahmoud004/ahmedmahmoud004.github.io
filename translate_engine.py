@@ -5,6 +5,8 @@
 """
 
 import json
+
+import ai_chat
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -46,6 +48,31 @@ def _get_json(url, timeout=8):
         if resp.status != 200:
             raise TranslationError("status %s" % resp.status)
         return json.loads(resp.read().decode("utf-8", "replace"))
+
+
+TRANSLATE_SYSTEM = (
+    "أنت محرك ترجمة دقيق. ترجم النص المعطى إلى اللغة المطلوبة وأرجع الترجمة فقط، "
+    "بدون شرح أو مقدمات أو علامات اقتباس أو تعليقات."
+)
+
+
+def _ai_translate(text, source, target):
+    """يستخدم مزوّدي المساعد (Gemini ثم OpenRouter) كمحرك ترجمة."""
+    src = NAMES.get(source, source) if source != "auto" else "the detected language"
+    tgt = NAMES.get(target, target)
+    prompt = (
+        "ترجم النص التالي من %s إلى %s. أرجع الترجمة فقط بدون أي شرح أو مقدمات.\n\n%s"
+        % (src, tgt, text)
+    )
+    try:
+        result = ai_chat.ask(prompt, max_tokens=900, system=TRANSLATE_SYSTEM)
+    except Exception as exc:  # noqa: BLE001
+        raise TranslationError("ai: %s" % exc)
+    out = (result.get("text") or "").strip()
+    out = out.strip('"').strip("«»").strip()
+    if not out:
+        raise TranslationError("ai empty")
+    return out, "ai:%s" % result.get("provider", "ai")
 
 
 def _libretranslate(text, source, target):
@@ -106,7 +133,7 @@ def translate(text, source, target):
     if source == target:
         return text, "same"
     errors = []
-    for func in (_libretranslate, _mymemory, _google_unofficial):
+    for func in (_ai_translate, _libretranslate, _mymemory, _google_unofficial):
         try:
             return func(text, source, target)
         except Exception as exc:  # noqa: BLE001
@@ -209,3 +236,5 @@ def language_options(selected="en"):
         (code, "%s (%s)" % (native, english) if native != english else native)
         for code, native, english in LANGUAGES
     ]
+
+NAMES = {code: english for code, _native, english in LANGUAGES}

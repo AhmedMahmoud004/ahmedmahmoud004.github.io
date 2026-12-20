@@ -745,3 +745,12 @@ button.danger { background: #8a1c1c; border-color: #8a1c1c; }
 .footer-translate { margin-top: 0.8rem; font-weight: 700; }
 .translate-links li { display: inline-block; margin-inline-end: 0.9rem; }
 .translation-output { border-inline-start: 6px solid #0b4a8f; padding: 0.7rem 1rem; background: #f4f7fb; font-size: 1.1rem; }
+
+
+/* الطباعة: إخفاء القوائم والفوتر */
+@media print {
+  .site-header, .site-footer, .skip-link, .article-tools, .owner-tools, .header-navs { display: none !important; }
+  main { padding: 0 !important; }
+  a[href]::after { content: ""; }
+  body { background: #fff; color: #000; }
+}

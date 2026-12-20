@@ -1958,3 +1958,21 @@ for _code, _extra in _PAGES_UI.items():
     UI[_code].update(_extra)
     UI[_code]["nav_resources"] = _extra["res_nav"]
     UI[_code]["nav_translate"] = _extra["tr_nav"]
+
+from ui_extra7 import COURSES_UI as _COURSES_UI  # noqa: E402
+
+for _code, _extra in _COURSES_UI.items():
+    if _code not in UI:
+        UI[_code] = dict(UI["en"])
+    UI[_code].update(_extra)
+    UI[_code]["nav_courses"] = _extra["courses_nav"]
+
+def _fill_courses():
+    base = dict(_COURSES_UI["en"])
+    base["nav_courses"] = base["courses_nav"]
+    for _code, _vals in UI.items():
+        for _key, _text in base.items():
+            _vals.setdefault(_key, _text)
+
+
+_fill_courses()

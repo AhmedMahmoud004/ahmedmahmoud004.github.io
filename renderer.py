@@ -11,6 +11,7 @@ from html import escape
 
 import db
 import learn
+import courses as courses_mod
 import resources as resources_page_mod
 import translate_page as translate_page_mod
 import site_names
@@ -89,9 +90,9 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "translate", "source", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "source", "contact"]
 
-SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate"}
+SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses"}
 
 TOOLS = [
     ("ChatGPT", "OpenAI", "https://chatgpt.com/", "chatgpt.svg", "Conversational assistant for writing, coding and questions."),
@@ -460,7 +461,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate") and page_override is None:
+    if page_key in ("resources", "translate", "courses") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override or db.page(conn, lang, page_key)
@@ -486,6 +487,12 @@ def render_page(
             "title": "%s — %s" % (ui.get("res_h1", ""), site_name),
             "description": ui.get("res_lead", ""),
             "body": resources_page_mod.page_body(ui),
+        }
+    if page_key == "courses" and page_override is None:
+        page = {
+            "title": "%s — %s" % (ui.get("courses_h1", ""), site_name),
+            "description": ui.get("courses_lead", ""),
+            "body": courses_mod.page_body(ui),
         }
     if page_key == "translate" and page_override is None:
         _action_base = base_url.rstrip("/")
@@ -637,7 +644,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "about", "learn", "chat", "tools", "source", "contact"):
+    for page_key in ("home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "source", "contact"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")

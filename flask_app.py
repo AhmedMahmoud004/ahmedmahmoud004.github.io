@@ -375,6 +375,13 @@ def source_code(lang):
 
 # ---------------- صفحة المصادر ----------------
 
+@app.route("/<lang>/courses", methods=["GET"])
+def courses_page(lang):
+    if lang not in _langs():
+        abort(404)
+    return _render(lang, "courses")
+
+
 @app.route("/<lang>/resources", methods=["GET"])
 def resources_page(lang):
     if lang not in _langs():
@@ -766,6 +773,8 @@ def article_page(lang, slug):
         abort(404)
     ui = _ui(lang)
     body = articles.public_article_body(ui, article)
+    if article.get("status") == "published":
+        body = body + "\n" + _article_tools(article, lang, ui)
     if _is_admin():
         body = body + "\n" + _owner_tools(article)
     conn = _conn()
@@ -791,6 +800,115 @@ def article_page(lang, slug):
     html_out = html_out.replace('href="%s"' % list_url, 'href="%s"' % article_url, 1)
     html_out = re.sub(r'\n?\s*<link rel="alternate"[^>]*>', "", html_out)
     return _html(html_out, lang=lang)
+
+
+# ---------------- أدوات المقال: تحميل وطباعة وترجمة ----------------
+
+def _plain_text(html_body):
+    import html as _html
+    import re as _re
+
+    text = _re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html_body, flags=_re.S | _re.I)
+    text = _re.sub(r"</(p|h1|h2|h3|h4|li|blockquote|div)>", "\n", text, flags=_re.I)
+    text = _re.sub(r"<li[^>]*>", "- ", text, flags=_re.I)
+    text = _re.sub(r"<br\s*/?>", "\n", text, flags=_re.I)
+    text = _re.sub(r"<[^>]+>", "", text)
+    text = _html.unescape(text)
+    text = _re.sub(r"[ \t]+", " ", text)
+    text = _re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
+ARTICLE_TRANSLATE_TARGETS = [("ar", "العربية"), ("en", "English"), ("fr", "Français"), ("es", "Español")]
+
+
+def _article_tools(article, lang, ui):
+    base = "/%s/articles/%s" % (lang, article["slug"])
+    article_url = "%s/%s/articles/%s" % (BASE_URL, lang, article["slug"])
+    parts = ['<section class="article-tools" aria-label="%s">' % escape(ui.get("art_tools_label", ""))]
+    parts.append("<h2>%s</h2>" % escape(ui.get("art_tools_label", "")))
+    parts.append('<ul class="tool-actions">')
+    parts.append('  <li><a href="%s/download.txt">%s</a></li>' % (escape(base), escape(ui.get("art_dl_txt", ""))))
+    parts.append('  <li><a href="%s/download.doc">%s</a></li>' % (escape(base), escape(ui.get("art_dl_doc", ""))))
+    parts.append('  <li><a href="%s/download.csv">%s</a></li>' % (escape(base), escape(ui.get("art_dl_csv", ""))))
+    parts.append('  <li><button type="button" onclick="window.print()">%s</button></li>' % escape(ui.get("art_print", "")))
+    parts.append("</ul>")
+    parts.append('<p class="hint">%s</p>' % escape(ui.get("art_translate", "")))
+    parts.append('<ul class="tool-actions">')
+    for code, label in ARTICLE_TRANSLATE_TARGETS:
+        link = translate_engine.google_page_link(article_url, code)
+        parts.append(
+            '  <li><a href="%s" rel="noopener" target="_blank">%s: %s</a></li>'
+            % (escape(link), escape(ui.get("art_translate", "")), escape(label))
+        )
+    parts.append("</ul>")
+    parts.append("</section>")
+    return "\n".join(parts)
+
+
+@app.route("/<lang>/articles/<slug>/download.txt", methods=["GET"])
+def article_txt(lang, slug):
+    if lang not in _langs():
+        abort(404)
+    article = articles.get_by_slug(lang, slug)
+    if not article:
+        abort(404)
+    body = "%s\n\n%s\n\n%s\n" % (article["title"], article.get("summary", ""), _plain_text(article["body_html"]))
+    resp = Response(body, mimetype="text/plain")
+    resp.headers["Content-Disposition"] = 'attachment; filename="%s.txt"' % article["slug"]
+    resp.headers["Cache-Control"] = "public, max-age=300"
+    return resp
+
+
+@app.route("/<lang>/articles/<slug>/download.doc", methods=["GET"])
+def article_doc(lang, slug):
+    if lang not in _langs():
+        abort(404)
+    article = articles.get_by_slug(lang, slug)
+    if not article:
+        abort(404)
+    direction = "rtl" if lang in renderer.RTL_LANGS else "ltr"
+    doc = (
+        "<!DOCTYPE html><html lang=\"%s\" dir=\"%s\"><head><meta charset=\"utf-8\">"
+        "<title>%s</title></head><body><h1>%s</h1><p>%s</p>%s</body></html>"
+        % (
+            escape(lang),
+            direction,
+            escape(article["title"]),
+            escape(article["title"]),
+            escape(article.get("summary", "")),
+            article["body_html"],
+        )
+    )
+    resp = Response(doc, mimetype="application/msword")
+    resp.headers["Content-Disposition"] = 'attachment; filename="%s.doc"' % article["slug"]
+    resp.headers["Cache-Control"] = "public, max-age=300"
+    return resp
+
+
+@app.route("/<lang>/articles/<slug>/download.csv", methods=["GET"])
+def article_csv(lang, slug):
+    if lang not in _langs():
+        abort(404)
+    article = articles.get_by_slug(lang, slug)
+    if not article:
+        abort(404)
+    import csv as _csv
+    import io as _io
+
+    buf = _io.StringIO()
+    writer = _csv.writer(buf)
+    writer.writerow(["العنوان", "التاريخ", "الملخص", "الرابط"])
+    writer.writerow([
+        article["title"],
+        (article.get("updated_at") or article.get("created_at") or "")[:10],
+        article.get("summary", ""),
+        "%s/%s/articles/%s" % (BASE_URL, lang, slug),
+    ])
+    resp = Response(b"\xef\xbb\xbf" + buf.getvalue().encode("utf-8"), mimetype="text/csv")
+    resp.headers["Content-Disposition"] = 'attachment; filename="%s.csv"' % article["slug"]
+    resp.headers["Cache-Control"] = "public, max-age=300"
+    return resp
 
 
 # ---------------- لوحة التحكم ----------------

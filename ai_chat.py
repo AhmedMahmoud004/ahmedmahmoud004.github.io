@@ -105,9 +105,9 @@ def configured():
     return bool(available())
 
 
-def _call_gemini(provider, key, model, question, max_tokens):
+def _call_gemini(provider, key, model, question, max_tokens, system=None):
     payload = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "systemInstruction": {"parts": [{"text": system or SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": question}]}],
         "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.4, "topP": 0.9},
     }
@@ -123,11 +123,11 @@ def _call_gemini(provider, key, model, question, max_tokens):
     return "".join(part.get("text", "") for part in parts).strip()
 
 
-def _call_openai(provider, key, model, question, max_tokens):
+def _call_openai(provider, key, model, question, max_tokens, system=None):
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system or SYSTEM_PROMPT},
             {"role": "user", "content": question},
         ],
         "max_tokens": max_tokens,
@@ -152,7 +152,7 @@ def _call_openai(provider, key, model, question, max_tokens):
     return text
 
 
-def ask(question, preferred_model=None, max_tokens=400):
+def ask(question, preferred_model=None, max_tokens=400, system=None):
     """يجرّب المزوّدين بالترتيب. يعيد dict: text, provider, model, fallback.
 
     يرفع QuotaError إذا نفدت حصص كل المزوّدين، وAIError إذا فشل الجميع لسبب آخر.
@@ -171,9 +171,9 @@ def ask(question, preferred_model=None, max_tokens=400):
         for model in models:
             try:
                 if provider["api"] == "gemini":
-                    text = _call_gemini(provider, key, model, question, max_tokens)
+                    text = _call_gemini(provider, key, model, question, max_tokens, system)
                 else:
-                    text = _call_openai(provider, key, model, question, max_tokens)
+                    text = _call_openai(provider, key, model, question, max_tokens, system)
             except urllib.error.HTTPError as error:
                 tried.append("%s/%s:http_%s" % (provider["name"], model, error.code))
                 if error.code == 402:
