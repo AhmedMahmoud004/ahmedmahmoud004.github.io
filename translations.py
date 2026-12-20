@@ -1913,3 +1913,11 @@ for _code, _data in list(_M_BATCH3.items()) + list(_M_BATCH3B.items()) + list(_M
     }
     for _k, _v in NAV_LABELS[_code].items():
         UI[_code]["nav_" + _k] = _v
+
+# ---- إشعار الخصوصية ورسالة رفض الطول/المرفقات ----
+from ui_extra import EXTRA as _UI_EXTRA  # noqa: E402
+
+for _code, _extra in _UI_EXTRA.items():
+    if _code not in UI:
+        UI[_code] = dict(UI["en"])
+    UI[_code].update(_extra)

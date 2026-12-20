@@ -699,3 +699,12 @@ a.mail {
     color: #0a1a2b;
   }
 }
+
+/* إشعار الخصوصية أعلى صفحة المساعد */
+.privacy-notice {
+  border-inline-start: 6px solid var(--accent, #ffd166);
+  padding: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  font-weight: 700;
+  line-height: 1.7;
+}

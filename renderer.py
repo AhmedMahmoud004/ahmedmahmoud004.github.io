@@ -427,6 +427,15 @@ def render_page(
     body_html = body_html.replace("{task_heading}", ui.get("task_heading", ""))
     for key, value in (extras or {}).items():
         body_html = body_html.replace("{%s}" % key, str(value))
+
+    if page_key in ("chat", "tools"):
+        _notice = ui.get("chat_privacy", "")
+        if _notice:
+            body_html = body_html.replace(
+                '<p class="lead">',
+                '<p class="privacy-notice">%s</p>\n<p class="lead">' % _notice,
+                1,
+            )
     if page_key == "home":
         # h1 الرئيسي = اسم الموقع بلغة الصفحة
         body_html = re.sub(

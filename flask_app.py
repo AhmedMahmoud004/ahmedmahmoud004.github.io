@@ -127,6 +127,7 @@ def _render(lang, page_key, status=200, extras=None, max_age=300):
 
 # ---------------- المساعد الذكي ----------------
 
+MAX_QUESTION = 1000  # أقصى طول لرسالة واحدة
 CHAT_LIMIT_PER_HOUR = 20
 CHAT_DAILY_CAP = 400
 
@@ -186,7 +187,7 @@ def _chat_form(lang, ui, question="", error=""):
   %s
   <p>
     <label for="q">%s</label>
-    <textarea id="q" name="q" rows="3" required aria-describedby="q-help">%s</textarea>
+    <textarea id="q" name="q" rows="3" required maxlength="1000" aria-describedby="q-help">%s</textarea>
   </p>
   <p id="q-help" class="hint">%s</p>
   <p><button type="submit">%s</button></p>
@@ -235,7 +236,18 @@ def chat_post(lang):
         abort(404)
     ui = _ui(lang)
     ui["_lang"] = lang
-    question = (request.form.get("q") or "").strip()[:1000]
+    raw = (request.form.get("q") or "").strip()
+    if request.files or len(raw) > MAX_QUESTION:
+        return _render(
+            lang,
+            "chat",
+            extras={
+                "chat_form": _chat_form(lang, ui, error=ui["chat_reject"]),
+                "limit": CHAT_LIMIT_PER_HOUR,
+            },
+            max_age=0,
+        )
+    question = raw
 
     if not question:
         block = _chat_form(lang, ui, error=ui["chat_empty"])
@@ -330,7 +342,16 @@ def tools_post(lang):
         abort(404)
     ui = _ui(lang)
     ui["_lang"] = lang
-    question = (request.form.get("q") or "").strip()[:1000]
+    raw = (request.form.get("q") or "").strip()
+    if request.files or len(raw) > MAX_QUESTION:
+        return _render(
+            lang,
+            "tools",
+            extras={
+                "chat_form": _chat_form(lang, ui, error=ui["chat_reject"])},
+            max_age=0,
+        )
+    question = raw
     if not question:
         return _render(
             lang,
