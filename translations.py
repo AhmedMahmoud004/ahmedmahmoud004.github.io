@@ -1847,3 +1847,17 @@ for _code, (_logo, _open, _task) in _TOOLS_UI.items():
     UI[_code]["tools_open"] = _open
     UI[_code]["task_heading"] = _task
     PAGES[_code]["tools"]["body"] = PAGES[_code]["tools"]["body"].rstrip() + "\n<h2>{task_heading}</h2>\n{chat_form}\n"
+
+# ---- اللغات الثماني عشرة الجديدة (تُستخدم نصوص الإنجليزية مؤقتًا) ----
+from extra_langs import EXTRA_LANGS  # noqa: E402
+
+for _extra in EXTRA_LANGS:
+    _code = _extra["code"]
+    if _code in PAGES:
+        continue
+    LANGS.append(_extra)
+    PAGES[_code] = {key: dict(value) for key, value in PAGES["en"].items()}
+    UI[_code] = dict(UI["en"])
+    NAV_LABELS[_code] = dict(NAV_LABELS["en"])
+    for _k, _v in NAV_LABELS[_code].items():
+        UI[_code]["nav_" + _k] = _v

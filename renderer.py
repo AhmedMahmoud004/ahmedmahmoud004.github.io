@@ -10,6 +10,7 @@ import re
 
 import db
 import learn
+import site_names
 import source
 import tool_texts
 
@@ -26,7 +27,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 {{ALTERNATES}}
 <link rel="icon" href="{{FAVICON}}" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Egyptian Blind Technology">
+<meta property="og:site_name" content="{{SITENAME}}">
 <meta property="og:locale" content="{{OGLOCALE}}">
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">
@@ -45,7 +46,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <header class="site-header">
   <div class="wrap header-inner">
     <p class="brand">
-      <a href="{{HOME}}"><span lang="en" dir="ltr">Egyptian Blind Technology</span></a>
+      <a href="{{HOME}}">{{SITENAME}}</a>
     </p>
     <div class="header-navs">
       <nav class="site-nav" aria-label="{{NAV}}">
@@ -69,7 +70,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p><span lang="en" dir="ltr">Egyptian Blind Technology</span> — {{TAGLINE}}</p>
+    <p>{{SITENAME}} — {{TAGLINE}}</p>
     <p>{{FOOTNOTE}}</p>
     <p><a href="{{CONTACT}}">{{FOOTCONTACT}}</a></p>
     <ul class="site-links">
@@ -206,11 +207,29 @@ OG_LOCALES = {
     "sw": "sw_KE",
     "cs": "cs_CZ",
     "it": "it_IT",
+    "de": "de_DE",
+    "pt": "pt_BR",
+    "ru": "ru_RU",
+    "ja": "ja_JP",
+    "hi": "hi_IN",
+    "ur": "ur_PK",
+    "id": "id_ID",
+    "nl": "nl_NL",
+    "el": "el_GR",
+    "pl": "pl_PL",
+    "sv": "sv_SE",
+    "uk": "uk_UA",
+    "bn": "bn_BD",
+    "vi": "vi_VN",
+    "th": "th_TH",
+    "ha": "ha_NG",
+    "am": "am_ET",
+    "ro": "ro_RO",
 }
 
 
 
-RTL_LANGS = ("ar", "fa", "he")
+RTL_LANGS = ("ar", "fa", "he", "ur")
 LATIN_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.#_\-/:]*")
 PROTECT_RE = re.compile(
     r"<(pre|code|textarea|script)\b[^>]*>.*?</\1>", re.S | re.I
@@ -319,7 +338,12 @@ def _lang_items(languages, ui, mode, lang, page_key):
 def _schema(page, lang, base_url, mode, languages, page_key):
     site = {
         "@type": "WebSite",
-        "name": "Egyptian Blind Technology",
+        "name": site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME),
+        "alternateName": (
+            site_names.LATIN_NAME
+            if lang != "en"
+            else site_names.SITE_NAMES["ar"]
+        ),
         "url": base_url.rstrip("/") + "/",
         "inLanguage": [item["code"] for item in languages],
     }
@@ -329,7 +353,7 @@ def _schema(page, lang, base_url, mode, languages, page_key):
         data["description"] = page["description"]
         data["publisher"] = {
             "@type": "Organization",
-            "name": "Egyptian Blind Technology",
+            "name": site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME),
             "url": base_url.rstrip("/") + "/",
         }
     else:
@@ -362,6 +386,18 @@ def render_page(
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
     page = page_override or db.page(conn, lang, page_key)
+    site_name = site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)
+    page = {
+        "title": page["title"]
+        .replace(site_names.LATIN_NAME, site_name)
+        .replace("تكنولوجيا المكفوفين في مصر", site_names.SITE_NAMES["ar"]),
+        "description": page["description"].replace(site_names.LATIN_NAME, site_name),
+        "body": page["body"],
+    }
+    if " — " in page["title"]:
+        left, right = page["title"].split(" — ", 1)
+        if left.strip() == right.strip():
+            page["title"] = left.strip()
     email = db.setting(conn, "email")
     nav_pages = NAV_PAGES
 
@@ -370,6 +406,15 @@ def render_page(
     body_html = body_html.replace("{task_heading}", ui.get("task_heading", ""))
     for key, value in (extras or {}).items():
         body_html = body_html.replace("{%s}" % key, str(value))
+    if page_key == "home":
+        # h1 الرئيسي = اسم الموقع بلغة الصفحة
+        body_html = re.sub(
+            r"<h1>.*?</h1>",
+            "<h1>%s</h1>" % (bdi_text(site_name) if lang in RTL_LANGS else site_name),
+            body_html,
+            count=1,
+            flags=re.S,
+        )
     body_html = bdi_html(body_html, lang)
 
     html = BASE_TEMPLATE
@@ -392,6 +437,9 @@ def render_page(
         "{{CONTENT}}": body_html,
         "{{HOME}}": page_url(mode, lang, "home"),
         "{{CONTACT}}": page_url(mode, lang, "contact"),
+        "{{SITENAME}}": (
+            bdi_text(site_name) if lang in RTL_LANGS else site_name
+        ),
         "{{TAGLINE}}": ui["brand_tagline"],
         "{{FOOTNOTE}}": ui["footer_note"],
         "{{FOOTCONTACT}}": ui["footer_contact"],
@@ -426,7 +474,7 @@ def render_chooser(conn, base_url, css_href="/assets/style.css", favicon_href="/
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختر اللغة — Egyptian Blind Technology</title>
+<title>اختر اللغة — تكنولوجيا الكفيف المصري</title>
 <meta name="description" content="اختر لغة موقع Egyptian Blind Technology. Choose a language for the Egyptian Blind Technology site.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="%s">
@@ -439,7 +487,7 @@ def render_chooser(conn, base_url, css_href="/assets/style.css", favicon_href="/
 <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <p class="brand"><span lang="en" dir="ltr">Egyptian Blind Technology</span></p>
+    <p class="brand">تكنولوجيا الكفيف المصري</p>
   </div>
 </header>
 <main id="main" tabindex="-1">
@@ -454,7 +502,7 @@ def render_chooser(conn, base_url, css_href="/assets/style.css", favicon_href="/
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p><span lang="en" dir="ltr">Egyptian Blind Technology</span></p>
+    <p>تكنولوجيا الكفيف المصري</p>
   </div>
 </footer>
 </body>
