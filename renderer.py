@@ -13,6 +13,7 @@ import db
 import learn
 import courses as courses_mod
 import resources as resources_page_mod
+import search as search_mod
 import translate_page as translate_page_mod
 import site_names
 import source
@@ -52,6 +53,17 @@ BASE_TEMPLATE = """<!DOCTYPE html>
     <p class="brand">
       <a href="{{HOME}}">{{SITENAME}}</a>
     </p>
+    <form class="header-search" method="get" action="/{{LANGCODE}}/search" role="search">
+      <label class="search-label" for="hsearch-q"><svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2"/></svg>{{SEARCHLABEL}}</label>
+      <input id="hsearch-q" name="q" type="search" value="{{SEARCHVALUE}}">
+      <fieldset class="search-modes">
+        <legend>{{SEARCHMODES}}</legend>
+        <label><input type="radio" name="mode" value="site" checked> {{MODESITE}}</label>
+        <label><input type="radio" name="mode" value="web"> {{MODEWEB}}</label>
+        <label><input type="radio" name="mode" value="ai"> {{MODEAI}}</label>
+      </fieldset>
+      <button type="submit">{{SEARCHGO}}</button>
+    </form>
     <div class="header-navs">
       <nav class="site-nav" aria-label="{{NAV}}">
         <ul>
@@ -89,9 +101,9 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "source", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "search", "source", "contact"]
 
-SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses"}
+SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search"}
 
 TOOLS = [
     ("ChatGPT", "OpenAI", "https://chatgpt.com/", "chatgpt.svg", "Conversational assistant for writing, coding and questions."),
@@ -460,7 +472,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override or db.page(conn, lang, page_key)
@@ -492,6 +504,15 @@ def render_page(
             "title": "%s — %s" % (ui.get("courses_h1", ""), site_name),
             "description": ui.get("courses_lead", ""),
             "body": courses_mod.page_body(ui),
+        }
+    if page_key == "search" and page_override is None:
+        _ui_search = dict(ui)
+        _ui_search["_lang"] = lang
+        _ui_search["_action_base"] = "" if mode == "app" else "https://ahmedmahmoud2005.pythonanywhere.com"
+        page = {
+            "title": "%s — %s" % (ui.get("search_h1", ""), site_name),
+            "description": ui.get("search_lead", ""),
+            "body": search_mod.page_body(_ui_search),
         }
     if page_key == "translate" and page_override is None:
         _action_base = base_url.rstrip("/")
@@ -563,6 +584,14 @@ def render_page(
         "{{FOOTNOTE}}": ui["footer_note"],
         "{{FOOTCONTACT}}": ui["footer_contact"],
         "{{SITELINKS}}": site_links(lang),
+        "{{LANGCODE}}": lang,
+        "{{SEARCHLABEL}}": ui.get("search_go", ""),
+        "{{SEARCHVALUE}}": "",
+        "{{SEARCHMODES}}": ui.get("search_label", ""),
+        "{{MODESITE}}": ui.get("search_mode_site", ""),
+        "{{MODEWEB}}": ui.get("search_mode_web", ""),
+        "{{MODEAI}}": ui.get("search_mode_ai", ""),
+        "{{SEARCHGO}}": ui.get("search_go", ""),
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
     }
@@ -644,7 +673,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "source", "contact"):
+    for page_key in ("home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "search", "source", "contact"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")

@@ -1,0 +1,250 @@
+# -*- coding: utf-8 -*-
+"""البحث: داخل الموقع (صفحات site.db + المقالات المنشورة) وبحث ويب مجاني."""
+
+import json
+import re
+import urllib.parse
+import urllib.request
+from html import escape, unescape
+
+import articles
+import db
+
+SITE_PAGES = (
+    "home",
+    "about",
+    "learn",
+    "chat",
+    "tools",
+    "resources",
+    "courses",
+    "translate",
+    "source",
+    "contact",
+)
+
+UA = "Mozilla/5.0 (compatible; EgyptianBlindTech/1.0)"
+
+
+def _strip(html_text):
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html_text or "", flags=re.S | re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _snippet(text, needle, width=140):
+    lower = text.lower()
+    index = lower.find(needle.lower())
+    if index < 0:
+        return text[:width] + ("…" if len(text) > width else "")
+    start = max(0, index - width // 2)
+    end = min(len(text), index + len(needle) + width // 2)
+    piece = text[start:end].strip()
+    return ("…" if start else "") + piece + ("…" if end < len(text) else "")
+
+
+def search_site(conn, lang, query, page_url):
+    """يبحث في صفحات اللغة والمقالات المنشورة. يعيد قائمة نتائج."""
+    needle = (query or "").strip()
+    if not needle:
+        return []
+    results = []
+    for key in SITE_PAGES:
+        try:
+            page = db.page(conn, lang, key)
+        except KeyError:
+            continue
+        title = page["title"]
+        body = _strip(page["body"])
+        if needle.lower() in title.lower() or needle.lower() in body.lower():
+            results.append(
+                {
+                    "title": title,
+                    "url": page_url(lang, key),
+                    "snippet": _snippet(body, needle) or _strip(page["description"]),
+                }
+            )
+    try:
+        for item in articles.list_articles(only_published=True):
+            if item.get("lang") != lang:
+                continue
+            body = _strip(item.get("body_html", "")) + " " + (item.get("summary") or "")
+            if needle.lower() in (item["title"] or "").lower() or needle.lower() in body.lower():
+                results.append(
+                    {
+                        "title": item["title"],
+                        "url": "/%s/articles/%s" % (lang, item["slug"]),
+                        "snippet": _snippet(body, needle),
+                    }
+                )
+    except Exception:  # noqa: BLE001 - البحث في المقالات اختياري
+        pass
+    return results
+
+
+def search_web(query, limit=6):
+    """بحث ويب مجاني: DuckDuckGo HTML ثم Wikipedia. يعيد (نتائج، مصدر) أو ([], None)."""
+    needle = (query or "").strip()
+    if not needle:
+        return [], None
+
+    ddg = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(needle)
+    try:
+        req = urllib.request.Request(ddg, headers={"User-Agent": UA, "Accept-Language": "ar,en"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            html_text = resp.read().decode("utf-8", "replace")
+        items = []
+        pattern = re.compile(
+            r'<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>(.*?)</a>.*?'
+            r'(?:class="result__snippet"[^>]*>(.*?)</a>)?',
+            re.S,
+        )
+        for match in pattern.finditer(html_text):
+            href = unescape(match.group(1))
+            if "uddg=" in href:
+                href = urllib.parse.unquote(href.split("uddg=")[1].split("&")[0])
+            title = _strip(match.group(2))
+            snippet = _strip(match.group(3) or "")
+            if href.startswith("http") and title:
+                items.append({"title": title, "url": href, "snippet": snippet})
+            if len(items) >= limit:
+                break
+        if items:
+            return items, "duckduckgo"
+    except Exception:  # noqa: BLE001
+        pass
+
+    api = (
+        "https://%s.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=%d&srsearch=%s"
+        % ({"ar": "ar"}.get("ar", "ar"), limit, urllib.parse.quote(needle))
+    )
+    try:
+        req = urllib.request.Request(api, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+        items = []
+        for row in (data.get("query", {}).get("search") or [])[:limit]:
+            items.append(
+                {
+                    "title": row.get("title", ""),
+                    "url": "https://ar.wikipedia.org/wiki/" + urllib.parse.quote(row.get("title", "").replace(" ", "_")),
+                    "snippet": _strip(row.get("snippet", "")),
+                }
+            )
+        if items:
+            return items, "wikipedia"
+    except Exception:  # noqa: BLE001
+        pass
+    return [], None
+
+
+def page_url(lang, key):
+    slugs = {
+        "learn": "learn-code",
+        "resources": "resources",
+        "courses": "free-courses",
+        "translate": "translate",
+        "source": "source",
+    }
+    if key == "home":
+        return "/%s/" % lang
+    return "/%s/%s" % (lang, slugs.get(key, key))
+
+
+def results_html(ui, query, site_results, web_results, web_source):
+    parts = []
+    if query:
+        parts.append("<h2>%s</h2>" % escape(ui.get("search_site_heading", "")))
+        if site_results:
+            parts.append('<ul class="link-list">')
+            for item in site_results:
+                parts.append(
+                    '  <li><a href="%s">%s</a><br><span class="search-snippet">%s</span></li>'
+                    % (escape(item["url"]), escape(item["title"]), escape(item["snippet"]))
+                )
+            parts.append("</ul>")
+        else:
+            parts.append('<p class="notice">%s</p>' % escape(ui.get("search_no_results", "")))
+
+        parts.append("<h2>%s</h2>" % escape(ui.get("search_web_heading", "")))
+        if web_results:
+            parts.append('<ul class="link-list">')
+            for item in web_results:
+                parts.append(
+                    '  <li><a href="%s" rel="noopener" target="_blank">%s</a><br>'
+                    '<span class="search-snippet">%s</span></li>'
+                    % (escape(item["url"]), escape(item["title"]), escape(item["snippet"]))
+                )
+            parts.append("</ul>")
+            parts.append(
+                '<p class="hint">%s</p>'
+                % escape((ui.get("search_web_source_%s" % (web_source or "none")) or ui.get("search_web_source_none", "")))
+            )
+        else:
+            parts.append('<p class="notice">%s</p>' % escape(ui.get("search_web_unavailable", "")))
+        engines = [
+            ("DuckDuckGo", "https://duckduckgo.com/?q="),
+            ("Google", "https://www.google.com/search?q="),
+            ("Wikipedia", "https://ar.wikipedia.org/w/index.php?search="),
+        ]
+        parts.append('<ul class="tool-actions">')
+        for name, base in engines:
+            parts.append(
+                '  <li><a href="%s%s" rel="noopener" target="_blank">%s: %s</a></li>'
+                % (escape(base), escape(urllib.parse.quote(query)), escape(ui.get("search_web_open", "")), escape(name))
+            )
+        parts.append("</ul>")
+    return "\n".join(parts)
+
+
+def _plain_md(text):
+    """يشيل علامات الماركداون البسيطة من رد النموذج."""
+    text = re.sub(r"\*\*|__|`{1,3}", "", text or "")
+    text = re.sub(r"(?m)^\s*#{1,6}\s*", "", text)
+    return text.strip()
+
+
+def _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error):
+    if mode == "ai":
+        if not query:
+            return ""
+        if ai_answer:
+            return (
+                '<h2>%s</h2>\n<p class="translation-output" dir="auto">%s</p>\n'
+                '<p><a href="https://duckduckgo.com/?q=%s" rel="noopener" target="_blank">%s</a></p>'
+                % (
+                    escape(ui.get("chat_answer_heading", "")),
+                    escape(_plain_md(ai_answer)),
+                    escape(urllib.parse.quote(query)),
+                    escape(ui.get("search_this", "")),
+                )
+            )
+        return '<p class="notice">%s</p>' % escape(ai_error or ui.get("search_web_unavailable", ""))
+    if mode == "web":
+        out = results_html(ui, query, [], web_results, web_source)
+        return out.replace("<h2>%s</h2>" % escape(ui.get("search_site_heading", "")), "")
+    return results_html(ui, query, site_results, [], web_source).split('<h2>%s</h2>' % escape(ui.get("search_web_heading", "")))[0]
+
+
+def page_body(ui, query="", site_results=None, web_results=None, web_source=None, mode="site", ai_answer="", ai_error=""):
+    site_results = site_results or []
+    web_results = web_results or []
+    parts = [
+        "<h1>%s</h1>" % escape(ui.get("search_h1", "")),
+        '<p class="lead">%s</p>' % escape(ui.get("search_lead", "")),
+        '<form class="site-form" method="get" action="%s/%s/search">'
+        % (escape(ui.get("_action_base", "")), escape(ui.get("_lang", ""))),
+        "  <p>",
+        '    <label for="search-q">%s</label>' % escape(ui.get("search_label", "")),
+        '    <input id="search-q" name="q" type="search" value="%s" required aria-describedby="search-help">'
+        % escape(query),
+        "  </p>",
+        '  <p id="search-help" class="hint">%s</p>' % escape(ui.get("search_hint", "")),
+        '  <p><button type="submit">%s</button></p>' % escape(ui.get("search_go", "")),
+        "</form>",
+        '<div id="search-results" role="region" aria-live="polite" tabindex="-1">',
+        _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error),
+        "</div>",
+    ]
+    return "\n".join(parts)

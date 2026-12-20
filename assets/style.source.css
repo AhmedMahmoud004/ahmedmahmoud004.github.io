@@ -754,3 +754,19 @@ button.danger { background: #8a1c1c; border-color: #8a1c1c; }
   a[href]::after { content: ""; }
   body { background: #fff; color: #000; }
 }
+
+/* خانة البحث في الهيدر */
+.header-search {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+.header-search .search-label { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; }
+.header-search input[type="search"] { width: 100%; max-width: 26rem; min-height: 44px; padding: 0.45rem 0.7rem; font-size: 1rem; }
+.header-search button[type="submit"] { min-height: 44px; }
+.search-modes { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.search-modes legend { padding: 0; font-size: 0.95rem; }
+.search-modes label { display: inline-flex; align-items: center; gap: 0.3rem; }
+.search-snippet { display: block; color: #4a5568; margin: 0.2rem 0 0.6rem; }

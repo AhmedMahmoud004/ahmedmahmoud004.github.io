@@ -23,6 +23,7 @@ from markupsafe import escape
 
 import ai_chat
 import resources as resources_mod
+import search as search_mod
 import translate_engine
 import translate_page
 import articles
@@ -246,7 +247,7 @@ def _chat_form(lang, ui, question="", error=""):
     )
 
 
-def _answer_block(ui, text, error=False):
+def _answer_block(ui, text, error=False, lang="ar", question=""):
     body = escape(text).replace("\n\n", "</p><p>").replace("\n", "<br>")
     cls = "answer answer-error" if error else "answer"
     return """<section class="%s" id="answer" tabindex="-1" autofocus aria-live="polite" aria-atomic="true">
@@ -910,6 +911,65 @@ def article_csv(lang, slug):
     resp.headers["Content-Disposition"] = 'attachment; filename="%s.csv"' % article["slug"]
     resp.headers["Cache-Control"] = "public, max-age=300"
     return resp
+
+
+# ---------------- البحث ----------------
+
+@app.route("/<lang>/search", methods=["GET"])
+def search_page(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    ui["_lang"] = lang
+    ui["_action_base"] = ""
+    query = (request.args.get("q") or "").strip()[:120]
+    mode = (request.args.get("mode") or "site").strip()
+    if mode not in ("site", "web", "ai"):
+        mode = "site"
+    site_results = []
+    web_results = []
+    source = None
+    ai_answer = ""
+    ai_error = ""
+    if query:
+        if mode in ("site", "ai"):
+            conn = _conn()
+            try:
+                site_results = search_mod.search_site(conn, lang, query, search_mod.page_url)
+            finally:
+                conn.close()
+        if mode == "web":
+            web_results, source = search_mod.search_web(query)
+        if mode == "ai":
+            if _check_and_record(_client_ip()) in ("limit", "quota"):
+                ai_error = ui.get("chat_quota", "")
+            else:
+                try:
+                    ai_answer = ai_chat.ask(query)["text"]
+                except ai_chat.QuotaError:
+                    ai_error = ui.get("chat_quota", "")
+                except ai_chat.AIError:
+                    ai_error = ui.get("chat_error", "")
+    override = {
+        "title": "%s — %s" % (ui.get("search_h1", ""), ui.get("site_name", "")),
+        "description": ui.get("search_lead", ""),
+        "body": search_mod.page_body(ui, query, site_results, web_results, source, mode=mode, ai_answer=ai_answer, ai_error=ai_error),
+    }
+    conn = _conn()
+    try:
+        html = renderer.render_page(
+            conn,
+            lang,
+            "search",
+            BASE_URL,
+            mode="app",
+            css_href=CSS,
+            favicon_href=FAVICON,
+            page_override=override,
+        )
+    finally:
+        conn.close()
+    return _html(html, max_age=0, lang=lang)
 
 
 # ---------------- لوحة التحكم ----------------

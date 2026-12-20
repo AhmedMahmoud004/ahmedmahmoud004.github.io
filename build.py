@@ -32,6 +32,7 @@ PAGE_FILES = {
     "resources": "resources.html",
     "translate": "translate.html",
     "courses": "free-courses.html",
+    "search": "search.html",
     "contact": "contact.html",
 }
 

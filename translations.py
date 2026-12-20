@@ -1981,3 +1981,13 @@ from ui_extra8 import CHAT_SHORT as _CHAT_SHORT  # noqa: E402
 
 for _code, _vals in UI.items():
     _vals["chat_short"] = _CHAT_SHORT.get(_code, _CHAT_SHORT["en"])
+
+from ui_extra9 import SEARCH_UI as _SEARCH_UI  # noqa: E402
+
+for _code, _vals in UI.items():
+    for _key, _text in _SEARCH_UI["en"].items():
+        _vals.setdefault(_key, _text)
+    _vals["nav_search"] = _vals.get("search_nav", "Search")
+    if _code in _SEARCH_UI:
+        _vals.update(_SEARCH_UI[_code])
+        _vals["nav_search"] = _SEARCH_UI[_code]["search_nav"]
