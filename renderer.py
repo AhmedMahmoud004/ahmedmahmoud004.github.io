@@ -75,7 +75,6 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <footer class="site-footer">
   <div class="wrap">
     <p>{{SITENAME}} — {{TAGLINE}}</p>
-    <p>{{FOOTNOTE}}</p>
     <p><a href="{{CONTACT}}">{{FOOTCONTACT}}</a></p>
     <ul class="site-links">
 {{SITELINKS}}
@@ -507,14 +506,9 @@ def render_page(
     for key, value in (extras or {}).items():
         body_html = body_html.replace("{%s}" % key, str(value))
 
-    if page_key == "chat" and ui.get("chat_lead"):
-        body_html = re.sub(
-            r'<p class="lead">.*?</p>',
-            '<p class="lead">%s</p>' % ui["chat_lead"],
-            body_html,
-            count=1,
-            flags=re.S,
-        )
+    if page_key == "chat":
+        # لا جملة مقدمة في صفحة المساعد (بناءً على طلب صاحب الموقع)
+        body_html = re.sub(r'\s*<p class="lead">.*?</p>', "", body_html, count=1, flags=re.S)
     if page_key in ("chat", "tools"):
         _notice = ui.get("chat_privacy", "")
         if _notice:
