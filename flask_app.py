@@ -10,18 +10,25 @@ import json
 import hashlib
 import mimetypes
 import os
+import re
+import secrets
 import sqlite3
 import time
 import urllib.parse
 
-from flask import Flask, Response, abort, redirect, request
+from datetime import timedelta
+
+from flask import Flask, Response, abort, redirect, request, session
 from markupsafe import escape
 
 import ai_chat
+import articles
 import db
+import mailer
 import renderer
 
 BASE_URL = "https://ahmedmahmoud2005.pythonanywhere.com"
+ADMIN_EMAIL = "almhtrflltqnyt96@gmail.com"
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 INSTANCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance")
 LIMITS_DB = os.path.join(INSTANCE_DIR, "limits.db")
@@ -45,6 +52,12 @@ mimetypes.add_type("image/webp", ".webp")
 app = Flask(__name__, static_folder="assets", static_url_path="/assets")
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800  # أسبوع لملفات assets
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024  # حد صغير لطلبات النماذج
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=True,
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+)
 
 
 @app.after_request
@@ -509,6 +522,17 @@ def sitemap():
         body = renderer.sitemap_xml(conn, BASE_URL, mode="app")
     finally:
         conn.close()
+    extra = []
+    for item in articles.list_articles(only_published=True):
+        url = "%s/%s/articles/%s" % (BASE_URL, item["lang"], item["slug"])
+        stamp = (item["updated_at"] or "")[:10]
+        extra.append(
+            "  <url><loc>%s</loc><lastmod>%s</lastmod>"
+            "<changefreq>monthly</changefreq><priority>0.6</priority></url>"
+            % (url, stamp)
+        )
+    if extra:
+        body = body.replace("</urlset>", "\n".join(extra) + "\n</urlset>")
     resp = Response(body, mimetype="application/xml")
     resp.headers["Cache-Control"] = "public, max-age=3600"
     return resp
@@ -548,3 +572,256 @@ def server_error(_error):
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+
+# ---------------- المقالات: صفحات عامة ----------------
+
+@app.route("/<lang>/articles", methods=["GET"])
+def articles_list_page(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    rows = articles.list_articles(lang=lang, only_published=True)
+    body = articles.public_list_body(ui, rows)
+    conn = _conn()
+    try:
+        html_out = renderer.render_page(
+            conn,
+            lang,
+            "articles",
+            BASE_URL,
+            mode="app",
+            css_href=CSS,
+            favicon_href=FAVICON,
+            page_override={
+                "title": ui.get("articles_title", "Articles"),
+                "description": ui.get("articles_desc", ""),
+                "body": body,
+            },
+        )
+    finally:
+        conn.close()
+    return _html(html_out, lang=lang)
+
+
+@app.route("/<lang>/articles/<slug>", methods=["GET"])
+def article_page(lang, slug):
+    if lang not in _langs():
+        abort(404)
+    article = articles.get_by_slug(lang, slug)
+    if not article:
+        abort(404)
+    ui = _ui(lang)
+    body = articles.public_article_body(ui, article)
+    conn = _conn()
+    try:
+        html_out = renderer.render_page(
+            conn,
+            lang,
+            "articles",
+            BASE_URL,
+            mode="app",
+            css_href=CSS,
+            favicon_href=FAVICON,
+            page_override={
+                "title": article["title"],
+                "description": article.get("summary") or ui.get("articles_desc", ""),
+                "body": body,
+            },
+        )
+    finally:
+        conn.close()
+    list_url = "%s/%s/articles" % (BASE_URL, lang)
+    article_url = "%s/%s/articles/%s" % (BASE_URL, lang, slug)
+    html_out = html_out.replace('href="%s"' % list_url, 'href="%s"' % article_url, 1)
+    html_out = re.sub(r'\n?\s*<link rel="alternate"[^>]*>', "", html_out)
+    return _html(html_out, lang=lang)
+
+
+# ---------------- لوحة التحكم ----------------
+
+def _csrf():
+    token = session.get("csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["csrf"] = token
+    return token
+
+
+def _check_csrf():
+    sent = (request.form.get("csrf") or "").strip()
+    expected = session.get("csrf") or ""
+    return bool(sent) and bool(expected) and secrets.compare_digest(sent, expected)
+
+
+def _is_admin():
+    return bool(session.get("admin"))
+
+
+def _admin_html(body, status=200):
+    return Response(body, status=status, mimetype="text/html; charset=utf-8")
+
+
+def _language_options():
+    conn = _conn()
+    try:
+        rows = db.languages(conn)
+    finally:
+        conn.close()
+    return [(row["code"], "%s — %s" % (row["native_name"], row["english_name"])) for row in rows]
+
+
+@app.before_request
+def _load_secret():
+    if not app.secret_key:
+        app.secret_key = articles.session_secret() or "temporary-key-until-admin-setup"
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    ip = _client_ip()
+    if request.method == "POST":
+        if not _check_csrf():
+            return _admin_html(
+                articles.login_form_email(_csrf(), message="انتهت صلاحية النموذج، أعد المحاولة.", error=True),
+                400,
+            )
+        if not articles.link_requests_allowed(ip):
+            return _admin_html(
+                articles.login_form_email(
+                    _csrf(),
+                    message="محاولات كثيرة. انتظر ساعة ثم حاول مرة أخرى.",
+                    error=True,
+                ),
+                429,
+            )
+        articles.record_link_request(ip)
+        email = (request.form.get("email") or "").strip().lower()
+        sent_note = "لو البريد مسجَّل، وصلك رابط دخول صالح ١٥ دقيقة. راجع صندوق الوارد."
+        if email == ADMIN_EMAIL.lower():
+            token = articles.create_magic_token()
+            link = "%s/admin/verify?t=%s" % (BASE_URL, token)
+            ok, detail = mailer.send_magic_link(ADMIN_EMAIL, link)
+            if not ok:
+                app.logger.warning("magic link send failed: %s", detail)
+                return _admin_html(
+                    articles.login_form_email(
+                        _csrf(),
+                        message="تعذّر إرسال الرابط الآن. حاول بعد قليل.",
+                        error=True,
+                    ),
+                    503,
+                )
+        return _admin_html(articles.login_form_email(_csrf(), message=sent_note))
+    return _admin_html(articles.login_form_email(_csrf()))
+
+
+@app.route("/admin/verify", methods=["GET"])
+def admin_verify():
+    token = (request.args.get("t") or "").strip()
+    if not articles.consume_magic_token(token):
+        return _admin_html(
+            articles.login_form_email(
+                _csrf(),
+                message="الرابط غير صالح أو منتهي أو استُخدم من قبل. اطلب رابطًا جديدًا.",
+                error=True,
+            ),
+            403,
+        )
+    session.clear()
+    session["admin"] = True
+    session["csrf"] = secrets.token_urlsafe(32)
+    session.permanent = True
+    return redirect("/admin")
+
+
+@app.route("/admin/logout", methods=["POST"])
+def admin_logout():
+    if not _check_csrf():
+        abort(400)
+    session.clear()
+    return redirect("/admin/login")
+
+
+@app.route("/admin", methods=["GET"])
+def admin_home():
+    if not _is_admin():
+        abort(403)
+    rows = articles.list_articles()
+    notice = ""
+    if request.args.get("saved"):
+        notice = "تم الحفظ."
+    elif request.args.get("deleted"):
+        notice = "تم الحذف."
+    return _admin_html(articles.articles_list(rows, _csrf(), notice=notice))
+
+
+@app.route("/admin/articles/new", methods=["GET", "POST"])
+def admin_article_new():
+    if not _is_admin():
+        abort(403)
+    if request.method == "POST":
+        if not _check_csrf():
+            abort(400)
+        data = {
+            "title": request.form.get("title"),
+            "summary": request.form.get("summary"),
+            "body": request.form.get("body"),
+            "lang": request.form.get("lang"),
+            "status": request.form.get("status"),
+        }
+        _, errors = articles.save_article(data)
+        if errors:
+            return _admin_html(
+                articles.article_form(
+                    data, _csrf(), _language_options(), error_list=errors
+                ),
+                400,
+            )
+        return redirect("/admin?saved=1")
+    return _admin_html(articles.article_form(None, _csrf(), _language_options()))
+
+
+@app.route("/admin/articles/<int:article_id>/edit", methods=["GET", "POST"])
+def admin_article_edit(article_id):
+    if not _is_admin():
+        abort(403)
+    article = articles.get_article(article_id)
+    if not article:
+        abort(404)
+    if request.method == "POST":
+        if not _check_csrf():
+            abort(400)
+        data = {
+            "title": request.form.get("title"),
+            "summary": request.form.get("summary"),
+            "body": request.form.get("body"),
+            "lang": request.form.get("lang"),
+            "status": request.form.get("status"),
+            "id": article_id,
+        }
+        _, errors = articles.save_article(data, article_id=article_id)
+        if errors:
+            return _admin_html(
+                articles.article_form(
+                    data, _csrf(), _language_options(), error_list=errors
+                ),
+                400,
+            )
+        return redirect("/admin?saved=1")
+    return _admin_html(articles.article_form(article, _csrf(), _language_options()))
+
+
+@app.route("/admin/articles/<int:article_id>/delete", methods=["GET", "POST"])
+def admin_article_delete(article_id):
+    if not _is_admin():
+        abort(403)
+    article = articles.get_article(article_id)
+    if not article:
+        abort(404)
+    if request.method == "POST":
+        if not _check_csrf():
+            abort(400)
+        articles.delete_article(article_id)
+        return redirect("/admin?deleted=1")
+    return _admin_html(articles.delete_confirm(article, _csrf()))

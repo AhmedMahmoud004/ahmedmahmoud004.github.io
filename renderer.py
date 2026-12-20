@@ -354,6 +354,14 @@ def _nav_items(languages, ui, mode, lang, page_key, nav_pages):
         items.append(
             '          <li><a href="%s"%s>%s</a></li>' % (page_url(mode, lang, key), current, label)
         )
+    if mode == "app" and ui.get("nav_articles"):
+        label = ui["nav_articles"]
+        if lang in RTL_LANGS:
+            label = bdi_text(label)
+        current = ' aria-current="page"' if page_key == "articles" else ""
+        items.append(
+            '          <li><a href="/%s/articles"%s>%s</a></li>' % (lang, current, label)
+        )
     return "\n".join(items)
 
 
