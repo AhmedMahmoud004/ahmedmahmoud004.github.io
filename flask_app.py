@@ -673,7 +673,7 @@ def index():
 def home(lang):
     if lang not in _langs():
         abort(404)
-    return _render(lang, "home")
+    return _render(lang, "home", extras={"latest_posts": latest_posts(lang)})
 
 
 @app.route("/<lang>/about", methods=["GET"])
@@ -754,6 +754,22 @@ if __name__ == "__main__":
 
 
 # ---------------- المقالات: صفحات عامة ----------------
+
+def latest_posts(lang, limit=5):
+    """أحدث المنشورات المنشورة كروابط في الرئيسية."""
+    try:
+        rows = [row for row in articles.list_articles(lang, only_published=True)][:limit]
+    except Exception:  # noqa: BLE001
+        return ""
+    if not rows:
+        return ""
+    parts = ['<section class="latest-posts"><h2>آخر المنشورات</h2><ul class="link-list">']
+    for row in rows:
+        parts.append('<li><a href="/%s/articles/%s">%s</a></li>'
+                     % (escape(lang), escape(row["slug"]), escape(row["title"])))
+    parts.append('</ul><p><a href="/%s/articles">كل المنشورات</a></p></section>' % escape(lang))
+    return "\n".join(parts)
+
 
 @app.route("/<lang>/articles", methods=["GET"])
 def articles_list_page(lang):
@@ -853,6 +869,19 @@ def _article_tools(article, lang, ui):
     parts.append('  <li><a href="%s/download.doc">%s</a></li>' % (escape(base), escape(ui.get("art_dl_doc", ""))))
     parts.append('  <li><a href="%s/download.csv">%s</a></li>' % (escape(base), escape(ui.get("art_dl_csv", ""))))
     parts.append('  <li><button type="button" onclick="window.print()">%s</button></li>' % escape(ui.get("art_print", "")))
+    parts.append("</ul>")
+    share = [
+        ("share-wa", "واتساب", "https://wa.me/?text=" + urllib.parse.quote(article_url + " " + article["title"])),
+        ("share-tg", "تلجرام", "https://t.me/share/url?url=" + urllib.parse.quote(article_url) + "&text=" + urllib.parse.quote(article["title"])),
+        ("share-fb", "فيسبوك", "https://www.facebook.com/sharer/sharer.php?u=" + urllib.parse.quote(article_url)),
+        ("share-x", "X", "https://twitter.com/intent/tweet?url=" + urllib.parse.quote(article_url) + "&text=" + urllib.parse.quote(article["title"])),
+        ("share-mail", "بريد", "mailto:?subject=" + urllib.parse.quote(article["title"]) + "&body=" + urllib.parse.quote(article_url)),
+    ]
+    parts.append('<ul class="tool-actions share-links" role="group" aria-label="%s">' % escape(ui.get("art_share", "مشاركة المقال")))
+    for dom_id, label, href in share:
+        parts.append('  <li><a id="%s" href="%s" rel="noopener">%s</a></li>' % (dom_id, escape(href), escape(label)))
+    parts.append('  <li><button type="button" class="share-copy" data-url="%s">%s</button></li>'
+                 % (escape(article_url), escape(ui.get("copy_link", "نسخ الرابط"))))
     parts.append("</ul>")
     parts.append('<p class="hint">%s</p>' % escape(ui.get("art_translate", "")))
     parts.append('<ul class="tool-actions" role="group" aria-label="%s">' % escape(ui.get("art_translate", "")))

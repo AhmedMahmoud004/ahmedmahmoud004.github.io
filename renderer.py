@@ -707,6 +707,11 @@ def render_page(
     body_html = body_html.replace("{task_heading}", ui.get("task_heading", ""))
     for key, value in (extras or {}).items():
         body_html = body_html.replace("{%s}" % key, str(value))
+    if extras and extras.get("latest_posts") and page_key == "home":
+        if "</main>" in body_html:
+            body_html = body_html.replace("</main>", extras["latest_posts"] + "\n</main>", 1)
+        else:
+            body_html = body_html + "\n" + extras["latest_posts"]
 
     if page_key == "chat":
         # سطر قصير جدًا بدل الجملة الطويلة (طلب صاحب الموقع)
