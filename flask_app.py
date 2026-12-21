@@ -22,6 +22,9 @@ from flask import jsonify, Flask, Response, abort, redirect, request, session
 from markupsafe import escape
 
 import ai_chat
+import proofread as proofread_mod
+import refs
+import docfmt
 import resources as resources_mod
 import search as search_mod
 import translate_engine
@@ -55,7 +58,7 @@ mimetypes.add_type("image/webp", ".webp")
 
 app = Flask(__name__, static_folder="assets", static_url_path="/assets")
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800  # أسبوع لملفات assets
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024  # حد صغير لطلبات النماذج
+app.config["MAX_CONTENT_LENGTH"] = 9 * 1024 * 1024  # ٩ ميجا: نص ٦٠٠٠ حرف أو ملف Word/Excel
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -996,6 +999,200 @@ def search_page(lang):
     finally:
         conn.close()
     return _html(html, max_age=0, lang=lang)
+
+
+# ---------------- تشكيل وتدقيق النصوص ----------------
+
+PR_STORE = {}
+PR_TTL = 3600
+
+
+def _pr_save(text):
+    token = secrets.token_urlsafe(12)
+    PR_STORE[token] = (text, time.time())
+    for key, (_, stamp) in list(PR_STORE.items()):
+        if time.time() - stamp > PR_TTL:
+            PR_STORE.pop(key, None)
+    return token
+
+
+def _pr_get(token):
+    item = PR_STORE.get(token)
+    if not item:
+        return None
+    text, stamp = item
+    if time.time() - stamp > PR_TTL:
+        PR_STORE.pop(token, None)
+        return None
+    return text
+
+
+FMT_STORE = {}
+
+
+def _fmt_save(blob, filename, mimetype):
+    token = secrets.token_urlsafe(12)
+    FMT_STORE[token] = (blob, filename, mimetype, time.time())
+    for key, item in list(FMT_STORE.items()):
+        if time.time() - item[3] > PR_TTL:
+            FMT_STORE.pop(key, None)
+    return token
+
+
+def _fmt_get(token):
+    item = FMT_STORE.get(token)
+    if not item:
+        return None
+    if time.time() - item[3] > PR_TTL:
+        FMT_STORE.pop(token, None)
+        return None
+    return item
+
+
+def _pr_render(lang, ui, form=None, result=None, error=""):
+    override = {
+        "title": "%s — %s" % (ui.get("pr_h1", ""), ui.get("site_name", "")),
+        "description": ui.get("pr_lead", ""),
+        "body": proofread_mod.page_body(ui, lang, form=form, result=result, error=error),
+    }
+    conn = _conn()
+    try:
+        html = renderer.render_page(
+            conn, lang, "proofread", BASE_URL, mode="app",
+            css_href=CSS, favicon_href=FAVICON, page_override=override,
+        )
+    finally:
+        conn.close()
+    return _html(html, max_age=0, lang=lang)
+
+
+@app.route("/__diag/<token>", methods=["GET"])
+def __diag(token):
+    import json as _json
+    if token != ("diag" + INDEXNOW_KEY[:8]):
+        abort(404)
+    info = {"refs": refs.stats()}
+    try:
+        import docx as _docx
+        info["python_docx"] = getattr(_docx, "__version__", "ok")
+    except Exception as exc:  # noqa: BLE001
+        info["python_docx"] = "missing: %s" % exc
+    try:
+        import openpyxl as _openpyxl
+        info["openpyxl"] = getattr(_openpyxl, "__version__", "ok")
+    except Exception as exc:  # noqa: BLE001
+        info["openpyxl"] = "missing: %s" % exc
+    for name, url in (("languagetool", "https://api.languagetool.org/v2/languages"),
+                      ("wikisource", "https://ar.wikisource.org/w/api.php?action=query&meta=siteinfo&format=json"),
+                      ("archive", "https://archive.org/advancedsearch.php?q=test&rows=1&output=json")):
+        try:
+            import urllib.request
+            req = urllib.request.Request(url, headers={"User-Agent": "EgyptianBlindTech/1.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                info[name] = resp.status
+        except Exception as exc:  # noqa: BLE001
+            info[name] = "fail: %s" % str(exc)[:120]
+    return Response(_json.dumps(info, ensure_ascii=False), mimetype="application/json")
+
+
+@app.route("/<lang>/proofread", methods=["GET"])
+def proofread_get(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    return _pr_render(lang, ui, form={"modes": ["tashkeel_full", "spelling", "grammar"]})
+
+
+@app.route("/<lang>/proofread", methods=["POST"])
+def proofread_post(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    text = (request.form.get("text") or "").strip()
+    modes = [m for m in request.form.getlist("modes") if m in proofread_mod.MODES]
+    form = {"text": text, "modes": modes}
+    upload = request.files.get("file")
+    if upload and upload.filename and upload.filename.lower().endswith((".docx", ".xlsx")) and (
+            request.form.get("fmt_fix") or request.form.get("fmt_academic")):
+        try:
+            blob = upload.read()
+            if len(blob) > 8 * 1024 * 1024:
+                return _pr_render(lang, ui, form=form, error=ui.get("pr_bad_file", ""))
+            if upload.filename.lower().endswith(".docx"):
+                out, report = docfmt.normalize_docx(
+                    blob, template=request.form.get("template") or "uni_ar",
+                    page_numbers=bool(request.form.get("fmt_academic")),
+                    toc=bool(request.form.get("fmt_academic")),
+                    arabic_font=(request.form.get("font") or None))
+                name, mime = "formatted.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            else:
+                out, report = docfmt.normalize_xlsx(blob)
+                name, mime = "formatted.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            token = _fmt_save(out, name, mime)
+            return _pr_render(lang, ui, form=form, result={"fmt": {"items": report, "token": token, "name": name},
+                                                          "provider": "", "errors": [], "corrected": "",
+                                                          "refs": [], "citations": [], "chunks": 0})
+        except ValueError:
+            return _pr_render(lang, ui, form=form, error=ui.get("pr_bad_file", ""))
+        except Exception:  # noqa: BLE001
+            return _pr_render(lang, ui, form=form, error=ui.get("pr_bad_file", ""))
+    if upload and upload.filename:
+        try:
+            data = upload.read()
+            if len(data) > 8 * 1024 * 1024:
+                return _pr_render(lang, ui, form=form, error=ui.get("pr_bad_file", ""))
+            text = proofread_mod.extract_text(upload.filename, data).strip()
+            form["text"] = text
+        except ValueError:
+            return _pr_render(lang, ui, form=form, error=ui.get("pr_bad_file", ""))
+        except Exception:
+            return _pr_render(lang, ui, form=form, error=ui.get("pr_bad_file", ""))
+    if not text:
+        return _pr_render(lang, ui, form=form, error=ui.get("pr_no_text", ""))
+    if len(text) > proofread_mod.MAX_CHARS:
+        return _pr_render(lang, ui, form=form, error=ui.get("pr_too_long", ""))
+    if not _check_and_record(_client_ip()):
+        return _pr_render(lang, ui, form=form, error=ui.get("chat_quota", ""))
+    try:
+        result = proofread_mod.run(text, modes, retrieve=refs.retrieve, cite=refs.citations)
+    except ai_chat.QuotaError:
+        return _pr_render(lang, ui, form=form, error=ui.get("chat_quota", ""))
+    except ai_chat.AIError:
+        return _pr_render(lang, ui, form=form, error=ui.get("chat_error", ""))
+    result["token"] = _pr_save(result["corrected"])
+    return _pr_render(lang, ui, form=form, result=result)
+
+
+@app.route("/<lang>/proofread/download/<token>.<ext>", methods=["GET"])
+def proofread_download(lang, token, ext):
+    if lang not in _langs():
+        abort(404)
+    if ext in ("docx", "xlsx"):
+        item = _fmt_get(token)
+        if not item:
+            abort(404)
+        blob, filename, mimetype, _stamp = item
+        resp = Response(blob, mimetype=mimetype)
+        resp.headers["Content-Disposition"] = 'attachment; filename="%s"' % filename
+        return resp
+    text = _pr_get(token)
+    if not text:
+        abort(404)
+    if ext == "txt":
+        resp = Response(text, mimetype="text/plain")
+        resp.headers["Content-Disposition"] = 'attachment; filename="proofread.txt"'
+        return resp
+    if ext == "doc":
+        direction = "rtl" if lang in renderer.RTL_LANGS else "ltr"
+        doc = (
+            "<!DOCTYPE html><html lang=\"%s\" dir=\"%s\"><head><meta charset=\"utf-8\">"
+            "<title>proofread</title></head><body><pre style=\"white-space:pre-wrap\">%s</pre></body></html>"
+            % (escape(lang), direction, escape(text))
+        )
+        resp = Response(doc, mimetype="application/msword")
+        resp.headers["Content-Disposition"] = 'attachment; filename="proofread.doc"'
+        return resp
+    abort(404)
 
 
 # ---------------- لوحة التحكم ----------------

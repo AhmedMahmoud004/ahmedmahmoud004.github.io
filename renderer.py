@@ -104,9 +104,9 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "search", "source", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact"]
 
-SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search"}
+SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search", "proofread": "proofread"}
 
 VOICE_INFO = {
     "ChatGPT": ("yes", "https://help.openai.com/en/articles/20001274-chatgpt-voice"),
@@ -313,9 +313,20 @@ PROTECT_RE = re.compile(
 )
 
 
+ENTITY_RE = re.compile(r"&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);")
+
+
 def bdi_text(text):
-    """يلف كل كلمة لاتينية داخل نص عربي/عبري/فارسي بوسم <bdi> لضبط الاتجاه."""
-    return LATIN_RE.sub(lambda m: "<bdi>%s</bdi>" % m.group(0), text)
+    """يلف كل كلمة لاتينية داخل نص عربي/عبري/فارسي بوسم <bdi>، ويترك كيانات HTML سليمة."""
+    if "&" not in text:
+        return LATIN_RE.sub(lambda m: "<bdi>%s</bdi>" % m.group(0), text)
+    out, pos = [], 0
+    for match in ENTITY_RE.finditer(text):
+        out.append(LATIN_RE.sub(lambda m: "<bdi>%s</bdi>" % m.group(0), text[pos:match.start()]))
+        out.append(match.group(0))
+        pos = match.end()
+    out.append(LATIN_RE.sub(lambda m: "<bdi>%s</bdi>" % m.group(0), text[pos:]))
+    return "".join(out)
 
 
 def bdi_html(html, lang):
@@ -576,7 +587,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override or db.page(conn, lang, page_key)
@@ -608,6 +619,13 @@ def render_page(
             "title": "%s — %s" % (ui.get("courses_h1", ""), site_name),
             "description": ui.get("courses_lead", ""),
             "body": courses_mod.page_body(ui),
+        }
+    if page_key == "proofread" and page_override is None:
+        _ui_pr = dict(ui)
+        page = {
+            "title": "%s — %s" % (ui.get("pr_h1", ""), site_name),
+            "description": ui.get("pr_lead", ""),
+            "body": __import__("proofread").page_body(_ui_pr, lang, form={"modes": ["tashkeel_full", "spelling", "grammar"]}),
         }
     if page_key == "search" and page_override is None:
         _ui_search = dict(ui)
@@ -784,7 +802,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "search", "source", "contact"):
+    for page_key in ("home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")

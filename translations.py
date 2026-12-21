@@ -2038,3 +2038,15 @@ for _code, _item in _REMOVED_ITEMS.items():
         _body = _page.get("body", "")
         if _item and _item in _body:
             _page["body"] = _re.sub(r"<ul>\s*</ul>", "", _body.replace(_item, ""))
+
+from ui_extra12 import PROOFREAD_UI as _PROOFREAD_UI  # noqa: E402
+
+for _code, _vals in UI.items():
+    for _key, _text in _PROOFREAD_UI["en"].items():
+        _vals.setdefault(_key, _text)
+for _code, _vals in _PROOFREAD_UI.items():
+    if _code in UI:
+        UI[_code].update(_vals)
+
+for _code, _vals in UI.items():
+    _vals["nav_proofread"] = _vals.get("pr_nav", "Proofread")
