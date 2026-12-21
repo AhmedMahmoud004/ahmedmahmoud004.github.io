@@ -1075,3 +1075,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   color: var(--link);
   cursor: pointer;
 }
+
+/* ---------- بيانات التواصل المباشر ---------- */
+.contact-details {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  margin: 1.25rem 0;
+  background: var(--surface);
+}
+.contact-details h2 { margin-top: 0; }
+.contact-details ul { padding-inline-start: 1.4rem; }
+.contact-details li { margin: 0.35rem 0; }
+.contact-details a { word-break: break-word; overflow-wrap: anywhere; }

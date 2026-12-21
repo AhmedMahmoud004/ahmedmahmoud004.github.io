@@ -11,6 +11,7 @@ from html import escape
 
 import db
 import learn
+import contact_details
 import courses as courses_mod
 import resources as resources_page_mod
 import search as search_mod
@@ -794,6 +795,9 @@ def render_page(
             "description": _t["lead"],
             "body": _dl.page_body(ui, lang),
         }
+    if page_key == "contact" and page_override is None:
+        page = dict(page)
+        page["body"] = contact_details.insert_into(page["body"], lang)
     if page_key == "translate" and page_override is None:
         _action_base = base_url.rstrip("/")
         page = {
