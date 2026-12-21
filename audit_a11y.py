@@ -16,6 +16,7 @@ class Audit(HTMLParser):
         self.stack = []
         self.labels_for = collections.defaultdict(str)
         self.elements = []
+        self.images = []
         self.capture = None
         self.capture_text = []
         self.legend_depth = []
@@ -36,6 +37,10 @@ class Audit(HTMLParser):
         if tag == "label" and attrs.get("for"):
             self.capture = ("label", attrs["for"])
             self.capture_text = []
+        if tag == "img":
+            self.images.append({"src": attrs.get("src", ""), "alt": attrs.get("alt"),
+                                "aria_hidden": attrs.get("aria-hidden", ""),
+                                "role": attrs.get("role", "")})
         if tag in INTERACTIVE or tag == "input" or tag == "a" or tag == "details":
             kind = tag
             if tag == "input":
@@ -108,6 +113,13 @@ def audit_file(path):
         if element["kind"] in ("input[checkbox]", "input[radio]", "input[file]", "input[text]", "input[search]", "select", "textarea"):
             if not element["group"]:
                 problems.append(("%s بلا مجموعة مسمّاة" % element["kind"], element))
+    for image in parser.images:
+        alt = image["alt"]
+        if alt is None:
+            if image["aria_hidden"] != "true" and image["role"] not in ("presentation", "none"):
+                problems.append(("صورة بلا alt", image))
+        elif alt.strip() and __import__("re").search(r"\.(png|jpe?g|gif|svg|webp)$|_|%20", alt, __import__("re").I):
+            problems.append(("alt باسم ملف", image))
     return parser.elements, problems
 
 
