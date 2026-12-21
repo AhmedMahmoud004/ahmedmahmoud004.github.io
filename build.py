@@ -38,6 +38,7 @@ PAGE_FILES = {
     "audio": "audio.html",
     "writing": "writing.html",
     "open": "open.html",
+    "download": "download.html",
     "contact": "contact.html",
 }
 

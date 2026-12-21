@@ -112,9 +112,9 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "audio", "writing", "search", "source", "open", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "audio", "writing", "search", "source", "open", "download", "contact"]
 
-SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search", "proofread": "proofread", "open": "open"}
+SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search", "proofread": "proofread", "open": "open", "download": "download"}
 
 VOICE_INFO = {
     "ChatGPT": ("yes", "https://help.openai.com/en/articles/20001274-chatgpt-voice"),
@@ -704,7 +704,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
@@ -778,6 +778,14 @@ def render_page(
             "title": "%s — %s" % (_t["h1"], site_name),
             "description": _t["lead"],
             "body": _open_cli.page_body(ui, lang),
+        }
+    if page_key == "download" and page_override is None:
+        import download_page as _dl
+        _t = _dl.T.get(lang) or _dl.T["en"]
+        page = {
+            "title": "%s — %s" % (_t["h1"], site_name),
+            "description": _t["lead"],
+            "body": _dl.page_body(ui, lang),
         }
     if page_key == "translate" and page_override is None:
         _action_base = base_url.rstrip("/")

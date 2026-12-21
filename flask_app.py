@@ -1315,6 +1315,28 @@ def open_page(lang):
     return _html(html, max_age=0, lang=lang)
 
 
+@app.route("/<lang>/download", methods=["GET"])
+@app.route("/<lang>/download.html", methods=["GET"])
+def download_page_route(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    import download_page
+    t = download_page.T.get(lang) or download_page.T["en"]
+    override = {
+        "title": "%s — %s" % (t["h1"], ui.get("site_name", "")),
+        "description": t["lead"],
+        "body": download_page.page_body(ui, lang),
+    }
+    conn = _conn()
+    try:
+        html = renderer.render_page(conn, lang, "download", BASE_URL, mode="app",
+                                    css_href=CSS, favicon_href=FAVICON, page_override=override)
+    finally:
+        conn.close()
+    return _html(html, max_age=0, lang=lang)
+
+
 @app.route("/sw.js", methods=["GET"])
 def service_worker():
     """عامل الخدمة لازم يُقدَّم من جذر الموقع حتى يشمل كل الصفحات."""
