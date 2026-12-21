@@ -315,6 +315,23 @@ PROTECT_RE = re.compile(
 )
 
 
+
+CRITICAL_CSS = (
+    ":root{--bg:#fff;--fg:#12213a;--muted:#38465c;--link:#0b4f9e;--surface:#eef2f7;"
+    "--rule:#b9c6d8;--focus:#12213a;--header-bg:#0b2f5e;--header-fg:#fff;--radius:8px;"
+    "--font-body:system-ui,'Segoe UI',Tahoma,sans-serif;--font-size-base:16px;--line-height:1.7;"
+    "--content-width:880px}"
+    "html{font-size:var(--font-size-base)}"
+    "body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:var(--line-height)}"
+    "header,.site-header{background:var(--header-bg);color:var(--header-fg)}"
+    "main,.wrap{max-width:var(--content-width);margin-inline:auto}"
+    "a{color:var(--link)}"
+    "a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{"
+    "outline:3px solid var(--focus);outline-offset:2px}"
+    ".visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}"
+)
+
+
 def _asset_v(name):
     """بصمة قصيرة لاسم الملف حتى لا يخزّن المتصفح نسخة قديمة من السكربت."""
     import hashlib
@@ -755,6 +772,7 @@ def render_page(
         "{{SHARELABEL}}": ui.get("share_label", ""),
         "{{SHARELINKS}}": _share_links(mode, lang, page_key, base_url, page.get("title", ""), ui),
         "{{COPYLINK}}": ui.get("copy_link", ""),
+        "{{CRITICAL}}": CRITICAL_CSS,
         "{{COPYDONE}}": ui.get("copy_done", ""),
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
