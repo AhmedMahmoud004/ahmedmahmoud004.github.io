@@ -411,7 +411,7 @@ def _search_form(ui, lang, prefix="h", extra_class=""):
         '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>'
         '<line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2"/></svg>%s</label>\n'
         '      <input id="%ssearch-q" name="q" type="search">\n'
-        '      <button type="submit">%s</button>\n'
+        '      <button type="submit">%s</button>\n'        '      <button type="button" class="voice-search-button" data-listening="%s" data-heard="%s" data-nothing="%s" data-unsupported="%s" aria-label="%s" aria-pressed="false" title="%s"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>\n'
         '      <fieldset class="search-modes">\n'
         '        <legend>%s</legend>\n'
         '        %s\n'
@@ -425,7 +425,13 @@ def _search_form(ui, lang, prefix="h", extra_class=""):
             label,
             prefix,
             label,
-            escape(ui.get("search_label", "")),
+            escape(ui.get("vs_listening", "")),
+            escape(ui.get("vs_heard", "")),
+            escape(ui.get("vs_nothing", "")),
+            escape(ui.get("vs_unsupported", "")),
+            escape(ui.get("vs_label", "")),
+            escape(ui.get("vs_label", "")),
+            escape(ui.get("search_modes", ui.get("search_label", ""))),
             radios,
         )
     )
@@ -729,7 +735,7 @@ def render_page(
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
     }
-    html = html.replace("</body>", '<script src="/assets/share.js" defer></script>\n</body>')
+    html = html.replace("</body>", '<script src="/assets/share.js" defer></script>\n<script src="/assets/voicesearch.js" defer></script>\n</body>')
     if page_key == "chat":
         html = html.replace("</body>", '<script src="/assets/voice.js" defer></script>\n</body>')
     for token, value in replacements.items():

@@ -68,6 +68,11 @@ PROOFREAD_UI = {
         "ap_apply": "تطبيق وحفظ",
         "ap_export": "صدّر الإعدادات (JSON)",
         "ap_import": "استورد إعدادات",
+        "vs_label": "بحث صوتي",
+        "vs_listening": "جاري الاستماع…",
+        "vs_heard": "تم التعرف:",
+        "vs_nothing": "لم أسمع شيئًا، حاول تاني.",
+        "vs_unsupported": "المتصفح لا يدعم البحث الصوتي.",
     },
     "en": {
         "pr_nav": "Proofread",
@@ -135,5 +140,10 @@ PROOFREAD_UI = {
         "ap_apply": "Apply and save",
         "ap_export": "Export settings (JSON)",
         "ap_import": "Import settings",
+        "vs_label": "Voice search",
+        "vs_listening": "Listening…",
+        "vs_heard": "Heard:",
+        "vs_nothing": "I did not hear anything, please try again.",
+        "vs_unsupported": "This browser does not support voice search.",
     },
 }
