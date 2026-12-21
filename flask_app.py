@@ -6,6 +6,7 @@
 والمفتاح السري للمساعد يبقى على السيرفر فقط.
 """
 import gzip
+import io
 import json
 import hashlib
 import mimetypes
@@ -15,6 +16,7 @@ import secrets
 import sqlite3
 import time
 import urllib.parse
+import zipfile
 
 from datetime import timedelta
 
@@ -728,6 +730,41 @@ def indexnow_key():
 @app.route("/healthz", methods=["GET"])
 def healthz():
     return Response("ok", mimetype="text/plain")
+
+
+SNAPSHOT_TOKEN_FILE = os.path.join(INSTANCE_DIR, "snapshot_token.txt")
+
+
+def _snapshot_token():
+    try:
+        with open(SNAPSHOT_TOKEN_FILE, encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
+@app.route("/__content/<token>.zip", methods=["GET"])
+def content_snapshot(token):
+    """نسخة المحتوى التي يبني منها النشر التلقائي الملفات الثابتة."""
+    expected = _snapshot_token()
+    if not expected or not secrets.compare_digest(str(token), expected):
+        abort(404)
+    root = os.path.dirname(os.path.abspath(__file__))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name in ("site.db",):
+            path = os.path.join(root, name)
+            if os.path.exists(path):
+                zf.write(path, name)
+        for name in ("articles.db",):
+            path = os.path.join(INSTANCE_DIR, name)
+            if os.path.exists(path):
+                zf.write(path, "instance/" + name)
+    resp = Response(buf.getvalue(), mimetype="application/zip")
+    resp.headers["Content-Disposition"] = 'attachment; filename="content.zip"'
+    resp.headers["Cache-Control"] = "no-store, max-age=0"
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
 
 
 @app.errorhandler(404)

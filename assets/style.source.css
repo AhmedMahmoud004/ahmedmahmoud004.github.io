@@ -1028,3 +1028,50 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     border: 2px solid Highlight;
   }
 }
+
+/* ---------- أدوات النطق (اقرأ الصفحة / اقرأ هذا القسم) ---------- */
+.speak-bar {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  background: var(--surface);
+}
+.speak-bar p { margin: 0.35rem 0; }
+.speak-buttons,
+.speak-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.speak-bar button {
+  font: inherit;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+.speak-bar button[disabled] { opacity: 0.55; cursor: default; }
+.speak-bar select {
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+}
+.speak-status { min-height: 1.4em; color: var(--muted); }
+.speak-section { margin: 1.6rem 0 0; }
+.speak-section-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px dashed var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--link);
+  cursor: pointer;
+}

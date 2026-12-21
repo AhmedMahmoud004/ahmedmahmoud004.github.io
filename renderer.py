@@ -335,6 +335,13 @@ CRITICAL_CSS = (
     "a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{"
     "outline:3px solid var(--focus);outline-offset:2px}"
     ".visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}"
+    ".speak-bar{border:1px solid var(--rule);border-radius:var(--radius);padding:.75rem 1rem;margin:0 0 1.25rem;background:var(--surface)}"
+    ".speak-bar p{margin:.35rem 0}"
+    ".speak-buttons,.speak-opts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}"
+    ".speak-bar button{font:inherit;padding:.45rem .8rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg);color:var(--fg);cursor:pointer}"
+    ".speak-bar button[disabled]{opacity:.55;cursor:default}"
+    ".speak-bar select{font:inherit;padding:.3rem .4rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg);color:var(--fg)}"
+    ".speak-status{min-height:1.4em;color:var(--muted)}"
 )
 
 
@@ -889,8 +896,15 @@ def render_page(
         '<script src="/assets/appearance.js?v=%s" defer></script>\n'
         '<script src="/assets/share.js?v=%s" defer></script>\n'
         '<script src="/assets/voicesearch.js?v=%s" defer></script>\n'
-        '<script src="/assets/pwa.js?v=%s" defer></script>\n</body>'
-        % (_asset_v("appearance.js"), _asset_v("share.js"), _asset_v("voicesearch.js"), _asset_v("pwa.js")),
+        '<script src="/assets/pwa.js?v=%s" defer></script>\n'
+        '<script src="/assets/speak.js?v=%s" defer></script>\n</body>'
+        % (
+            _asset_v("appearance.js"),
+            _asset_v("share.js"),
+            _asset_v("voicesearch.js"),
+            _asset_v("pwa.js"),
+            _asset_v("speak.js"),
+        ),
     )
     if page_key == "chat":
         html = html.replace("</body>", '<script src="/assets/voice.js?v=%s" defer></script>\n</body>'
