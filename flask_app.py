@@ -38,9 +38,12 @@ import search as search_mod
 import translate_engine
 import translate_page
 import articles
+import cms
+import cms_admin
 import db
 import mailer
 import renderer
+import site_names
 
 BASE_URL = "https://ahmedmahmoud2005.pythonanywhere.com"
 ADMIN_EMAIL = "almhtrflltqnyt96@gmail.com"
@@ -1657,6 +1660,290 @@ def admin_home():
     elif request.args.get("deleted"):
         notice = "تم الحذف."
     return _admin_html(articles.articles_list(rows, _csrf(), notice=notice))
+
+
+@app.route("/admin/pages", methods=["GET"])
+def admin_pages():
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        rows = cms.pages(conn)
+        notice = "تم الحفظ." if request.args.get("saved") else ("تم الحذف." if request.args.get("deleted") else "")
+        return _admin_html(cms_admin.pages_list(rows, _csrf(), notice=notice))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/pages/new", methods=["GET", "POST"])
+def admin_page_new():
+    if not _is_admin():
+        abort(403)
+    errors = []
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            new_id, errors = cms.save_page(conn, request.form)
+            if new_id:
+                return redirect("/admin/pages/%d/edit?saved=1" % new_id)
+        return _admin_html(cms_admin.page_form(None, _language_options(), _csrf(), errors=errors), 200 if not errors else 400)
+    finally:
+        conn.close()
+
+
+@app.route("/admin/pages/<int:page_id>/edit", methods=["GET", "POST"])
+def admin_page_edit(page_id):
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        row = cms.page(conn, page_id)
+        if not row:
+            abort(404)
+        errors = []
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            _, errors = cms.save_page(conn, request.form, page_id=page_id)
+            row = cms.page(conn, page_id)
+            if not errors:
+                return redirect("/admin/pages/%d/edit?saved=1" % page_id)
+        notice = "تم الحفظ." if request.args.get("saved") else ""
+        return _admin_html(cms_admin.blocks_editor(row, cms.blocks(conn, page_id), cms.media(conn), _csrf(), notice=notice, errors=errors))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/pages/<int:page_id>/delete", methods=["GET", "POST"])
+def admin_page_delete(page_id):
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        row = cms.page(conn, page_id)
+        if not row:
+            abort(404)
+        action = "/admin/pages/%d/delete" % page_id
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            if (request.form.get("confirm") or "").strip() == "حذف":
+                cms.delete_page(conn, page_id)
+                return redirect("/admin/pages?deleted=1")
+            return _admin_html(cms_admin.delete_confirm("الصفحة", row["title"], action, _csrf()), 400)
+        return _admin_html(cms_admin.delete_confirm("الصفحة", row["title"], action, _csrf()))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/pages/<int:page_id>/blocks", methods=["POST"])
+def admin_block_add(page_id):
+    if not _is_admin():
+        abort(403)
+    if not _check_csrf():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        row = cms.page(conn, page_id)
+        if not row:
+            abort(404)
+        data = dict(request.form)
+        if not (data.get("url") or "").strip() and (data.get("media_choice") or "").strip():
+            data["url"] = data["media_choice"].strip()
+        _, errors = cms.add_block(conn, page_id, data)
+        if errors:
+            return _admin_html(
+                cms_admin.blocks_editor(row, cms.blocks(conn, page_id), cms.media(conn), _csrf(), errors=errors),
+                400,
+            )
+        return redirect("/admin/pages/%d/edit?saved=1" % page_id)
+    finally:
+        conn.close()
+
+
+@app.route("/admin/blocks/<int:block_id>/move", methods=["GET"])
+def admin_block_move(block_id):
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        row = conn.execute("SELECT page_id FROM cms_blocks WHERE id = ?", (block_id,)).fetchone()
+        if not row:
+            abort(404)
+        cms.move_block(conn, block_id, request.args.get("dir", "up"))
+        return redirect("/admin/pages/%d/edit" % row["page_id"])
+    finally:
+        conn.close()
+
+
+@app.route("/admin/blocks/<int:block_id>/delete", methods=["GET", "POST"])
+def admin_block_delete(block_id):
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        row = conn.execute("SELECT * FROM cms_blocks WHERE id = ?", (block_id,)).fetchone()
+        if not row:
+            abort(404)
+        action = "/admin/blocks/%d/delete" % block_id
+        label = cms.KINDS.get(row["kind"], row["kind"])
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            if (request.form.get("confirm") or "").strip() == "حذف":
+                cms.delete_block(conn, block_id)
+                return redirect("/admin/pages/%d/edit?deleted=1" % row["page_id"])
+            return _admin_html(cms_admin.delete_confirm("المكوّن", label, action, _csrf(), page_id=row["page_id"]), 400)
+        return _admin_html(cms_admin.delete_confirm("المكوّن", label, action, _csrf(), page_id=row["page_id"]))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/media", methods=["GET", "POST"])
+def admin_media():
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        errors = []
+        notice = ""
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            upload = request.files.get("file")
+            if upload and upload.filename:
+                _, errors = cms.save_media(conn, upload.filename, upload.read(), request.form.get("alt") or "")
+                if not errors:
+                    notice = "تم رفع الصورة."
+            else:
+                errors = ["اختار ملف صورة الأول."]
+        return _admin_html(cms_admin.media_screen(cms.media(conn), _csrf(), notice=notice, errors=errors), 200 if not errors else 400)
+    finally:
+        conn.close()
+
+
+@app.route("/admin/media/<int:media_id>/delete", methods=["GET", "POST"])
+def admin_media_delete(media_id):
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        row = conn.execute("SELECT * FROM cms_media WHERE id = ?", (media_id,)).fetchone()
+        if not row:
+            abort(404)
+        action = "/admin/media/%d/delete" % media_id
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            if (request.form.get("confirm") or "").strip() == "حذف":
+                cms.delete_media(conn, media_id)
+                return redirect("/admin/media?deleted=1")
+            return _admin_html(cms_admin.delete_confirm("الصورة", row["name"], action, _csrf()), 400)
+        return _admin_html(cms_admin.delete_confirm("الصورة", row["name"], action, _csrf()))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/nav", methods=["GET", "POST"])
+def admin_nav():
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        errors = []
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            _, errors = cms.add_nav(conn, request.form.get("slot"), request.form.get("label"), request.form.get("href"))
+            if not errors:
+                return redirect("/admin/nav?saved=1")
+        notice = "تم الحفظ." if request.args.get("saved") else ""
+        return _admin_html(cms_admin.nav_screen(cms.nav_items(conn), _csrf(), notice=notice, errors=errors), 200 if not errors else 400)
+    finally:
+        conn.close()
+
+
+@app.route("/admin/nav/<int:item_id>/move", methods=["GET"])
+def admin_nav_move(item_id):
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        cms.move_nav(conn, item_id, request.args.get("dir", "up"))
+        return redirect("/admin/nav")
+    finally:
+        conn.close()
+
+
+@app.route("/admin/nav/<int:item_id>/delete", methods=["GET", "POST"])
+def admin_nav_delete(item_id):
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        row = conn.execute("SELECT * FROM cms_nav WHERE id = ?", (item_id,)).fetchone()
+        if not row:
+            abort(404)
+        action = "/admin/nav/%d/delete" % item_id
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            if (request.form.get("confirm") or "").strip() == "حذف":
+                cms.delete_nav(conn, item_id)
+                return redirect("/admin/nav?deleted=1")
+            return _admin_html(cms_admin.delete_confirm("الرابط", row["label"], action, _csrf()), 400)
+        return _admin_html(cms_admin.delete_confirm("الرابط", row["label"], action, _csrf()))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/log", methods=["GET"])
+def admin_log():
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        return _admin_html(cms_admin.log_screen(cms.log_rows(conn)))
+    finally:
+        conn.close()
+
+
+@app.route("/<lang>/p/<slug>", methods=["GET"])
+def cms_public_page(lang, slug):
+    conn = _conn()
+    try:
+        row = cms.public_page(conn, lang, slug)
+        if not row:
+            target = cms.redirect_target(conn, lang, slug)
+            if target:
+                return redirect("/%s/p/%s" % (lang, target), code=301)
+            abort(404)
+        page = {
+            "title": "%s — %s" % (row["title"], site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)),
+            "description": row["description"],
+            "body": cms.page_body(conn, row),
+        }
+        return Response(
+            renderer.render_page(conn, lang, "cms", BASE_URL, mode="app", page_override=page),
+            mimetype="text/html; charset=utf-8",
+        )
+    finally:
+        conn.close()
 
 
 @app.route("/admin/files", methods=["GET"])

@@ -25,88 +25,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch content snapshot
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 3 --retry-delay 5 --max-time 120 "${{ secrets.SNAPSHOT_URL }}" -o /tmp/content.zip
-          unzip -o -q /tmp/content.zip -d .
-          test -s site.db
-          echo "site.db bytes: $(wc -c < site.db)"
-
-      - name: Build static site
-        run: |
-          set -euo pipefail
-          python3 build.py
-          pages=$(find . -maxdepth 2 -name '*.html' -not -path './.git/*' | wc -l)
-          echo "html files: $pages"
-          test "$pages" -ge 400
-          test -s assets/style.css
-          grep -q 'speak.js' ar/index.html
-          echo "build validated"
-
-      - name: Detect change
-        id: change
-        run: |
-          set -euo pipefail
-          H=$(find . -name '*.html' -not -path './.git/*' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
-          echo "hash=$H" >> "$GITHUB_OUTPUT"
-          if [ -f .deploy-hash ] && [ "$(cat .deploy-hash)" = "$H" ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "no content change since last publish"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "content changed"
-          fi
-
-      - name: Prepare publish directory
-        if: steps.change.outputs.changed == 'true'
-        run: |
-          set -euo pipefail
-          rm -rf /tmp/dist && mkdir -p /tmp/dist
-          cp -a *.html robots.txt sitemap.xml _headers sw.js b7f3c9a2e5d6481f9a0c3b7d2e6f4a81.txt /tmp/dist/ 2>/dev/null || true
-          cp -a .nojekyll /tmp/dist/ 2>/dev/null || true
-          for d in */ ; do
-            case "$d" in
-              instance/|dist/|.git/|.github/|__pycache__/) continue ;;
-            esac
-            cp -a "$d" /tmp/dist/
-          done
-          rm -rf /tmp/dist/assets/instance /tmp/dist/assets/dist /tmp/dist/assets/__pycache__
-          test -s /tmp/dist/assets/speak.js
-          test -s /tmp/dist/assets/style.css
-          du -sh /tmp/dist
-          find /tmp/dist -maxdepth 1 -type d | wc -l
-
-      - name: Deploy to Netlify
-        if: steps.change.outputs.changed == 'true'
+      - name: Publish to all four hosts
         env:
+          SNAPSHOT_URL: ${{ secrets.SNAPSHOT_URL }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: |
-          set -euo pipefail
-          npx --yes netlify-cli@17.38.1 deploy --dir=/tmp/dist --prod --site "$NETLIFY_SITE_ID" --message "auto deploy ${GITHUB_SHA:0:7}"
-
-      - name: Deploy to Cloudflare Pages
-        if: steps.change.outputs.changed == 'true'
-        env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          npx --yes wrangler@3.99.0 pages deploy /tmp/dist --project-name=egyptian-blind-tech-site --branch=main --commit-dirty=true
-
-      - name: Commit and push (GitHub Pages)
-        if: steps.change.outputs.changed == 'true'
-        run: |
-          set -euo pipefail
-          git config user.name "auto-deploy"
-          git config user.email "auto-deploy@users.noreply.github.com"
-          echo "${{ steps.change.outputs.hash }}" > .deploy-hash
-          git add -A
-          git commit -m "auto publish: content $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+        run: bash tools/publish.sh
 
       - name: Report failure
         if: failure()
         run: |
-          echo "::error title=Auto deploy failed::The publish cycle failed. The last successful deploy is still live. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "::error title=Auto deploy failed::The publish cycle failed; the last successful deploy is still live. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

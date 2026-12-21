@@ -387,6 +387,10 @@ def admin_nav(csrf=""):
         '<nav aria-label="قائمة اللوحة"><ul class="nav-list">'
         '<li><a href="/admin">المقالات</a></li>'
         '<li><a href="/admin/articles/new">مقال جديد</a></li>',
+        '<li><a href="/admin/pages">الصفحات</a></li>'
+        '<li><a href="/admin/media">مكتبة الوسائط</a></li>'
+        '<li><a href="/admin/nav">ترتيب القوائم</a></li>'
+        '<li><a href="/admin/log">سجل التغييرات</a></li>'
         '<li><a href="/admin/files">الملفات والمساحة</a></li>'
         '<li><form method="post" action="/admin/logout" class="inline-form">'
         '<input type="hidden" name="csrf" value="%s">'
