@@ -93,12 +93,12 @@ BASE_TEMPLATE = """<!DOCTYPE html>
       <button type="button" id="copy-link" data-done="{{COPYDONE}}">{{COPYLINK}}</button>
       <span id="copy-status" role="status" aria-live="polite"></span>
     </p>
-    <p id="copy-fallback" hidden>
+    <div id="copy-fallback" hidden>
       <div role="group" aria-label="{{COPYLINK}}">
       <label for="copy-url">{{COPYLINK}}</label>
       <input id="copy-url" type="text" readonly value="">
       </div>
-    </p>
+    </div>
   </div>
 </footer>
 </body>
