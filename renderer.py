@@ -593,10 +593,10 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
-        page = page_override or db.page(conn, lang, page_key)
+        page = page_override if page_override is not None else db.page(conn, lang, page_key)
     site_name = site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)
     page = {
         "title": page["title"]
