@@ -854,3 +854,41 @@ for _code, _vals in _ART_I18N.items():
     if _code in PAGES_UI:
         for _key, _text in zip(['art_tools_label', 'art_dl_txt', 'art_dl_doc', 'art_dl_csv', 'art_print', 'art_translate'], _vals):
             PAGES_UI[_code][_key] = _text
+
+_NEW_SECS = {
+    "ar": ("تقنيات مساعدة", "اختبار الوصولية", "مراجع برمجية", "تصميم", "ترجمة"),
+    "en": ("Assistive technology", "Accessibility testing", "Programming references", "Design", "Translation"),
+    "fr": ("Technologies d'assistance", "Tests d'accessibilité", "Références de programmation", "Design", "Traduction"),
+    "es": ("Tecnologías de apoyo", "Pruebas de accesibilidad", "Referencias de programación", "Diseño", "Traducción"),
+    "de": ("Hilfstechnologien", "Barrierefreiheit testen", "Programmier-Referenzen", "Design", "Übersetzen"),
+    "it": ("Tecnologie assistive", "Test di accessibilità", "Riferimenti di programmazione", "Design", "Traduzione"),
+    "pt": ("Tecnologias de apoio", "Testes de acessibilidade", "Referências de programação", "Design", "Tradução"),
+    "ru": ("Вспомогательные технологии", "Проверка доступности", "Справочники по программированию", "Дизайн", "Перевод"),
+    "tr": ("Yardımcı teknolojiler", "Erişilebilirlik testi", "Programlama kaynakları", "Tasarım", "Çeviri"),
+    "fa": ("فناوری‌های کمکی", "آزمون دسترس‌پذیری", "منابع برنامه‌نویسی", "طراحی", "ترجمه"),
+    "he": ("טכנולוגיות מסייעות", "בדיקת נגישות", "מקורות לתכנות", "עיצוב", "תרגום"),
+    "zh": ("辅助技术", "无障碍测试", "编程参考", "设计", "翻译"),
+    "ko": ("보조 기술", "접근성 테스트", "프로그래밍 자료", "디자인", "번역"),
+    "ja": ("支援技術", "アクセシビリティ検査", "プログラミング資料", "デザイン", "翻訳"),
+    "hi": ("सहायक तकनीक", "सुगम्यता परीक्षण", "प्रोग्रामिंग संदर्भ", "डिज़ाइन", "अनुवाद"),
+    "ur": ("معاون ٹیکنالوجی", "رسائی کی جانچ", "پروگرامنگ حوالہ جات", "ڈیزائن", "ترجمہ"),
+    "id": ("Teknologi bantu", "Pengujian aksesibilitas", "Referensi pemrograman", "Desain", "Terjemahan"),
+    "nl": ("Hulptechnologie", "Toegankelijkheid testen", "Programmeer-referenties", "Ontwerp", "Vertaling"),
+    "el": ("Υποστηρικτική τεχνολογία", "Έλεγχος προσβασιμότητας", "Αναφορές προγραμματισμού", "Σχεδιασμός", "Μετάφραση"),
+    "pl": ("Technologie wspomagające", "Testy dostępności", "Materiały programistyczne", "Projektowanie", "Tłumaczenie"),
+    "cs": ("Asistivní technologie", "Testování přístupnosti", "Programátorské materiály", "Design", "Překlad"),
+    "sv": ("Hjälpmedelsteknik", "Test av tillgänglighet", "Programmeringsreferenser", "Design", "Översättning"),
+    "uk": ("Допоміжні технології", "Перевірка доступності", "Довідники з програмування", "Дизайн", "Переклад"),
+    "ro": ("Tehnologii asistive", "Testarea accesibilității", "Referințe de programare", "Design", "Traducere"),
+    "sw": ("Teknolojia saidizi", "Upimaji wa ufikivu", "Marejeo ya programu", "Ubunifu", "Tafsiri"),
+    "ha": ("Fasahar taimako", "Gwajin samun dama", "Nassoshi na shirye-shirye", "Zane", "Fassara"),
+    "am": ("አጋዥ ቴክኖሎጂ", "የተደራሽነት ምርመራ", "የፕሮግራም ማጣቀሻዎች", "ንድፍ", "ትርጉም"),
+    "bn": ("সহায়ক প্রযুক্তি", "অ্যাক্সেসিবিলিটি পরীক্ষা", "প্রোগ্রামিং তথ্যসূত্র", "ডিজাইন", "অনুবাদ"),
+    "vi": ("Công nghệ hỗ trợ", "Kiểm tra trợ năng", "Tài liệu lập trình", "Thiết kế", "Dịch thuật"),
+    "th": ("เทคโนโลยีสิ่งอำนวยความสะดวก", "การทดสอบการเข้าถึง", "เอกสารอ้างอิงการเขียนโปรแกรม", "การออกแบบ", "การแปล"),
+}
+
+for _code, _vals in _NEW_SECS.items():
+    if _code in PAGES_UI:
+        for _key, _text in zip(['res_sec_at', 'res_sec_a11y_test', 'res_sec_code', 'res_sec_design', 'res_sec_translation'], _vals):
+            PAGES_UI[_code][_key] = _text

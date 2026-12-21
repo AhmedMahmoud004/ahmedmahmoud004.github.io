@@ -115,7 +115,7 @@ VOICE_INFO = {
     "Copilot": ("yes", "https://support.microsoft.com/en-us/microsoft-365-copilot/use-your-voice-to-chat-with-microsoft-365-copilot"),
     "Perplexity": ("yes", "https://www.perplexity.ai/help-center/en/articles/2026110501-how-to-use-voice-mode-on-the-web-and-mac-app"),
     "Grok": ("yes", "https://grok.com/product/voice"),
-    "Le Chat": ("yes", "https://intercom.help/mistral-ai/en/collections/19622627-voice-mode"),
+    "Le Chat": ("yes", "https://docs.mistral.ai/vibe/work/web/voice-mode"),
     "DeepSeek": ("unknown", None),
     "Poe": ("unknown", None),
     "HuggingChat": ("unknown", None),

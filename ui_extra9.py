@@ -250,7 +250,7 @@ SEARCH_UI.update({
     "zh": {
         "search_nav": "搜索",
         "search_h1": "搜索本站和网络",
-        "search_lead": "同时搜索本站页面、已发布文章和网络。",
+        "search_lead": "同时搜索本站页面、已发布文章和网络，结果按站内结果和网络结果分节显示。",
         "search_label": "搜索词",
         "search_hint": "输入一个或多个词，然后按搜索。",
         "search_go": "搜索",

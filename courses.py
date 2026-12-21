@@ -75,6 +75,11 @@ SECTIONS = [
     ]),
     ("design", "courses_sec_design", [
         ("Figma — تعلّم التصميم", "figma.com", "https://www.figma.com/resource-library/", "docs", "none"),
+        ("Figma Community", "figma.com", "https://www.figma.com/community", "docs", "none"),
+        ("The Futur", "thefutur.com", "https://www.thefutur.com/", "limited", "paid"),
+        ("Nielsen Norman Group — مقالات", "nngroup.com", "https://www.nngroup.com/", "docs", "none"),
+        ("Smashing Magazine", "smashingmagazine.com", "https://www.smashingmagazine.com/", "docs", "none"),
+        ("Canva — مدونة التعلّم", "canva.com", "https://www.canva.com/learn/", "docs", "none"),
     ]),
     ("video", "courses_sec_video", [
         ("تدريب DaVinci Resolve", "blackmagicdesign.com", "https://www.blackmagicdesign.com/products/davinciresolve/training", "full", "none"),
@@ -94,6 +99,13 @@ SECTIONS = [
     ("translation", "courses_sec_translation", [
         ("Translators without Borders", "translatorswithoutborders.org", "https://translatorswithoutborders.org/", "docs", "none"),
         ("GALA — الجمعية الدولية للتوطين", "gala-global.org", "https://www.gala-global.org/", "docs", "none"),
+        ("DeepL", "deepl.com", "https://www.deepl.com/translator", "docs", "none"),
+        ("Linguee", "linguee.com", "https://www.linguee.com/", "docs", "none"),
+        ("WordReference", "wordreference.com", "https://www.wordreference.com/", "docs", "none"),
+        ("Glosbe", "glosbe.com", "https://glosbe.com/", "docs", "none"),
+        ("UNTERM — الأمم المتحدة", "unterm.un.org", "https://unterm.un.org/", "docs", "none"),
+        ("American Translators Association", "atanet.org", "https://www.atanet.org/", "docs", "check"),
+        ("ProZ.com", "proz.com", "https://www.proz.com/", "limited", "check"),
     ]),
     ("a11y", "courses_sec_a11y", [
         ("NV Access — NVDA", "nvaccess.org", "https://www.nvaccess.org/download/", "full", "none"),

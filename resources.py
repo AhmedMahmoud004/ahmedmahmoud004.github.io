@@ -17,6 +17,9 @@ RESOURCES = [
             ("الجزيرة نت — تقنية", "aljazeera.net", "https://www.aljazeera.net/tech/"),
             ("سكاي نيوز عربية — تقنية", "skynewsarabia.com", "https://www.skynewsarabia.com/technology"),
             ("نافذة التقنية — TecWindow", "tecwindow.net", "https://tecwindow.net/ar/"),
+            ("BBC عربي", "bbc.com", "https://www.bbc.com/arabic"),
+            ("اليوم السابع", "youm7.com", "https://www.youm7.com/"),
+            ("مدى مصر", "madamasr.com", "https://www.madamasr.com/"),
         ],
     },
     {
@@ -161,6 +164,63 @@ RESOURCES = [
         ],
     },
     {
+        "key": "at",
+        "links": [
+            ("Perkins School for the Blind", "perkins.org", "https://www.perkins.org/"),
+            ("VisionAware", "visionaware.org", "https://visionaware.org/"),
+            ("Paths to Literacy", "pathstoliteracy.org", "https://www.pathstoliteracy.org/"),
+            ("American Printing House", "aph.org", "https://www.aph.org/"),
+            ("American Council of the Blind", "acb.org", "https://www.acb.org/"),
+            ("دليل مستخدم NVDA", "nvaccess.org", "https://www.nvaccess.org/files/nvda/documentation/userGuide.html"),
+        ],
+    },
+    {
+        "key": "a11y_test",
+        "links": [
+            ("WAVE — فحص الوصولية", "wave.webaim.org", "https://wave.webaim.org/"),
+            ("Lighthouse", "developer.chrome.com", "https://developer.chrome.com/docs/lighthouse/overview"),
+            ("WCAG 2.2 — النص الكامل", "w3.org", "https://www.w3.org/TR/WCAG22/"),
+        ],
+    },
+    {
+        "key": "code",
+        "links": [
+            ("Python — الوثائق", "docs.python.org", "https://docs.python.org/3/"),
+            ("DevDocs", "devdocs.io", "https://devdocs.io/"),
+            ("Pro Git — الكتاب", "git-scm.com", "https://git-scm.com/book/en/v2"),
+            ("Can I use", "caniuse.com", "https://caniuse.com/"),
+            ("Stack Overflow", "stackoverflow.com", "https://stackoverflow.com/"),
+            ("Python.org", "python.org", "https://www.python.org/"),
+            ("MDN — JavaScript", "developer.mozilla.org", "https://developer.mozilla.org/en-US/docs/Web/JavaScript"),
+            ("PHP — الدليل", "php.net", "https://www.php.net/manual/en/"),
+        ],
+    },
+    {
+        "key": "design",
+        "links": [
+            ("The Futur", "thefutur.com", "https://www.thefutur.com/"),
+            ("Nielsen Norman Group", "nngroup.com", "https://www.nngroup.com/"),
+            ("Smashing Magazine", "smashingmagazine.com", "https://www.smashingmagazine.com/"),
+            ("Canva — مدونة التعلّم", "canva.com", "https://www.canva.com/learn/"),
+            ("Google Fonts", "fonts.google.com", "https://fonts.google.com/"),
+            ("Figma Community", "figma.com", "https://www.figma.com/community"),
+            ("Dribbble", "dribbble.com", "https://dribbble.com/"),
+            ("Behance", "behance.net", "https://www.behance.net/"),
+        ],
+    },
+    {
+        "key": "translation",
+        "links": [
+            ("DeepL", "deepl.com", "https://www.deepl.com/translator"),
+            ("Linguee", "linguee.com", "https://www.linguee.com/"),
+            ("WordReference", "wordreference.com", "https://www.wordreference.com/"),
+            ("Glosbe", "glosbe.com", "https://glosbe.com/"),
+            ("UNTERM — الأمم المتحدة", "unterm.un.org", "https://unterm.un.org/"),
+            ("American Translators Association", "atanet.org", "https://www.atanet.org/"),
+            ("ProZ.com", "proz.com", "https://www.proz.com/"),
+        ],
+    },
+    {
         "key": "refs",
         "links": [
             ("ويكيبيديا العربية", "ar.wikipedia.org", "https://ar.wikipedia.org/"),
@@ -170,6 +230,7 @@ RESOURCES = [
             ("English Wiktionary", "en.wiktionary.org", "https://en.wiktionary.org/"),
             ("المعرفة", "marefa.org", "https://www.marefa.org/"),
             ("Encyclopaedia Britannica", "britannica.com", "https://www.britannica.com/"),
+            ("مجمع اللغة العربية (ويكيبيديا)", "ar.wikipedia.org", "https://ar.wikipedia.org/wiki/%D9%85%D8%AC%D9%85%D8%B9_%D8%A7%D9%84%D9%84%D8%BA%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9"),
         ],
     },
     {
@@ -198,6 +259,11 @@ SECTION_KEYS = [
     ("mobile", "res_sec_mobile"),
     ("desktop", "res_sec_desktop"),
     ("a11y", "res_sec_a11y"),
+    ("at", "res_sec_at"),
+    ("a11y_test", "res_sec_a11y_test"),
+    ("code", "res_sec_code"),
+    ("design", "res_sec_design"),
+    ("translation", "res_sec_translation"),
     ("refs", "res_sec_refs"),
     ("newsletters", "res_sec_newsletters"),
 ]
