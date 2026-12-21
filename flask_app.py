@@ -30,6 +30,7 @@ import audio_text
 import writing_page
 import docbuild
 import uploads
+import gdrive
 import resources as resources_mod
 import search as search_mod
 import translate_engine
@@ -1577,7 +1578,52 @@ def admin_files():
         error = "مساحة الملفات وصلت الحد (١٠٠ ميجا). احذف ملفًا أو ارفعه على درايف وضع الرابط."
     elif code == "bad_ext":
         error = "نوع الملف غير مسموح."
-    return _admin_html(uploads.admin_body(_ui("ar"), notice=notice, error=error))
+    elif code == "drive_not_connected":
+        error = "جوجل درايف غير مربوط. اضغط «اربط جوجل درايف» أولًا."
+    elif code == "drive_failed":
+        error = "تعذّر الرفع إلى درايف. حاول مرة أخرى."
+    elif code == "denied":
+        error = "تم إلغاء الموافقة على درايف."
+    elif code == "state":
+        error = "انتهت صلاحية طلب الربط. ابدأ من جديد."
+    elif code == "exchange":
+        error = "تعذّر إتمام الربط مع درايف."
+    elif code == "no_oauth":
+        error = "إعدادات درايف غير موجودة على السيرفر."
+    return _admin_html(uploads.admin_body(_ui("ar"), notice=notice, error=error, connected=gdrive.connected()))
+
+
+@app.route("/admin/oauth/google/start", methods=["GET"])
+def google_start():
+    if not _is_admin():
+        abort(403)
+    if not gdrive.configured():
+        return redirect("/admin/files?error=no_oauth")
+    state = secrets.token_urlsafe(24)
+    session["oauth_state"] = state
+    return redirect(gdrive.auth_url(state))
+
+
+@app.route("/admin/oauth/google/callback", methods=["GET"])
+def google_callback():
+    if not _is_admin():
+        abort(403)
+    if request.args.get("error"):
+        return redirect("/admin/files?error=denied")
+    state = request.args.get("state") or ""
+    if not state or state != session.pop("oauth_state", None):
+        return redirect("/admin/files?error=state")
+    code = request.args.get("code") or ""
+    try:
+        gdrive.exchange(code)
+    except Exception:  # noqa: BLE001
+        try:
+            import traceback
+            gdrive._note_error(traceback.format_exc()[:1500])
+        except Exception:  # noqa: BLE001
+            pass
+        return redirect("/admin/files?error=exchange")
+    return redirect("/admin/files?connected=1")
 
 
 @app.route("/admin/files/upload", methods=["POST"])
@@ -1588,6 +1634,19 @@ def admin_files_upload():
     if not upload or not upload.filename:
         return redirect("/admin/files?error=bad_ext")
     data = upload.read()
+    dest = request.form.get("dest") or "local"
+    if dest == "drive":
+        if not gdrive.connected():
+            return redirect("/admin/files?error=drive_not_connected")
+        if len(data) > uploads.MAX_FILE:
+            return redirect("/admin/files?error=too_big")
+        try:
+            payload = gdrive.upload(upload.filename, data)
+        except Exception:  # noqa: BLE001
+            return redirect("/admin/files?error=drive_failed")
+        uploads.add_link(payload.get("name") or upload.filename, payload.get("webViewLink", ""),
+                         int(len(data) / 1024), "gdrive", file_id=payload.get("id", ""))
+        return redirect("/admin/files?uploaded=1")
     stored, error = uploads.save(upload.filename, data)
     if error:
         return redirect("/admin/files?error=%s" % error)

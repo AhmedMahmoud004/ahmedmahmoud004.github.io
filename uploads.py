@@ -31,11 +31,11 @@ def _index_write(rows):
         json.dump(rows, handle, ensure_ascii=False, indent=1)
 
 
-def add_link(name, url, size=0, provider="cloud"):
+def add_link(name, url, size=0, provider="cloud", file_id=""):
     """يسجّل ملفًا موجودًا على خدمة سحابية برابطه، بلا رفع ولا صلاحيات."""
     rows = _index_read()
     rows.insert(0, {"kind": "link", "name": name, "url": url, "size": size, "provider": provider,
-                    "added": time.time()})
+                    "file_id": file_id, "added": time.time()})
     _index_write(rows)
     return True
 
@@ -139,17 +139,19 @@ def delete(stored):
     return False
 
 
-def admin_body(ui, notice="", error=""):
+def admin_body(ui, notice="", error="", connected=False):
     total = usage()
     parts = [
         "<h1>الملفات</h1>",
         '<p role="status" aria-live="polite" class="notice">%s</p>' % escape(notice or error),
         '<p>المستخدم من المساحة: <strong>%s</strong> من %s (الملفات فقط).</p>' % (human(total), human(MAX_TOTAL)),
+        '<p><a class="button" href="/admin/oauth/google/start">%s</a></p>' % ("اربط جوجل درايف" if not connected else "جوجل درايف مربوط — إعادة الربط"),
         '<form class="site-form" method="post" action="/admin/files/upload" enctype="multipart/form-data">',
         '  <fieldset><legend>رفع ملف</legend>',
         '    <p><label for="up-file">الملف (حد ١٠ ميجا)</label><input id="up-file" name="file" type="file" required></p>',
         '    <p><label for="up-dest">الوجهة</label><select id="up-dest" name="dest">'
         '<option value="local">السيرفر (حتى ١٠ ميجا للملف)</option>'
+        '<option value="drive">جوجل درايف (حتى ١٠ ميجا، يُنشأ في مجلد «موقع تكنولوجيا الكفيف المصري»)</option>'
         '<option value="github">GitHub (يحتاج توكن — غير مُعدّ بعد)</option></select></p>',
         '    <p><button type="submit">ارفع</button></p>',
         "  </fieldset>",

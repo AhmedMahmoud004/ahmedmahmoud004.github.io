@@ -99,7 +99,6 @@ BASE_TEMPLATE = """<!DOCTYPE html>
       <input id="copy-url" type="text" readonly value="">
       </div>
     </p>
-    {{SEARCHFORM_FOOTER}}
   </div>
 </footer>
 </body>
@@ -779,7 +778,6 @@ def render_page(
         "{{MODEAI}}": ui.get("search_mode_ai", ""),
         "{{SEARCHGO}}": ui.get("search_go", ""),
         "{{SEARCHFORM}}": _search_form(ui, lang, "h"),
-        "{{SEARCHFORM_FOOTER}}": _search_form(ui, lang, "f", "footer-search"),
         "{{SHARELABEL}}": ui.get("share_label", ""),
         "{{SHARELINKS}}": _share_links(mode, lang, page_key, base_url, page.get("title", ""), ui),
         "{{COPYLINK}}": ui.get("copy_link", ""),
