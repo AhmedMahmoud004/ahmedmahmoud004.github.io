@@ -942,3 +942,33 @@ legend { font-weight: 700; padding-inline: 6px; }
   .site-nav a { padding: 10px 10px; }
   main > section, .card { padding: 14px 14px; margin-block: 12px; }
 }
+
+/* الترويسة: حقول ومجموعات شفافة فوق الخلفية الغامقة */
+header fieldset, .site-header fieldset {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+header legend, .site-header legend { color: var(--header-fg); }
+header input[type="search"], .site-header input[type="search"] {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--header-fg);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+header input[type="search"]::placeholder, .site-header input[type="search"]::placeholder { color: rgba(255, 255, 255, 0.85); }
+header .search-modes label, .site-header .search-modes label { color: var(--header-fg); }
+header button[type="submit"], .site-header button[type="submit"] {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.6);
+  color: var(--header-fg);
+}
+
+/* الشاشات الضيقة: منع التمرير الأفقي وضبط الحقول */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, svg, video { max-width: 100%; height: auto; }
+.header-search, .site-form, .site-nav ul { min-width: 0; }
+@media (max-width: 640px) {
+  .header-search { flex-wrap: wrap; width: 100%; }
+  .header-search input[type="search"] { flex: 1 1 100%; min-width: 0; }
+  .site-nav a { padding: 10px 12px; }
+  main, .wrap { padding-inline: 12px; }
+}

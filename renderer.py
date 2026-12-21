@@ -745,7 +745,7 @@ def render_page(
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
     }
-    html = html.replace("</body>", '<script src="/assets/share.js" defer></script>\n<script src="/assets/voicesearch.js" defer></script>\n</body>')
+    html = html.replace("</body>", '<script src="/assets/appearance.js" defer></script>\n<script src="/assets/share.js" defer></script>\n<script src="/assets/voicesearch.js" defer></script>\n</body>')
     if page_key == "chat":
         html = html.replace("</body>", '<script src="/assets/voice.js" defer></script>\n</body>')
     for token, value in replacements.items():
