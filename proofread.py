@@ -337,6 +337,7 @@ def page_body(ui, lang, form=None, result=None, error=""):
         parts.append('<p class="form-error" role="alert">%s</p>' % escape(error))
     parts += [
         "  <p>",
+        '  <fieldset><legend>%s</legend>' % escape(ui.get("pr_input_legend", ui.get("pr_text_label", ""))),
         '    <label for="pr-text">%s</label>' % escape(ui.get("pr_text_label", "")),
         '    <textarea id="pr-text" name="text" rows="8" maxlength="%d" aria-describedby="pr-help">%s</textarea>'
         % (MAX_CHARS, escape(text)),
@@ -344,6 +345,7 @@ def page_body(ui, lang, form=None, result=None, error=""):
         "  <p>",
         '    <label for="pr-file">%s</label>' % escape(ui.get("pr_file_label", "")),
         '    <input id="pr-file" name="file" type="file" accept=".txt,.csv,.docx,.xlsx" aria-describedby="pr-help">',
+        "  </fieldset>",
         "  </p>",
         '  <fieldset class="pr-modes">',
         '    <legend>%s</legend>' % escape(ui.get("pr_modes_label", "")),

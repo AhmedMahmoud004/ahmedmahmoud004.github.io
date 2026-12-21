@@ -34,11 +34,14 @@ def page_body(ui, form=None, result=None, error="", google_link="", page_link=""
     if error:
         parts.append('<p class="form-error" role="alert">%s</p>' % escape(error))
     parts += [
+        '  <fieldset><legend>%s</legend>' % escape(ui.get("tr_text_label", "")),
         "  <p>",
         '    <label for="tr-text">%s</label>' % escape(ui.get("tr_text_label", "")),
         '    <textarea id="tr-text" name="text" rows="5" maxlength="5000" aria-describedby="tr-help">%s</textarea>'
         % escape(text),
         "  </p>",
+        "  </fieldset>",
+        '  <fieldset><legend>%s</legend>' % escape(ui.get("tr_languages", ui.get("tr_from", ""))),
         "  <p>",
         '    <label for="tr-from">%s</label>' % escape(ui.get("tr_from", "")),
         '    <select id="tr-from" name="source">%s</select>' % source_options,
@@ -47,6 +50,7 @@ def page_body(ui, form=None, result=None, error="", google_link="", page_link=""
         '    <label for="tr-to">%s</label>' % escape(ui.get("tr_to", "")),
         '    <select id="tr-to" name="target">%s</select>' % _lang_options(target),
         "  </p>",
+        "  </fieldset>",
         '  <p id="tr-help" class="hint">%s</p>' % escape(ui.get("tr_note", "")),
         '  <p><button type="submit" name="action" value="text">%s</button></p>' % escape(ui.get("tr_go", "")),
         "</form>",
