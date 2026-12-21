@@ -96,5 +96,11 @@
     reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
   };
 
-  apply(read());
+  var stored = read();
+  if (!stored || !stored.colors) {
+    var prefersDark = false;
+    try { prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) {}
+    if (prefersDark) { apply({ colors: PALETTES.dark }); return; }
+  }
+  apply(stored);
 })();
