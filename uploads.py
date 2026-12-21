@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """رفع ملفات المالك وإدارتها: حد ١٠ ميجا للملف و١٠٠ ميجا إجمالي، مع قائمة وعرض المساحة."""
 
+import json
 import os
 import secrets
 import shutil
+import time
 from html import escape
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -11,6 +13,35 @@ DIR = os.path.join(BASE, "instance", "uploads")
 MAX_FILE = 10 * 1024 * 1024
 MAX_TOTAL = 100 * 1024 * 1024
 ALLOWED_EXTRA = {"", "txt", "pdf", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "csv", "zip", "png", "jpg", "jpeg", "gif", "svg", "mp3", "m4a", "wav", "ogg", "mp4", "webm", "json", "epub"}
+
+
+INDEX = os.path.join(BASE, "instance", "uploads.json")
+
+
+def _index_read():
+    try:
+        with open(INDEX, encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return []
+
+
+def _index_write(rows):
+    with open(INDEX, "w", encoding="utf-8") as handle:
+        json.dump(rows, handle, ensure_ascii=False, indent=1)
+
+
+def add_link(name, url, size=0, provider="cloud"):
+    """يسجّل ملفًا موجودًا على خدمة سحابية برابطه، بلا رفع ولا صلاحيات."""
+    rows = _index_read()
+    rows.insert(0, {"kind": "link", "name": name, "url": url, "size": size, "provider": provider,
+                    "added": time.time()})
+    _index_write(rows)
+    return True
+
+
+def links():
+    return [row for row in _index_read() if row.get("kind") == "link"]
 
 
 def ensure():
@@ -61,6 +92,10 @@ def save(filename, data):
     stored = "%s-%s" % (token, safe)
     with open(os.path.join(DIR, stored), "wb") as handle:
         handle.write(data)
+    rows = _index_read()
+    rows.insert(0, {"kind": "file", "stored": stored, "name": filename, "size": len(data),
+                    "provider": "local", "added": time.time()})
+    _index_write(rows)
     return stored, None
 
 
@@ -89,11 +124,30 @@ def admin_body(ui, notice="", error=""):
         '<form class="site-form" method="post" action="/admin/files/upload" enctype="multipart/form-data">',
         '  <fieldset><legend>رفع ملف</legend>',
         '    <p><label for="up-file">الملف (حد ١٠ ميجا)</label><input id="up-file" name="file" type="file" required></p>',
+        '    <p><label for="up-dest">الوجهة</label><select id="up-dest" name="dest">'
+        '<option value="local">السيرفر (حتى ١٠ ميجا للملف)</option>'
+        '<option value="github">GitHub (يحتاج توكن — غير مُعدّ بعد)</option></select></p>',
         '    <p><button type="submit">ارفع</button></p>',
+        "  </fieldset>",
+        "</form>",
+        '<form class="site-form" method="post" action="/admin/files/link">',
+        '  <fieldset><legend>إضافة رابط سحابي (درايف/دروبوكس/غيره)</legend>',
+        '    <p><label for="lk-name">اسم الملف</label><input id="lk-name" name="name" type="text" required></p>',
+        '    <p><label for="lk-url">الرابط</label><input id="lk-url" name="url" type="url" inputmode="url" placeholder="https://" required></p>',
+        '    <p><label for="lk-size">الحجم بالكيلوبايت (اختياري)</label><input id="lk-size" name="size" type="number" min="0" step="1"></p>',
+        '    <p><button type="submit">أضف الرابط</button></p>',
         "  </fieldset>",
         "</form>",
         "<h2>قائمة الملفات</h2>",
     ]
+    cloud = links()
+    if cloud:
+        parts.append("<h2>ملفات على خدمات سحابية</h2><ul class=\"link-list\">")
+        for row in cloud:
+            parts.append('<li><bdi>%s</bdi> — %s — <a href="%s" rel="noopener">فتح في %s</a></li>'
+                         % (escape(row.get("name", "")), human(int(row.get("size") or 0) * 1024),
+                            escape(row.get("url", "")), escape(row.get("provider", "cloud"))))
+        parts.append("</ul>")
     items = listing()
     if not items:
         parts.append('<p class="notice">لا ملفات بعد.</p>')

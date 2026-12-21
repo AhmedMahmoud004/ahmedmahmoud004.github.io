@@ -1592,6 +1592,24 @@ def admin_files_upload():
     return redirect("/admin/files?uploaded=1")
 
 
+@app.route("/admin/files/link", methods=["POST"])
+def admin_files_link():
+    if not _is_admin():
+        abort(403)
+    name = (request.form.get("name") or "").strip()
+    url = (request.form.get("url") or "").strip()
+    size = request.form.get("size") or "0"
+    if not name or not url.startswith("http"):
+        return redirect("/admin/files?error=bad_ext")
+    try:
+        size_value = int(size)
+    except ValueError:
+        size_value = 0
+    provider = "gdrive" if "drive.google" in url else ("dropbox" if "dropbox" in url else "cloud")
+    uploads.add_link(name, url, size_value, provider)
+    return redirect("/admin/files?uploaded=1")
+
+
 @app.route("/admin/files/delete", methods=["POST"])
 def admin_files_delete():
     if not _is_admin():
