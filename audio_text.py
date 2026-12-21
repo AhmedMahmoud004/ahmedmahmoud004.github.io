@@ -91,7 +91,7 @@ def page_body(ui, lang, form=None, result=None, error=""):
         '    <p id="au-help" class="hint">%s</p>' % escape(ui.get("au_help", "")),
         "  </fieldset>",
         '  <fieldset><legend>%s</legend>' % escape(ui.get("au_options", "")),
-        '    <p><label><input type="checkbox" name="tashkeel" value="1"> %s</label></p>' % escape(ui.get("au_tashkeel", "")),
+        '    <p><input id="au-tashkeel" type="checkbox" name="tashkeel" value="1"><label for="au-tashkeel">%s</label></p>' % escape(ui.get("au_tashkeel", "")),
         "  </fieldset>",
         '  <p><button type="submit">%s</button></p>' % escape(ui.get("au_go", "")),
         "</form>",

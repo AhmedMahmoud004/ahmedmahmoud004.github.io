@@ -376,8 +376,8 @@ def page_body(ui, lang, form=None, result=None, error=""):
         'a.setAttribute("aria-label",(a.textContent||"")+(q?(" : "+q):""));}}}'
         'box.addEventListener("input",sync);sync();})();</script>',
         '  <fieldset><legend>%s</legend>' % escape(ui.get("pr_fmt_legend", "")),
-        '    <label><input type="checkbox" name="fmt_fix" value="1"> %s</label>' % escape(ui.get("pr_fmt_fix", "")),
-        '    <label><input type="checkbox" name="fmt_academic" value="1"> %s</label>' % escape(ui.get("pr_fmt_academic", "")),
+        '    <input id="pr-fmt-fix" type="checkbox" name="fmt_fix" value="1"><label for="pr-fmt-fix">%s</label>' % escape(ui.get("pr_fmt_fix", "")),
+        '    <input id="pr-fmt-academic" type="checkbox" name="fmt_academic" value="1"><label for="pr-fmt-academic">%s</label>' % escape(ui.get("pr_fmt_academic", "")),
         '    <label for="pr-template">%s</label>' % escape(ui.get("pr_template", "")),
         '    <select id="pr-template" name="template"><option value="uni_ar">%s</option>'
         '<option value="apa">APA</option><option value="mla">MLA</option><option value="chicago">Chicago</option></select>'
