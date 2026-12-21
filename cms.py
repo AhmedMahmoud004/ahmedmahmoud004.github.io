@@ -434,3 +434,45 @@ def move_nav(conn, item_id, direction):
 
 def log_rows(conn, limit=100):
     return conn.execute("SELECT * FROM cms_log ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+
+
+TABLES = ("cms_pages", "cms_blocks", "cms_media", "cms_nav", "cms_log", "cms_redirects")
+
+
+def dump(db_path):
+    """يقرأ محتوى اللوحة قبل إعادة بناء site.db في النسخة الثابتة."""
+    if not os.path.exists(db_path):
+        return {}
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    out = {}
+    try:
+        for table in TABLES:
+            try:
+                out[table] = [dict(row) for row in conn.execute("SELECT * FROM %s" % table)]
+            except sqlite3.OperationalError:
+                out[table] = []
+    finally:
+        conn.close()
+    return out
+
+
+def restore(db_path, data):
+    """يعيد محتوى اللوحة إلى site.db بعد إعادة بنائه، بنفس المعرّفات."""
+    if not data:
+        return
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.executescript(SCHEMA)
+        for table in TABLES:
+            rows = data.get(table) or []
+            for row in rows:
+                columns = ", ".join(row.keys())
+                marks = ", ".join("?" for _ in row)
+                conn.execute(
+                    "INSERT OR REPLACE INTO %s (%s) VALUES (%s)" % (table, columns, marks),
+                    tuple(row.values()),
+                )
+        conn.commit()
+    finally:
+        conn.close()

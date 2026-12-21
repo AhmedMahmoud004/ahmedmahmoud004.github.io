@@ -763,6 +763,12 @@ def content_snapshot(token):
             path = os.path.join(INSTANCE_DIR, name)
             if os.path.exists(path):
                 zf.write(path, "instance/" + name)
+        media_dir = os.path.join(ASSETS_DIR, "media")
+        if os.path.isdir(media_dir):
+            for name in sorted(os.listdir(media_dir)):
+                path = os.path.join(media_dir, name)
+                if os.path.isfile(path):
+                    zf.write(path, "assets/media/" + name)
     resp = Response(buf.getvalue(), mimetype="application/zip")
     resp.headers["Content-Disposition"] = 'attachment; filename="content.zip"'
     resp.headers["Cache-Control"] = "no-store, max-age=0"

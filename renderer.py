@@ -11,6 +11,7 @@ from html import escape
 
 import db
 import learn
+import cms
 import contact_details
 import courses as courses_mod
 import resources as resources_page_mod
@@ -144,7 +145,7 @@ TOOLS = [
 ]
 
 
-def site_links(lang):
+def site_links(lang, conn=None):
     """روابط المواقع الثلاثة في الفوتر، بنص واضح لكل رابط."""
     data = source.SOURCE.get(lang) or source.SOURCE["en"]
     rows = [
@@ -152,11 +153,16 @@ def site_links(lang):
         ("%s" % source.REPO, data["f_repo"]),
         ("%s" % source.APP, data["f_app"]),
     ]
-    return "\n".join(
+    lines = [
         '      <li><a href="%s" rel="noopener">%s</a></li>'
         % (href, bdi_text(label) if lang in RTL_LANGS else label)
         for href, label in rows
-    )
+    ]
+    if conn is not None:
+        for href, label in cms_nav_rows(conn, "footer"):
+            shown = bdi_text(label) if lang in RTL_LANGS else label
+            lines.append('      <li><a href="%s">%s</a></li>' % (href, shown))
+    return "\n".join(lines)
 
 
 def source_page(lang):
@@ -610,7 +616,16 @@ def _alternates(languages, base_url, mode, lang, page_key, default_lang):
     return "\n".join(rows)
 
 
-def _nav_items(languages, ui, mode, lang, page_key, nav_pages):
+def cms_nav_rows(conn, slot):
+    """روابط القوائم التي يضيفها المستخدم من لوحة الإدارة."""
+    try:
+        rows = cms.nav_items(conn, slot)
+    except Exception:
+        return []
+    return [(row["href"], row["label"]) for row in rows]
+
+
+def _nav_items(conn, languages, ui, mode, lang, page_key, nav_pages):
     items = []
     for key in nav_pages:
         current = ' aria-current="page"' if key == page_key else ""
@@ -634,6 +649,9 @@ def _nav_items(languages, ui, mode, lang, page_key, nav_pages):
         items.append(
             '          <li><a href="/%s/articles"%s>%s</a></li>' % (lang, current, label)
         )
+    for href, label in cms_nav_rows(conn, "header"):
+        shown = bdi_text(label) if lang in RTL_LANGS else label
+        items.append('          <li><a href="%s">%s</a></li>' % (href, shown))
     return "\n".join(items)
 
 
@@ -718,6 +736,7 @@ def render_page(
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
     site_name = site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)
     page = {
+        "path": page.get("path") if isinstance(page, dict) else None,
         "title": page["title"]
         .replace(site_names.LATIN_NAME, site_name)
         .replace("تكنولوجيا المكفوفين في مصر", site_names.SITE_NAMES["ar"]),
@@ -852,7 +871,7 @@ def render_page(
         "{{DIR}}": lang_info["dir"],
         "{{TITLE}}": page["title"],
         "{{DESC}}": page["description"],
-        "{{CANONICAL}}": absolute_url(base_url, mode, lang, page_key),
+        "{{CANONICAL}}": (base_url.rstrip("/") + page["path"]) if page.get("path") else absolute_url(base_url, mode, lang, page_key),
         "{{ALTERNATES}}": _alternates(languages, base_url, mode, lang, page_key, default_lang),
         "{{OGLOCALE}}": OG_LOCALES.get(lang, lang),
         "{{CSS}}": css_href,
@@ -861,7 +880,7 @@ def render_page(
         "{{SKIP}}": ui["skip"],
         "{{NAV}}": ui["nav"],
         "{{LANGNAV}}": ui["lang_nav"],
-        "{{NAVITEMS}}": _nav_items(languages, ui, mode, lang, page_key, nav_pages),
+        "{{NAVITEMS}}": _nav_items(conn, languages, ui, mode, lang, page_key, nav_pages),
         "{{LANGITEMS}}": _lang_items(languages, ui, mode, lang, page_key),
         "{{CONTENT}}": body_html,
         "{{HOME}}": page_url(mode, lang, "home"),
@@ -872,7 +891,7 @@ def render_page(
         "{{TAGLINE}}": ui["brand_tagline"],
         "{{FOOTNOTE}}": ui["footer_note"],
         "{{FOOTCONTACT}}": ui["footer_contact"],
-        "{{SITELINKS}}": site_links(lang),
+        "{{SITELINKS}}": site_links(lang, conn),
         "{{LANGCODE}}": lang,
         "{{SEARCHLABEL}}": ui.get("search_go", ""),
         "{{SEARCHVALUE}}": "",
@@ -1009,6 +1028,16 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
                 % absolute_url(base_url, mode, default_lang, page_key)
             )
             rows.append("  </url>")
+    try:
+        cms_rows = cms.published_pages(conn)
+    except Exception:
+        cms_rows = []
+    for item in cms_rows:
+        rows.append("  <url>")
+        rows.append("    <loc>%s</loc>" % (base_url.rstrip("/") + "/%s/p/%s" % (item["lang"], item["slug"])))
+        rows.append("    <lastmod>%s</lastmod>" % today)
+        rows.append("    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>")
+        rows.append("  </url>")
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'

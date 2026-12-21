@@ -15,8 +15,10 @@ import os
 import sys
 
 import build_db
+import cms
 import db
 import renderer
+import site_names
 
 DEFAULT_BASE = "https://ahmedmahmoud004.github.io"
 APP_BASE = "https://ahmedmahmoud2005.pythonanywhere.com"
@@ -134,7 +136,10 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
         os.path.join(out_dir, "assets", "style.source.css"),
         os.path.join(out_dir, "assets", "style.css"),
     )
-    db_path = build_db.build(os.path.join(out_dir, "site.db"))
+    site_db = os.path.join(out_dir, "site.db")
+    cms_data = cms.dump(site_db)
+    db_path = build_db.build(site_db)
+    cms.restore(db_path, cms_data)
     conn = db.connect(db_path)
     written = []
 
@@ -164,6 +169,33 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
             with open(os.path.join(lang_dir, filename), "w", encoding="utf-8") as fh:
                 fh.write(_minify(html))
             written.append("%s/%s" % (code, filename))
+
+        cms_dir = os.path.join(lang_dir, "p")
+        for cms_row in cms.published_pages(conn, code):
+            os.makedirs(cms_dir, exist_ok=True)
+            slug = cms_row["slug"]
+            cms_html = renderer.render_page(
+                conn,
+                code,
+                "cms",
+                base_url,
+                mode="static",
+                css_href=CSS,
+                favicon_href=FAVICON,
+                today=today,
+                page_override={
+                    "path": "/%s/p/%s.html" % (code, slug),
+                    "title": "%s — %s" % (
+                        cms_row["title"],
+                        site_names.SITE_NAMES.get(code, site_names.LATIN_NAME),
+                    ),
+                    "description": cms_row["description"],
+                    "body": cms.page_body(conn, cms_row),
+                },
+            )
+            with open(os.path.join(cms_dir, slug + ".html"), "w", encoding="utf-8") as fh:
+                fh.write(_minify(cms_html))
+            written.append("%s/p/%s.html" % (code, slug))
 
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(renderer.render_chooser(conn, base_url, css_href=CSS, favicon_href=FAVICON))
