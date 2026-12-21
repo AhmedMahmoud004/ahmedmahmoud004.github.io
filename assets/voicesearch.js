@@ -51,6 +51,11 @@
         field.value = text;
         status((button.getAttribute("data-heard") || "") + " " + text, true);
         field.dispatchEvent(new Event("input", { bubbles: true }));
+        var mode = form.querySelector('input[name="mode"]:checked');
+        var value = mode ? mode.value : "both";
+        var map = { site: "data-search-site", web: "data-search-web", both: "data-search-both", ai: "data-search-ai" };
+        var message = button.getAttribute(map[value] || "data-search-both");
+        if (message) status(message, true);
         if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
       };
       recognition.onerror = function () {

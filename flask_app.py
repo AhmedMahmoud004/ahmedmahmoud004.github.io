@@ -60,7 +60,7 @@ mimetypes.add_type("image/webp", ".webp")
 
 app = Flask(__name__, static_folder="assets", static_url_path="/assets")
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800  # أسبوع لملفات assets
-app.config["MAX_CONTENT_LENGTH"] = 9 * 1024 * 1024  # ٩ ميجا: نص ٦٠٠٠ حرف أو ملف Word/Excel
+app.config["MAX_CONTENT_LENGTH"] = 13 * 1024 * 1024  # ١٣ ميجا: ملف صوتي ١٢ ميجا أو مستند Word/Excel
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -1093,6 +1093,17 @@ def _audio_render(lang, ui, form=None, result=None, error=""):
     finally:
         conn.close()
     return _html(html, max_age=0, lang=lang)
+
+
+@app.errorhandler(413)
+def too_large(error):
+    lang = (request.view_args or {}).get("lang") or "ar"
+    if lang not in _langs():
+        lang = "ar"
+    ui = _ui(lang)
+    if "/audio" in (request.path or ""):
+        return _audio_render(lang, ui, error=ui.get("au_too_big", "")), 413
+    return _pr_render(lang, ui, form={}, error=ui.get("pr_bad_file", "")), 413
 
 
 @app.route("/<lang>/audio", methods=["GET"])
