@@ -315,6 +315,18 @@ PROTECT_RE = re.compile(
 )
 
 
+def _asset_v(name):
+    """بصمة قصيرة لاسم الملف حتى لا يخزّن المتصفح نسخة قديمة من السكربت."""
+    import hashlib
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", name)
+    try:
+        with open(path, "rb") as fh:
+            return hashlib.md5(fh.read()).hexdigest()[:8]
+    except OSError:
+        return "1"
+
+
 ENTITY_RE = re.compile(r"&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);")
 
 
@@ -747,9 +759,9 @@ def render_page(
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
     }
-    html = html.replace("</body>", '<script src="/assets/appearance.js" defer></script>\n<script src="/assets/share.js" defer></script>\n<script src="/assets/voicesearch.js" defer></script>\n</body>')
+    html = html.replace("</body>", '<script src="/assets/appearance.js?v=%s" defer></script>' % _asset_v("appearance.js")\n<script src="/assets/share.js?v=%s" defer></script>' % _asset_v("share.js")\n<script src="/assets/voicesearch.js?v=%s" defer></script>' % _asset_v("voicesearch.js")\n</body>')
     if page_key == "chat":
-        html = html.replace("</body>", '<script src="/assets/voice.js" defer></script>\n</body>')
+        html = html.replace("</body>", '<script src="/assets/voice.js?v=%s" defer></script>' % _asset_v("voice.js")\n</body>')
     for token, value in replacements.items():
         html = html.replace(token, value)
     return trim_html(html)
