@@ -34,6 +34,7 @@ PAGE_FILES = {
     "courses": "free-courses.html",
     "proofread": "proofread.html",
     "search": "search.html",
+    "appearance": "appearance.html",
     "contact": "contact.html",
 }
 
