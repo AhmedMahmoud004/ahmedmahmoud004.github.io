@@ -221,6 +221,96 @@ RESOURCES = [
         ],
     },
     {
+        "key": "books_ar",
+        "links": [
+            ("مكتبة نور", "noor-book.com", "https://www.noor-book.com/", "page"),
+            ("المكتبة الوقفية", "waqfeya.net", "https://waqfeya.net/", "page"),
+            ("المكتبة الشاملة", "shamela.ws", "https://shamela.ws/", "page"),
+            ("مؤسسة هنداوي", "hindawi.org", "https://www.hindawi.org/", "page"),
+            ("أرشيف الإنترنت — كتب", "archive.org", "https://archive.org/details/books", "page"),
+            ("مكتبة الإسكندرية", "bibalex.org", "https://www.bibalex.org/", "page"),
+            ("أبجد", "abjjad.com", "https://www.abjjad.com/", "page"),
+            ("رفوف", "rofof.com", "https://www.rofof.com/", "page"),
+            ("إي كتاب", "ektab.com", "https://www.ektab.com/", "page"),
+            ("نيل وفرات", "neelwafurat.com", "https://www.neelwafurat.com/", "page"),
+            ("Goodreads", "goodreads.com", "https://www.goodreads.com/", ""),
+        ],
+    },
+    {
+        "key": "ar_lang",
+        "links": [
+            ("معجم الدوحة التاريخي", "dohadictionary.org", "https://www.dohadictionary.org/", ""),
+            ("المعجم العربي — almojam", "almojam.org", "https://almojam.org/", ""),
+            ("مجمع اللغة العربية بالقاهرة", "arabicacademy.gov.eg", "https://www.arabicacademy.gov.eg/", ""),
+            ("المجلس الدولي للغة العربية", "arabiclanguage.org", "https://www.arabiclanguage.org/", ""),
+            ("لسان العرب — ويكيبيديا", "ar.wikipedia.org", "https://ar.wikipedia.org/wiki/%D9%84%D8%B3%D8%A7%D9%86_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8", ""),
+            ("المعجم الوسيط — ويكيبيديا", "ar.wikipedia.org", "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%85%D8%B9%D8%AC%D9%85_%D8%A7%D9%84%D9%88%D8%B3%D9%8A%D8%B7", ""),
+        ],
+    },
+    {
+        "key": "libs",
+        "links": [
+            ("Internet Archive", "archive.org", "https://archive.org/", "page"),
+            ("Project Gutenberg", "gutenberg.org", "https://www.gutenberg.org/", "page"),
+            ("Open Library", "openlibrary.org", "https://openlibrary.org/", "page"),
+            ("HathiTrust", "hathitrust.org", "https://www.hathitrust.org/", "page"),
+            ("Google Books", "books.google.com", "https://books.google.com/", "page"),
+            ("DOAB — كتب مفتوحة الوصول", "doabooks.org", "https://doabooks.org/", "page"),
+            ("Standard Ebooks", "standardebooks.org", "https://standardebooks.org/", "page"),
+            ("ويكي مصدر العربي", "ar.wikisource.org", "https://ar.wikisource.org/", "page"),
+            ("LibriVox — كتب صوتية", "librivox.org", "https://librivox.org/", "page"),
+        ],
+    },
+    {
+        "key": "books_direct",
+        "links": [
+            ("Pride and Prejudice — Jane Austen", "gutenberg.org", "https://www.gutenberg.org/cache/epub/1342/pg1342.epub", "epub"),
+            ("Frankenstein — Mary Shelley", "gutenberg.org", "https://www.gutenberg.org/cache/epub/84/pg84.epub", "epub"),
+            ("Alice in Wonderland — Lewis Carroll", "gutenberg.org", "https://www.gutenberg.org/cache/epub/11/pg11.epub", "epub"),
+            ("Sherlock Holmes — Arthur Conan Doyle", "gutenberg.org", "https://www.gutenberg.org/cache/epub/1661/pg1661.epub", "epub"),
+            ("Moby Dick — Herman Melville", "gutenberg.org", "https://www.gutenberg.org/cache/epub/2701/pg2701.epub", "epub"),
+            ("A Tale of Two Cities — Dickens", "gutenberg.org", "https://www.gutenberg.org/cache/epub/98/pg98.epub", "epub"),
+            ("Dracula — Bram Stoker", "gutenberg.org", "https://www.gutenberg.org/cache/epub/345/pg345.epub", "epub"),
+            ("War and Peace — Tolstoy", "gutenberg.org", "https://www.gutenberg.org/cache/epub/2600/pg2600.epub", "epub"),
+            ("The Picture of Dorian Gray — Wilde", "gutenberg.org", "https://www.gutenberg.org/cache/epub/174/pg174.epub", "epub"),
+            ("The Time Machine — H. G. Wells", "gutenberg.org", "https://www.gutenberg.org/cache/epub/35/pg35.epub", "epub"),
+            ("The Prophet — Kahlil Gibran", "gutenberg.org", "https://www.gutenberg.org/cache/epub/58585/pg58585.epub", "epub"),
+            ("Rubáiyát of Omar Khayyám", "gutenberg.org", "https://www.gutenberg.org/cache/epub/246/pg246.epub", "epub"),
+        ],
+    },
+    {
+        "key": "news_intl",
+        "links": [
+            ("Reuters", "reuters.com", "https://www.reuters.com/", ""),
+            ("Associated Press", "apnews.com", "https://apnews.com/", ""),
+            ("France 24 — عربي", "france24.com", "https://www.france24.com/ar/", ""),
+            ("DW — عربي", "dw.com", "https://www.dw.com/ar", ""),
+            ("العربية", "alarabiya.net", "https://www.alarabiya.net/", ""),
+            ("الشرق الأوسط", "aawsat.com", "https://aawsat.com/", ""),
+            ("الأهرام", "ahram.org.eg", "https://www.ahram.org.eg/", ""),
+        ],
+    },
+    {
+        "key": "academic",
+        "links": [
+            ("JSTOR Open", "jstor.org", "https://www.jstor.org/open/", ""),
+            ("DOAJ — دوريات مفتوحة", "doaj.org", "https://doaj.org/", ""),
+            ("arXiv", "arxiv.org", "https://arxiv.org/", ""),
+            ("Semantic Scholar", "semanticscholar.org", "https://www.semanticscholar.org/", ""),
+            ("ResearchGate", "researchgate.net", "https://www.researchgate.net/", ""),
+            ("CORE", "core.ac.uk", "https://core.ac.uk/", ""),
+            ("Google Scholar", "scholar.google.com", "https://scholar.google.com/", ""),
+        ],
+    },
+    {
+        "key": "a11y_ext",
+        "links": [
+            ("JAWS — Freedom Scientific", "freedomscientific.com", "https://www.freedomscientific.com/", ""),
+            ("وصولية Apple — الرؤية", "apple.com", "https://www.apple.com/accessibility/vision/", ""),
+            ("AFB — المؤسسة الأمريكية للمكفوفين", "afb.org", "https://afb.org/", ""),
+        ],
+    },
+    {
         "key": "refs",
         "links": [
             ("ويكيبيديا العربية", "ar.wikipedia.org", "https://ar.wikipedia.org/"),
@@ -259,6 +349,13 @@ SECTION_KEYS = [
     ("mobile", "res_sec_mobile"),
     ("desktop", "res_sec_desktop"),
     ("a11y", "res_sec_a11y"),
+    ("books_ar", "res_sec_books_ar"),
+    ("ar_lang", "res_sec_ar_lang"),
+    ("libs", "res_sec_libs"),
+    ("books_direct", "res_sec_books_direct"),
+    ("news_intl", "res_sec_news_intl"),
+    ("academic", "res_sec_academic"),
+    ("a11y_ext", "res_sec_a11y_ext"),
     ("at", "res_sec_at"),
     ("a11y_test", "res_sec_a11y_test"),
     ("code", "res_sec_code"),
@@ -284,12 +381,26 @@ def page_body(ui):
             continue
         parts.append('<h2>%s</h2>' % escape(ui.get(key, "")))
         parts.append('<ul class="link-list">')
-        for name, domain, url in group["links"]:
+        for item in group["links"]:
+            name, domain, url = item[0], item[1], item[2]
+            kind = item[3] if len(item) > 3 else ""
+            extra = ""
+            if kind == "epub":
+                extra = (
+                    ' <a class="dl" href="%s" rel="noopener" aria-label="%s">%s — EPUB</a>'
+                    % (escape(url), escape("%s: %s" % (ui.get("dl_file", ""), name)), escape(ui.get("dl_file", "")))
+                )
+            elif kind == "page":
+                extra = (
+                    ' <a class="dl" href="%s" rel="noopener" target="_blank" aria-label="%s">%s</a>'
+                    % (escape(url), escape("%s: %s" % (ui.get("dl_page", ""), name)), escape(ui.get("dl_page", "")))
+                )
             parts.append(
                 '  <li><a href="%s" rel="noopener" target="_blank">%s</a>'
-                ' <span class="link-source">(<bdi>%s</bdi>)</span></li>'
-                % (escape(url), escape(name), escape(domain))
+                ' <span class="link-source">(<bdi>%s</bdi>)</span>%s</li>'
+                % (escape(url), escape(name), escape(domain), extra)
             )
         parts.append("</ul>")
+    parts.append('<p class="notice">%s</p>' % escape(ui.get("books_note", "")))
     parts.append('<p class="hint">%s</p>' % escape(ui.get("res_note", "")))
     return "\n".join(parts)
