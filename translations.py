@@ -2000,3 +2000,33 @@ for _code, _vals in UI.items():
 for _code, _vals in _EXTRA_UI.items():
     if _code in UI:
         UI[_code].update(_vals)
+
+from ui_extra11 import HOME_LEAD as _HOME_LEAD  # noqa: E402
+import re as _re  # noqa: E402
+
+for _code, _lead in _HOME_LEAD.items():
+    _page = PAGES.get(_code)
+    if not _page or "home" not in _page:
+        continue
+    _home = _page["home"]
+    _m = _re.search(r'<p class="lead">(.*?)</p>', _home["body"], _re.S)
+    _old = _m.group(1).strip() if _m else ""
+    _home["body"] = _re.sub(
+        r'<p class="lead">.*?</p>',
+        '<p class="lead">%s</p>' % _lead,
+        _home["body"],
+        count=1,
+        flags=_re.S,
+    )
+    _home["desc"] = _lead
+    # لو نفس الجملة القديمة موجودة في أي صفحة تانية لنفس اللغة، تتشال كمان
+    if _old:
+        for _key, _other in _page.items():
+            if _key == "home":
+                continue
+            if _old in _other.get("body", ""):
+                _other["body"] = _other["body"].replace(
+                    '<p class="lead">%s</p>' % _old, '<p class="lead">%s</p>' % _lead
+                )
+            if _old == _other.get("desc", ""):
+                _other["desc"] = _lead
