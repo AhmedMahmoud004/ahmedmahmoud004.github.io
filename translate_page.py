@@ -61,10 +61,12 @@ def page_body(ui, form=None, result=None, error="", google_link="", page_link=""
         '    <input id="tr-url" name="url" type="url" inputmode="url" placeholder="https://" value="%s">'
         % escape(url_value),
         "  </p>",
+        '  <fieldset><legend>%s</legend>' % escape(ui.get("tr_to", "")),
         "  <p>",
         '    <label for="tr-url-to">%s</label>' % escape(ui.get("tr_to", "")),
         '    <select id="tr-url-to" name="target">%s</select>' % _lang_options(target),
         "  </p>",
+        "  </fieldset>",
         '  <p><button type="submit" name="action" value="page">%s</button></p>' % escape(ui.get("tr_page_go", "")),
         "</form>",
     ]
