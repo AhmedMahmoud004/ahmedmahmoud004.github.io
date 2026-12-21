@@ -37,6 +37,7 @@ PAGE_FILES = {
     "appearance": "appearance.html",
     "audio": "audio.html",
     "writing": "writing.html",
+    "open": "open.html",
     "contact": "contact.html",
 }
 

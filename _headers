@@ -1,0 +1,11 @@
+/assets/dl/egblindtech.cmd
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="egblindtech.cmd"
+
+/assets/dl/egblindtech.ps1
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="egblindtech.ps1"
+
+/assets/dl/egblindtech.sh
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="egblindtech.sh"

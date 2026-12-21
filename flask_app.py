@@ -1293,6 +1293,28 @@ def appearance_page(lang):
     return _html(html, max_age=0, lang=lang)
 
 
+@app.route("/<lang>/open", methods=["GET"])
+@app.route("/<lang>/open.html", methods=["GET"])
+def open_page(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    import open_cli
+    t = open_cli.T.get(lang) or open_cli.T["en"]
+    override = {
+        "title": "%s — %s" % (t["h1"], ui.get("site_name", "")),
+        "description": t["lead"],
+        "body": open_cli.page_body(ui, lang),
+    }
+    conn = _conn()
+    try:
+        html = renderer.render_page(conn, lang, "open", BASE_URL, mode="app",
+                                    css_href=CSS, favicon_href=FAVICON, page_override=override)
+    finally:
+        conn.close()
+    return _html(html, max_age=0, lang=lang)
+
+
 @app.route("/__diag/<token>", methods=["GET"])
 def __diag(token):
     import json as _json
