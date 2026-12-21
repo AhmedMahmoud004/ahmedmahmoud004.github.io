@@ -25,6 +25,13 @@ T = {
         "run_sh": "على لينكس وماك: شغّله بـ sh، أو اعمله قابل للتنفيذ الأول.",
         "open_cmd": "نزّل الملف",
         "text_note": "الموقع مقروء بالكامل في المتصفحات النصية: المحتوى كله HTML عادي، والجافاسكربت بيحسّن التجربة بس مش شرط لقراءة الصفحة.",
+        "h_install": "تثبيت بأمر واحد على ويندوز (PowerShell)",
+        "install_what": "السكربت بيعمل أربع خطوات واضحة، من غير صلاحيات مدير ومن غير ما يلمس أي حاجة بره ملفك الشخصي:",
+        "install_steps": ["ينشئ مجلد EgyptianBlindTech داخل AppData بتاعك.", "يكتب فيه مشغّل صغير باسم egblindtech.bat بيفتح الموقع في المتصفح الافتراضي.", "يعمل اختصار على سطح المكتب وفي قائمة ابدأ.", "يضيف المجلد لمتغير PATH بتاع حسابك، عشان تكتب egblindtech من أي موجّه أوامر."],
+        "install_cmd_note": "نزّل الملف واقرأه الأول (نص عادي)، وبعد كده شغّله من موجّه الأوامر:",
+        "install_undo": "للإلغاء الكامل: نفس الملف مع الخيار  -Uninstall",
+        "winget_h": "winget و Chocolatey",
+        "winget_body": "مش منشورين لحد الآن، والنشر عليهم مش بضغطة زر: محتاج ملف تثبيت exe أو msi مستضاف على رابط عام ثابت، وmanifest بصيغة محددة لكل أداة، ومراجعة من فريق winget أو Chocolatey، والأفضل توقيع الكود. إحنا عندنا مشغّل نصي صغير بدل الـexe، فالمسار العملي هو إصدار رسمي على GitHub Releases بعدين تقديم manifest. مش هبدأ أي خطوة نشر من غير موافقة أحمد.",
         "back": "رجوع إلى الرئيسية",
     },
     "en": {
@@ -46,6 +53,13 @@ T = {
         "run_sh": "On Linux and macOS: run it with sh, or make it executable first.",
         "open_cmd": "Download",
         "text_note": "The whole site reads in text browsers: the content is plain HTML, and JavaScript only improves the experience, it is not required to read a page.",
+        "h_install": "One-line install on Windows (PowerShell)",
+        "install_what": "The script does four clear steps, with no administrator rights and without touching anything outside your own profile:",
+        "install_steps": ["Creates the folder EgyptianBlindTech inside your AppData.", "Writes a small launcher named egblindtech.bat that opens the site in your default browser.", "Creates a Desktop shortcut and a Start Menu shortcut.", "Adds the folder to your user PATH, so you can type egblindtech in any terminal."],
+        "install_cmd_note": "Download the file and read it first (it is plain text), then run it from a terminal:",
+        "install_undo": "To remove everything: the same file with the  -Uninstall  switch",
+        "winget_h": "winget and Chocolatey",
+        "winget_body": "Not published yet, and publishing is not a one-click step: both need an exe or msi installer hosted on a stable public URL, a manifest in their own format, a review by the winget or Chocolatey team, and ideally code signing. We ship a small text launcher instead of an exe, so the practical path is a proper release on GitHub Releases first, then a manifest. I will not start any publishing step without Ahmed's approval.",
         "back": "Back to home",
     },
 }
@@ -76,6 +90,16 @@ def page_body(ui=None, lang="ar"):
     parts.append(_section(t["h_mac"], [_code('open "%s"' % SITE)]))
     parts.append(_section(t["h_text"], [_code("lynx %s" % SITE), _code("w3m %s" % SITE)]))
     parts.append('<p class="hint">%s</p>' % escape(t["text_note"]))
+
+    steps = "".join("<li>%s</li>" % escape(x) for x in t["install_steps"])
+    parts.append(
+        '<section>\n<h2>%s</h2>\n<p>%s</p>\n<ol class="tools-list">%s</ol>\n<p>%s</p>\n%s\n'
+        '<p><a class="contact-link" href="%segblindtech-install.ps1" download>%s: egblindtech-install.ps1</a></p>\n'
+        '<p class="hint">%s</p>\n</section>'
+        % (escape(t["h_install"]), escape(t["install_what"]), steps, escape(t["install_cmd_note"]),
+           _code("powershell -ExecutionPolicy Bypass -File egblindtech-install.ps1"),
+           DL, escape(t["open_cmd"]), escape(t["install_undo"])))
+    parts.append('<section>\n<h2>%s</h2>\n<p>%s</p>\n</section>' % (escape(t["winget_h"]), escape(t["winget_body"])))
 
     downloads = [
         ("egblindtech.bat", "Windows (.bat) - primary", t["run_bat"], _code("egblindtech.bat")),
