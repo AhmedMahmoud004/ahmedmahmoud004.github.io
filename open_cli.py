@@ -18,9 +18,11 @@ T = {
         "h_mac": "macOS",
         "h_text": "متصفحات نصية: Lynx و w3m",
         "h_dl": "ملفات التنزيل",
-        "run_cmd": "شغّل الملف بالضغط عليه مرتين، أو اكتب اسمه في CMD.",
-        "run_ps": "ويندوز بيمنع تشغيل السكربتات المنزّلة افتراضيًا، فاستخدم السطر ده مرة واحدة.",
-        "run_sh": "على لينكس: شغّله بـ sh، أو اعمله قابل للتنفيذ الأول.",
+        "run_bat": "الملف الأساسي على ويندوز: اضغط عليه مرتين، أو اكتب مساره الكامل من أي مجلد (من داخل مجلد التنزيلات مثلا: egblindtech.bat). بيفتح المتصفح الافتراضي ويقفل نفسه.",
+        "bat_note": "لو الملف فتح متصفح غير اللي تحبه، غيّر المتصفح الافتراضي من إعدادات ويندوز، أو استخدم أمر PowerShell بالأسفل.",
+        "run_cmd": "نفس الفكرة لكن بامتداد CMD، لو نظامك أو سياسة جهازك بتمنع ملفات bat.",
+        "run_ps": "ويندوز بيمنع تشغيل السكربتات المنزّلة افتراضيًا، فشغّل السطر ده (بيسمح بالملف ده مرة واحدة بس).",
+        "run_sh": "على لينكس وماك: شغّله بـ sh، أو اعمله قابل للتنفيذ الأول.",
         "open_cmd": "نزّل الملف",
         "text_note": "الموقع مقروء بالكامل في المتصفحات النصية: المحتوى كله HTML عادي، والجافاسكربت بيحسّن التجربة بس مش شرط لقراءة الصفحة.",
         "back": "رجوع إلى الرئيسية",
@@ -37,9 +39,11 @@ T = {
         "h_mac": "macOS",
         "h_text": "Text browsers: Lynx and w3m",
         "h_dl": "Download files",
-        "run_cmd": "Double-click the file, or type its name in CMD.",
-        "run_ps": "Windows blocks downloaded scripts by default, so run this line once.",
-        "run_sh": "On Linux: run it with sh, or make it executable first.",
+        "run_bat": "The primary Windows file: double-click it, or type its full path from any folder (for example, inside your Downloads folder: egblindtech.bat). It opens your default browser and closes itself.",
+        "bat_note": "If it opened a browser you did not want, change the default browser in Windows settings, or use the PowerShell command below.",
+        "run_cmd": "The same thing with a CMD extension, for machines or policies that block .bat files.",
+        "run_ps": "Windows blocks downloaded scripts by default, so run this line once (it allows this one file).",
+        "run_sh": "On Linux and macOS: run it with sh, or make it executable first.",
         "open_cmd": "Download",
         "text_note": "The whole site reads in text browsers: the content is plain HTML, and JavaScript only improves the experience, it is not required to read a page.",
         "back": "Back to home",
@@ -63,6 +67,7 @@ def page_body(ui=None, lang="ar"):
              '<p class="hint">%s</p>' % escape(t["note"])]
 
     parts.append(_section(t["h_cmd"], [_code('start "" "%s"' % SITE)]))
+    parts.append('<p class="hint">%s</p>' % escape(t["bat_note"]))
     parts.append(_section(t["h_ps"], [_code('Start-Process "%s"' % SITE)]))
     parts.append(_section(t["h_wt"], [_code("wt pwsh -NoExit -Command \"Start-Process '%s'\"" % SITE)]))
     parts.append(_section(t["h_run"], [_code(SITE)]))
@@ -73,9 +78,10 @@ def page_body(ui=None, lang="ar"):
     parts.append('<p class="hint">%s</p>' % escape(t["text_note"]))
 
     downloads = [
+        ("egblindtech.bat", "Windows (.bat) - primary", t["run_bat"], _code("egblindtech.bat")),
         ("egblindtech.cmd", "CMD", t["run_cmd"], _code("egblindtech.cmd")),
         ("egblindtech.ps1", "PowerShell", t["run_ps"],
-         _code("powershell -ExecutionPolicy Bypass -File .\\egblindtech.ps1")),
+         _code("powershell -ExecutionPolicy Bypass -File egblindtech.ps1")),
         ("egblindtech.sh", "Linux / macOS", t["run_sh"], _code("sh egblindtech.sh")),
     ]
     items = []
