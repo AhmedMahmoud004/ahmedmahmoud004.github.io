@@ -86,9 +86,15 @@ def retrieve(text, lang="ar", k=4):
     try:
         conn = sqlite3.connect(DB_PATH, timeout=5)
         try:
-            ids = [row[0] for row in conn.execute(
+            placeholders = ",".join("?" for _ in PRIORITY)
+            preferred = [row[0] for row in conn.execute(
+                "SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? AND rowid IN "
+                "(SELECT id FROM docs WHERE book IN (%s)) ORDER BY rank LIMIT ?" % placeholders,
+                (query,) + PRIORITY + (k,)).fetchall()]
+            general = [row[0] for row in conn.execute(
                 "SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY rank LIMIT ?",
                 (query, k * 2)).fetchall()]
+            ids = preferred + [row for row in general if row not in preferred]
             out = []
             rows = []
             for doc_id in ids:
