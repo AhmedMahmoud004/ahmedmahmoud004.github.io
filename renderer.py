@@ -420,6 +420,40 @@ def _translate_links(mode, lang, page_key, base_url):
     return "\n".join(items)
 
 
+VOICE_LABELS = {
+    "ar": "بحث صوتي",
+    "en": "Voice search",
+    "fr": "Recherche vocale",
+    "fa": "جستجوی صوتی",
+    "es": "Búsqueda por voz",
+    "tr": "Sesli arama",
+    "he": "חיפוש קולי",
+    "zh": "语音搜索",
+    "ko": "음성 검색",
+    "sw": "Utafutaji wa sauti",
+    "cs": "Hlasové vyhledávání",
+    "it": "Ricerca vocale",
+    "de": "Sprachsuche",
+    "pt": "Pesquisa por voz",
+    "ru": "Голосовой поиск",
+    "ja": "音声検索",
+    "hi": "वॉइस सर्च",
+    "ur": "صوتی تلاش",
+    "id": "Pencarian suara",
+    "nl": "Spraakzoeken",
+    "el": "Φωνητική αναζήτηση",
+    "pl": "Wyszukiwanie głosowe",
+    "sv": "Röstsökning",
+    "uk": "Голосовий пошук",
+    "bn": "ভয়েস সার্চ",
+    "vi": "Tìm kiếm bằng giọng nói",
+    "th": "ค้นหาด้วยเสียง",
+    "ha": "Bincike da murya",
+    "am": "የድምጽ ፈለጋ",
+    "ro": "Căutare vocală",
+}
+
+
 def _search_form(ui, lang, prefix="h", extra_class=""):
     """نموذج البحث الظاهر دائمًا (هيدر وفوتر). prefix يضمن معرّفات فريدة."""
     label = escape(ui.get("search_go", ""))
@@ -463,9 +497,9 @@ def _search_form(ui, lang, prefix="h", extra_class=""):
             escape(ui.get("vs_search_web", "")),
             escape(ui.get("vs_search_both", "")),
             escape(ui.get("vs_search_ai", "")),
-            escape(ui.get("vs_label", "")),
-            escape(ui.get("vs_label", "")),
-            escape(ui.get("vs_label", "")),
+            escape(VOICE_LABELS.get(lang, ui.get("vs_label", ""))),
+            escape(VOICE_LABELS.get(lang, ui.get("vs_label", ""))),
+            escape(VOICE_LABELS.get(lang, ui.get("vs_label", ""))),
             escape(ui.get("search_modes", ui.get("search_label", ""))),
             radios,
         )
