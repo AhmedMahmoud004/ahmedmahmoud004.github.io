@@ -97,6 +97,18 @@ def fetch_texts(titles):
             yield page["title"], text
         time.sleep(1.2)
 
+def pages_for(name):
+    """يعيد (base, pages) باستخدام البادئة مباشرة؛ يكفي وجود صفحات فرعية."""
+    pages = _subpages_level(name, 400)
+    if len(pages) >= 2:
+        return name, pages
+    base = find_base(name)
+    if base:
+        pages = subpages(base)
+        return base, (pages or [base])
+    return None, pages
+
+
 def main(limit_books=None):
     done = set()
     if os.path.exists(OUT):
@@ -108,11 +120,12 @@ def main(limit_books=None):
         for book in books:
             if book in done:
                 print("skip", book, flush=True); continue
-            base = find_base(book)
+            base, pages = pages_for(book)
             if not base:
-                print("nobase", book, flush=True); continue
-            pages = subpages(base)
-            if not pages: pages = [base]
+                print("nobase", book, "prefix_pages=%d" % len(pages), flush=True)
+                if not pages:
+                    continue
+                base = book
             n = 0
             for title, wt in fetch_texts(pages):
                 body = clean(wt)

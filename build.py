@@ -99,6 +99,29 @@ def _extras(conn, lang, page_key):
     return None
 
 
+
+import re as _re
+
+
+def _text_of(html):
+    """نص الصفحة كما يقرأه القارئ، لمقارنة ما قبل التصغير وما بعده."""
+    body = _re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", html, flags=_re.S | _re.I)
+    text = _re.sub(r"<[^>]+>", " ", body)
+    return " ".join(text.split())
+
+
+def _minify(html):
+    """يحذف المسافات الزائدة بين الوسوم فقط، ويتحقق أن النص لم يتغير حرفيًا."""
+    before = _text_of(html)
+    out = _re.sub(r">\s*\n\s*<", "><", html)
+    out = _re.sub(r"\n\s*\n+", "\n", out)
+    out = _re.sub(r"[ \t]{2,}", " ", out)
+    out = _re.sub(r' rel="noopener"(?![^>]*target="_blank")', "", out)
+    if _text_of(out) != before:
+        return html
+    return out
+
+
 def build(base_url=DEFAULT_BASE, out_dir=HERE):
     base_url = base_url.rstrip("/")
     today = datetime.date.today().isoformat()
@@ -134,7 +157,7 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
                 ),
             )
             with open(os.path.join(lang_dir, filename), "w", encoding="utf-8") as fh:
-                fh.write(html)
+                fh.write(_minify(html))
             written.append("%s/%s" % (code, filename))
 
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as fh:

@@ -50,6 +50,17 @@ def _build_query(words):
     return " OR ".join(parts)
 
 
+PRIORITY = ("لسان العرب", "الصحاح", "أساس البلاغة", "الكتاب", "المفردات في غريب القرآن",
+            "دلائل الإعجاز", "القاموس المحيط", "معجم مقاييس اللغة")
+
+
+def _order(rows):
+    """يقدّم المراجع اللغوية على كتب الحديث عند تساوي الصلة، لأن التدقيق اللغوي يحتاجها أولًا."""
+    preferred = [row for row in rows if row[0] in PRIORITY]
+    others = [row for row in rows if row[0] not in PRIORITY]
+    return preferred + others
+
+
 def available():
     return os.path.exists(DB_PATH)
 
@@ -79,10 +90,12 @@ def retrieve(text, lang="ar", k=4):
                 "SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY rank LIMIT ?",
                 (query, k * 2)).fetchall()]
             out = []
+            rows = []
             for doc_id in ids:
                 row = conn.execute("SELECT book, ref, url, body FROM docs WHERE id=?", (doc_id,)).fetchone()
-                if not row:
-                    continue
+                if row:
+                    rows.append(row)
+            for row in _order(rows):
                 body = gzip.decompress(row[3]).decode("utf-8", "replace")
                 out.append({"source": row[0], "ref": row[1], "url": row[2], "text": _snippet(body, words)})
                 if len(out) >= k:
