@@ -2030,3 +2030,11 @@ for _code, _lead in _HOME_LEAD.items():
                 )
             if _old == _other.get("desc", ""):
                 _other["desc"] = _lead
+
+from ui_removed_items import REMOVED_ITEMS as _REMOVED_ITEMS  # noqa: E402
+
+for _code, _item in _REMOVED_ITEMS.items():
+    for _key, _page in PAGES.get(_code, {}).items():
+        _body = _page.get("body", "")
+        if _item and _item in _body:
+            _page["body"] = _re.sub(r"<ul>\s*</ul>", "", _body.replace(_item, ""))
