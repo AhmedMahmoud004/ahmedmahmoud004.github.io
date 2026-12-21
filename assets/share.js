@@ -8,11 +8,16 @@
     if (status) { status.textContent = text; }
   }
 
-  function fallback() {
+  function fallback(url) {
     if (!box) { return; }
     box.hidden = false;
     var input = box.querySelector("input");
-    if (input) { input.value = window.location.href; input.focus(); input.select(); }
+    if (input) {
+      input.value = url || window.location.href;
+      input.focus();
+      input.select();
+      if (status) { status.textContent = ""; }
+    }
   }
 
   var copies = document.querySelectorAll(".share-copy");
@@ -23,9 +28,9 @@
         var done = button.getAttribute("data-done") || "تم نسخ الرابط";
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(function () { button.textContent = done; })
-            .catch(function () { window.prompt("انسخ الرابط:", url); });
+            .catch(function () { fallback(url); });
         } else {
-          window.prompt("انسخ الرابط:", url);
+          fallback(url);
         }
       });
     })(copies[i]);
