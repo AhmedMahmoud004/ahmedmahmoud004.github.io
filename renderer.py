@@ -759,9 +759,16 @@ def render_page(
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
     }
-    html = html.replace("</body>", '<script src="/assets/appearance.js?v=%s" defer></script>' % _asset_v("appearance.js")\n<script src="/assets/share.js?v=%s" defer></script>' % _asset_v("share.js")\n<script src="/assets/voicesearch.js?v=%s" defer></script>' % _asset_v("voicesearch.js")\n</body>')
+    html = html.replace(
+        "</body>",
+        '<script src="/assets/appearance.js?v=%s" defer></script>\n'
+        '<script src="/assets/share.js?v=%s" defer></script>\n'
+        '<script src="/assets/voicesearch.js?v=%s" defer></script>\n</body>'
+        % (_asset_v("appearance.js"), _asset_v("share.js"), _asset_v("voicesearch.js")),
+    )
     if page_key == "chat":
-        html = html.replace("</body>", '<script src="/assets/voice.js?v=%s" defer></script>' % _asset_v("voice.js")\n</body>')
+        html = html.replace("</body>", '<script src="/assets/voice.js?v=%s" defer></script>\n</body>'
+                            % _asset_v("voice.js"))
     for token, value in replacements.items():
         html = html.replace(token, value)
     return trim_html(html)
