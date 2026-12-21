@@ -1567,6 +1567,8 @@ def admin_files():
     if not _is_admin():
         abort(403)
     notice = "تم الرفع." if request.args.get("uploaded") else ("تم الحذف." if request.args.get("deleted") else "")
+    if request.args.get("shared"):
+        notice = "تم تحديث حالة المشاركة."
     error = ""
     code = request.args.get("error")
     if code == "too_big":
@@ -1610,6 +1612,28 @@ def admin_files_link():
     return redirect("/admin/files?uploaded=1")
 
 
+@app.route("/s/<token>", methods=["GET"])
+def file_shared(token):
+    path = uploads.path_for(token)
+    if not path:
+        abort(404)
+    stored = os.path.basename(path)
+    if not uploads.is_shared(stored):
+        abort(404)
+    name = stored.split("-", 1)[1] if "-" in stored else "file"
+    return send_file(path, as_attachment=True, download_name=name)
+
+
+@app.route("/admin/files/share", methods=["POST"])
+def admin_files_share():
+    if not _is_admin():
+        abort(403)
+    stored = request.form.get("stored") or ""
+    action = request.form.get("action") or "share"
+    uploads.set_shared(stored, action == "share")
+    return redirect("/admin/files?shared=1")
+
+
 @app.route("/admin/files/delete", methods=["POST"])
 def admin_files_delete():
     if not _is_admin():
@@ -1621,6 +1645,8 @@ def admin_files_delete():
 
 @app.route("/files/<token>", methods=["GET"])
 def file_download(token):
+    if not _is_admin():
+        abort(404)
     path = uploads.path_for(token)
     if not path:
         abort(404)

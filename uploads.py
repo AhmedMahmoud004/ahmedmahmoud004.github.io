@@ -40,6 +40,30 @@ def add_link(name, url, size=0, provider="cloud"):
     return True
 
 
+def set_shared(stored, value=True):
+    rows = _index_read()
+    changed = False
+    for row in rows:
+        if row.get("stored") == stored:
+            row["shared"] = bool(value)
+            changed = True
+    if changed:
+        _index_write(rows)
+    return changed
+
+
+def row_for(stored):
+    for row in _index_read():
+        if row.get("stored") == stored:
+            return row
+    return None
+
+
+def is_shared(stored):
+    row = row_for(stored)
+    return bool(row and row.get("shared"))
+
+
 def links():
     return [row for row in _index_read() if row.get("kind") == "link"]
 
@@ -155,13 +179,22 @@ def admin_body(ui, notice="", error=""):
         parts.append('<ul class="link-list">')
         for item in items:
             token = item["name"].split("-", 1)[0]
+            row = row_for(item["name"]) or {}
+            shared = bool(row.get("shared"))
+            status = "مشاركة عامة" if shared else "خاص (يحتاج جلسة المالك)"
+            share_button = (
+                '<form method="post" action="/admin/files/share" style="display:inline">'
+                '<input type="hidden" name="stored" value="%s"><input type="hidden" name="action" value="%s">'
+                '<button type="submit">%s</button></form>'
+                % (escape(item["name"]), "unshare" if shared else "share",
+                   "إلغاء المشاركة" if shared else "إنشاء رابط مشاركة"))
+            public = ('<a href="/s/%s">رابط المشاركة: /s/%s</a>' % (escape(token), escape(token))) if shared else ""
             parts.append(
-                '<li><bdi>%s</bdi> — %s — <a href="/files/%s" rel="noopener">تحميل</a> — '
-                '<a href="/files/%s">نسخ الرابط: /files/%s</a> — '
+                '<li><bdi>%s</bdi> — %s — %s — <a href="/files/%s">تحميل (للمالك)</a> — %s %s '
                 '<form method="post" action="/admin/files/delete" style="display:inline">'
                 '<input type="hidden" name="stored" value="%s"><button type="submit">حذف</button></form></li>'
                 % (escape(item["name"].split("-", 1)[1] if "-" in item["name"] else item["name"]),
-                   human(item["size"]), escape(token), escape(token), escape(token), escape(item["name"])))
+                   human(item["size"]), status, escape(token), share_button, public, escape(item["name"])))
         parts.append("</ul>")
     parts.append('<p><a href="/admin">رجوع إلى لوحة التحكم</a></p>')
     return "\n".join(parts)

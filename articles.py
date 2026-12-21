@@ -643,14 +643,20 @@ def login_form_email(csrf, message="", error=False):
         if message
         else '<p class="form-notice" role="status" aria-live="polite"></p>'
     )
-    body = """%(message)s
+    body = """<p class="lead">لوحة التحكم للمالك فقط. الدخول برابط يُرسل إلى بريدك، والرابط صالح ١٥ دقيقة ويُستخدم مرة واحدة.</p>
+<ol class="link-list">
+  <li>اكتب بريدك الإلكتروني واضغط «أرسل رابط الدخول».</li>
+  <li>افتح الرسالة من بريدك واضغط الرابط.</li>
+  <li>لو الرابط استُخدم من قبل أو انتهت مدته، ارجع إلى هذه الصفحة واطلب رابطًا جديدًا بنفس الخطوات.</li>
+</ol>
+%(message)s
 <form class="site-form" method="post" action="/admin/login">
   <input type="hidden" name="csrf" value="%(csrf)s">
   <p>
     <label for="email">البريد الإلكتروني</label>
     <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-help">
   </p>
-  <p id="email-help" class="hint">سنرسل رابط دخول صالحًا ١٥ دقيقة ويُستخدم مرة واحدة. خمس محاولات في الساعة.</p>
+  <p id="email-help" class="hint">سنرسل رابط دخول صالحًا ١٥ دقيقة ويُستخدم مرة واحدة. خمس محاولات في الساعة. الرابط لا يُخزَّن ولا يُعرض في الصفحة.</p>
   <p><button type="submit">أرسل رابط الدخول</button></p>
 </form>""" % {"message": message_html, "csrf": _esc(csrf)}
     return admin_layout("دخول لوحة التحكم", body)
