@@ -529,6 +529,14 @@ def _schema(page, lang, base_url, mode, languages, page_key):
         ),
         "url": base_url.rstrip("/") + "/",
         "inLanguage": [item["code"] for item in languages],
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "%s/%s/search?q={search_term_string}" % (base_url.rstrip("/"), lang),
+            },
+            "query-input": "required name=search_term_string",
+        },
     }
     if page_key == "home":
         data = {"@context": "https://schema.org"}

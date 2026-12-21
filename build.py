@@ -160,6 +160,10 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
         fh.write(renderer.sitemap_xml(conn, base_url, mode="static", today=today))
     written.append("sitemap.xml")
 
+    with open(os.path.join(out_dir, "b7f3c9a2e5d6481f9a0c3b7d2e6f4a81.txt"), "w", encoding="utf-8") as fh:
+        fh.write("b7f3c9a2e5d6481f9a0c3b7d2e6f4a81")
+    written.append("indexnow-key")
+
     with open(os.path.join(out_dir, "robots.txt"), "w", encoding="utf-8") as fh:
         fh.write(renderer.robots_txt(base_url))
     written.append("robots.txt")

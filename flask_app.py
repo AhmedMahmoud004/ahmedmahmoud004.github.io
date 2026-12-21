@@ -706,6 +706,16 @@ def robots():
     return resp
 
 
+INDEXNOW_KEY = "b7f3c9a2e5d6481f9a0c3b7d2e6f4a81"
+
+
+@app.route("/%s.txt" % INDEXNOW_KEY, methods=["GET"])
+def indexnow_key():
+    resp = Response(INDEXNOW_KEY, mimetype="text/plain")
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
+
+
 @app.route("/healthz", methods=["GET"])
 def healthz():
     return Response("ok", mimetype="text/plain")
