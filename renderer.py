@@ -106,7 +106,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "audio", "search", "source", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "audio", "writing", "search", "source", "contact"]
 
 SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search", "proofread": "proofread"}
 
@@ -628,7 +628,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
@@ -660,6 +660,12 @@ def render_page(
             "title": "%s — %s" % (ui.get("courses_h1", ""), site_name),
             "description": ui.get("courses_lead", ""),
             "body": courses_mod.page_body(ui),
+        }
+    if page_key == "writing" and page_override is None:
+        page = {
+            "title": "%s — %s" % (ui.get("wr_h1", ""), site_name),
+            "description": ui.get("wr_lead", ""),
+            "body": __import__("writing_page").page_body(ui, lang),
         }
     if page_key == "audio" and page_override is None:
         page = {

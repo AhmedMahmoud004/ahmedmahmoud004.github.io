@@ -27,6 +27,8 @@ import refs
 import docfmt
 import appearance
 import audio_text
+import writing_page
+import docbuild
 import resources as resources_mod
 import search as search_mod
 import translate_engine
@@ -1156,6 +1158,86 @@ def audio_download(lang, token, ext):
     if time.time() - stamp > PR_TTL or ext not in files:
         abort(404)
     blob, mime, filename = files[ext]
+    resp = Response(blob, mimetype=mime)
+    resp.headers["Content-Disposition"] = 'attachment; filename="%s"' % filename
+    return resp
+
+
+WRITE_STORE = {}
+
+
+def _write_save(files):
+    token = secrets.token_urlsafe(12)
+    WRITE_STORE[token] = (files, time.time())
+    for key, item in list(WRITE_STORE.items()):
+        if time.time() - item[1] > PR_TTL:
+            WRITE_STORE.pop(key, None)
+    return token
+
+
+def _wr_render(lang, ui, form=None, result=None, error=""):
+    override = {
+        "title": "%s — %s" % (ui.get("wr_h1", ""), ui.get("site_name", "")),
+        "description": ui.get("wr_lead", ""),
+        "body": writing_page.page_body(ui, lang, form=form, result=result, error=error),
+    }
+    conn = _conn()
+    try:
+        html = renderer.render_page(conn, lang, "writing", BASE_URL, mode="app",
+                                    css_href=CSS, favicon_href=FAVICON, page_override=override)
+    finally:
+        conn.close()
+    return _html(html, max_age=0, lang=lang)
+
+
+@app.route("/<lang>/writing", methods=["GET"])
+def writing(lang):
+    if lang not in _langs():
+        abort(404)
+    return _wr_render(lang, _ui(lang))
+
+
+@app.route("/<lang>/writing", methods=["POST"])
+def writing_post(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    kind = request.form.get("kind") or "article"
+    idea = (request.form.get("idea") or "").strip()
+    length = request.form.get("length") or "medium"
+    style = request.form.get("style") or "plain"
+    form = {"idea": idea, "kind": kind, "length": length, "style": style}
+    if not idea:
+        return _wr_render(lang, ui, form=form, error=ui.get("wr_no_idea", ""))
+    if not _check_and_record(_client_ip()):
+        return _wr_render(lang, ui, form=form, error=ui.get("chat_quota", ""))
+    try:
+        result = writing_page.generate(kind, idea, length, style)
+    except ai_chat.QuotaError:
+        return _wr_render(lang, ui, form=form, error=ui.get("chat_quota", ""))
+    except ai_chat.AIError:
+        return _wr_render(lang, ui, form=form, error=ui.get("chat_error", ""))
+    except Exception:  # noqa: BLE001
+        return _wr_render(lang, ui, form=form, error=ui.get("chat_error", ""))
+    if not result.get("text"):
+        return _wr_render(lang, ui, form=form, error=ui.get("wr_empty", ""))
+    files = {}
+    txt, mime, name = docbuild.build_txt(result["text"])
+    files["txt"] = (txt, mime, name)
+    docx_bytes, mime, name = docbuild.build_docx(result["text"], title=result["kind"])
+    files["docx"] = (docx_bytes, mime, name)
+    result["token"] = _write_save(files)
+    return _wr_render(lang, ui, form=form, result=result)
+
+
+@app.route("/<lang>/writing/download/<token>.<ext>", methods=["GET"])
+def writing_download(lang, token, ext):
+    if lang not in _langs():
+        abort(404)
+    item = WRITE_STORE.get(token)
+    if not item or ext not in item[0]:
+        abort(404)
+    blob, mime, filename = item[0][ext]
     resp = Response(blob, mimetype=mime)
     resp.headers["Content-Disposition"] = 'attachment; filename="%s"' % filename
     return resp
