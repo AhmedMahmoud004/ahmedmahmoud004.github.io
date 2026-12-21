@@ -394,7 +394,7 @@ def _search_form(ui, lang, prefix="h", extra_class=""):
         for index, (value, text) in enumerate(modes)
     )
     return (
-        '<form class="header-search %s" method="get" action="/%s/search" role="search">\n'
+        '<form class="header-search %s" method="get" action="/%s/search" role="search" aria-label="%s">\n'
         '      <label class="search-label" for="%ssearch-q">'
         '<svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
         '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>'
@@ -409,6 +409,7 @@ def _search_form(ui, lang, prefix="h", extra_class=""):
         % (
             extra_class,
             escape(lang),
+            escape(ui.get("search_label", "")),
             prefix,
             label,
             prefix,
