@@ -42,6 +42,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <meta name="twitter:description" content="{{DESC}}">
 <meta name="theme-color" content="#0b2f5e">
 <link rel="stylesheet" href="{{CSS}}">
+{{DNSHINTS}}
 <script type="application/ld+json">
 {{SCHEMA}}
 </script>
@@ -454,6 +455,31 @@ VOICE_LABELS = {
 }
 
 
+
+DNS_HOSTS = [
+    ("translate.google.com", True),
+    ("github.com", False),
+    ("wa.me", False),
+    ("t.me", False),
+    ("twitter.com", False),
+    ("egyptianblindtech.wordpress.com", False),
+    ("ahmedmahmoud2005.pythonanywhere.com", False),
+    ("ar.wikisource.org", False),
+    ("archive.org", False),
+    ("ar.wikipedia.org", False),
+]
+
+
+def _dns_hints():
+    """تسريع DNS للأصول الخارجية: dns-prefetch للكل، وpreconnect لأثقل واحد فقط."""
+    parts = []
+    for host, preconnect in DNS_HOSTS:
+        if preconnect:
+            parts.append('<link rel="preconnect" href="https://%s" crossorigin>' % host)
+        parts.append('<link rel="dns-prefetch" href="https://%s">' % host)
+    return "\n".join(parts)
+
+
 def _search_form(ui, lang, prefix="h", extra_class=""):
     """نموذج البحث الظاهر دائمًا (هيدر وفوتر). prefix يضمن معرّفات فريدة."""
     label = escape(ui.get("search_go", ""))
@@ -817,6 +843,7 @@ def render_page(
         "{{SHARELINKS}}": _share_links(mode, lang, page_key, base_url, page.get("title", ""), ui),
         "{{COPYLINK}}": ui.get("copy_link", ""),
         "{{CRITICAL}}": CRITICAL_CSS,
+        "{{DNSHINTS}}": _dns_hints(),
         "{{COPYDONE}}": ui.get("copy_done", ""),
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
