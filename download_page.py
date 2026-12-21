@@ -2,10 +2,10 @@
 """صفحة تحميل تطبيق أندرويد: تفاصيل الحزمة وخطوات التثبيت والتحذيرات."""
 from html import escape
 
-APK = "EgyptianBlindTechnology-1.0.apk"
+APK = "EgyptianBlindTechnology-1.1.apk"
 APK_URL = "/assets/dl/" + APK
-SIZE_BYTES = 13121
-SHA256 = "15e2160f17893dbc65e91aec3d2a4df71ccfedff3f1e78dd55e9cf67c0492626"
+SIZE_BYTES = 17217
+SHA256 = "68b62810b9a1e692172bdb48567fbc4bdd85ccc48fe8d91d3c247b98a788170f"
 
 T = {
     "ar": {
@@ -23,7 +23,7 @@ T = {
         "steps_h": "خطوات التثبيت",
         "steps": [
             "اضغط زر «نزّل ملف التطبيق» فوق، وانتظر لما التنزيل يخلص.",
-            "افتح إشعار التنزيل، أو افتح تطبيق «الملفات» ثم مجلد Downloads، واضغط على الملف EgyptianBlindTechnology-1.0.apk.",
+            "افتح إشعار التنزيل، أو افتح تطبيق «الملفات» ثم مجلد Downloads، واضغط على الملف EgyptianBlindTechnology-1.1.apk.",
             "لو أندرويد قال إن التثبيت من المصدر ده غير مسموح: اضغط «الإعدادات» في نفس الرسالة، وفعّل «السماح من هذا المصدر»، وبعدين ارجع.",
             "اضغط «تثبيت» وانتظر ثانية واحدة.",
             "لو ظهر تحذير Play Protect، اضغط «تثبيت على أي حال» أو «مزيد من التفاصيل» ثم «تثبيت على أي حال».",
@@ -31,6 +31,7 @@ T = {
         ],
         "warn_h": "قبل ما تثبّت، اعرف الحاجات دي",
         "warnings": [
+            "مهم: الإصدار 1.1 موقّع بمفتاح جديد. لو كنت ثبّت الإصدار 1.0، امسحه الأول من الإعدادات وبعدين ثبّت 1.1، لأن أندرويد بيرفض التحديث لما مفتاح التوقيع يتغيّر. التطبيق ملهوش بيانات محفوظة، فمش هتخسر حاجة.",
             "التطبيق مش من متجر Google Play، فلازم تسمح بالتثبيت من مصدر غير معروف للمتصفح أو مدير الملفات اللي هتفتح بيه الملف. بعد التثبيت تقدر تقفل السماح ده تاني.",
             "Play Protect ممكن يعرض تحذير إن التطبيق غير معروف. ده طبيعي لأي تطبيق خارج المتجر.",
             "التطبيق موقّع بمفتاح خاص بينا (توقيع ذاتي) مش بشهادة من جهة معتمدة.",
@@ -55,7 +56,7 @@ T = {
         "steps_h": "Install steps",
         "steps": [
             "Press the download button above and wait for the file to finish downloading.",
-            "Open the download notification, or open the Files app, then the Downloads folder, and tap EgyptianBlindTechnology-1.0.apk.",
+            "Open the download notification, or open the Files app, then the Downloads folder, and tap EgyptianBlindTechnology-1.1.apk.",
             "If Android says installing from this source is not allowed: press Settings in that message, turn on Allow from this source, then go back.",
             "Press Install and wait a second.",
             "If Play Protect shows a warning, press Install anyway, or More details then Install anyway.",
@@ -63,6 +64,7 @@ T = {
         ],
         "warn_h": "Before you install, know this",
         "warnings": [
+            "Important: version 1.1 is signed with a new key. If you already installed 1.0, uninstall it from Settings first, then install 1.1; Android refuses an update when the signing key changes. The app stores no data, so nothing is lost.",
             "The app is not from Google Play, so you must allow installing from an unknown source for the browser or file manager that opens it. You can turn that permission off again after installing.",
             "Play Protect may show a warning that the app is unknown. That is normal for any app outside the store.",
             "The app is signed with our own private key (self-signed), not with a certificate from a recognised authority.",
@@ -81,7 +83,7 @@ def page_body(ui=None, lang="ar"):
     rows = [
         (t["f_name"], APK),
         (t["f_size"], size),
-        (t["f_version"], "1.0"),
+        (t["f_version"], "1.1"),
         (t["f_min"], "Android 5.0 (API 21)" if lang != "ar" else "أندرويد 5.0 (API 21)"),
         (t["f_perm"], t["f_perm_v"]),
         (t["f_sha"], SHA256),

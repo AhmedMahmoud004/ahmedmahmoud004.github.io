@@ -232,6 +232,17 @@
     nativeOk = false;
   }
 
+  var pendingEnd = null;
+
+  /* جسر التطبيق يبلّغ بالانتهاء عبر هذه الدالة. */
+  window.__ebtTtsEvent = function (kind) {
+    if (kind === "done" && typeof pendingEnd === "function") {
+      var fn = pendingEnd;
+      pendingEnd = null;
+      fn();
+    }
+  };
+
   var synth = window.speechSynthesis;
   var Utterance = window.SpeechSynthesisUtterance;
   var webOk = !!(synth && Utterance);
@@ -371,8 +382,8 @@
 
   function speakOne(text, onEnd) {
     if (nativeOk) {
+      pendingEnd = onEnd;
       bridge.speak(text, state.rate, state.voice || "");
-      window.__ebtTtsDone = onEnd;
       return;
     }
     var u = new Utterance(text);
@@ -425,6 +436,7 @@
   }
 
   function stopReading(silent) {
+    pendingEnd = null;
     state.playing = false;
     state.paused = false;
     state.queue = [];
@@ -443,7 +455,9 @@
     if (!state.playing || state.paused) { return; }
     state.paused = true;
     if (nativeOk) {
-      try { bridge.pause(); } catch (e) {}
+      /* محرك أندرويد لا يدعم الإيقاف المؤقت: نوقف ونكمل من الجملة الحالية. */
+      pendingEnd = null;
+      try { bridge.stop(); } catch (e) {}
     } else if (webOk) {
       try { synth.pause(); } catch (e2) {}
     }
@@ -456,9 +470,9 @@
     state.paused = false;
     state.playing = true;
     if (nativeOk) {
-      try { bridge.resume(); } catch (e) {}
       setButtons();
       announce(T.resumed);
+      step();
       return;
     }
     if (webOk && synth.paused) {
