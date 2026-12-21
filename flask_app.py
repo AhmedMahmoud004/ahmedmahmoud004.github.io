@@ -880,8 +880,8 @@ def _article_tools(article, lang, ui):
     parts.append('<ul class="tool-actions share-links" role="group" aria-label="%s">' % escape(ui.get("art_share", "مشاركة المقال")))
     for dom_id, label, href in share:
         parts.append('  <li><a id="%s" href="%s" rel="noopener">%s</a></li>' % (dom_id, escape(href), escape(label)))
-    parts.append('  <li><button type="button" class="share-copy" data-url="%s">%s</button></li>'
-                 % (escape(article_url), escape(ui.get("copy_link", "نسخ الرابط"))))
+    parts.append('  <li><button type="button" class="share-copy" data-url="%s" data-done="%s">%s</button></li>'
+                 % (escape(article_url), escape(ui.get("copy_done", "تم النسخ")), escape(ui.get("copy_link", "نسخ الرابط"))))
     parts.append("</ul>")
     parts.append('<p class="hint">%s</p>' % escape(ui.get("art_translate", "")))
     parts.append('<ul class="tool-actions" role="group" aria-label="%s">' % escape(ui.get("art_translate", "")))
