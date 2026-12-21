@@ -1315,6 +1315,21 @@ def open_page(lang):
     return _html(html, max_age=0, lang=lang)
 
 
+@app.route("/sw.js", methods=["GET"])
+def service_worker():
+    """عامل الخدمة لازم يُقدَّم من جذر الموقع حتى يشمل كل الصفحات."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sw.js")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            body = fh.read()
+    except OSError:
+        abort(404)
+    resp = app.response_class(body, mimetype="application/javascript")
+    resp.headers["Cache-Control"] = "no-cache"
+    resp.headers["Service-Worker-Allowed"] = "/"
+    return resp
+
+
 @app.route("/__diag/<token>", methods=["GET"])
 def __diag(token):
     import json as _json

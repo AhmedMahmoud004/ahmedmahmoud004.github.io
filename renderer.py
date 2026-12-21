@@ -31,6 +31,8 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <link rel="canonical" href="{{CANONICAL}}">
 {{ALTERNATES}}
 <link rel="icon" href="{{FAVICON}}" type="image/svg+xml">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{SITENAME}}">
 <meta property="og:locale" content="{{OGLOCALE}}">
@@ -93,6 +95,10 @@ BASE_TEMPLATE = """<!DOCTYPE html>
     <p class="copy-row" role="group" aria-label="{{COPYLINK}}">
       <button type="button" id="copy-link" data-done="{{COPYDONE}}">{{COPYLINK}}</button>
       <span id="copy-status" role="status" aria-live="polite"></span>
+    </p>
+    <p class="copy-row" role="group" aria-label="{{PWAINSTALL}}">
+      <button type="button" id="pwa-install" class="pwa-install" hidden data-done="{{PWADONE}}" data-cancel="{{PWACANCEL}}" data-manual="{{PWAMANUAL}}">{{PWAINSTALL}}</button>
+      <span id="pwa-status" role="status" aria-live="polite"></span>
     </p>
     <div id="copy-fallback" hidden>
       <div role="group" aria-label="{{COPYLINK}}">
@@ -419,6 +425,16 @@ def _translate_links(mode, lang, page_key, base_url):
             % (escape(link), escape(label))
         )
     return "\n".join(items)
+
+
+PWA_LABELS = {
+    "ar": ("ثبّت التطبيق", "تم تثبيت التطبيق", "لم يتم التثبيت", "لتثبيت التطبيق: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."),
+    "en": ("Install app", "App installed", "Installation cancelled", "To install: open the browser menu and choose Install app or Add to Home screen."),
+}
+
+
+def _pwa_text(lang):
+    return PWA_LABELS.get(lang, PWA_LABELS["en"])
 
 
 VOICE_LABELS = {
@@ -852,6 +868,10 @@ def render_page(
         "{{COPYLINK}}": ui.get("copy_link", ""),
         "{{CRITICAL}}": CRITICAL_CSS,
         "{{DNSHINTS}}": _dns_hints(),
+        "{{PWAINSTALL}}": _pwa_text(lang)[0],
+        "{{PWADONE}}": _pwa_text(lang)[1],
+        "{{PWACANCEL}}": _pwa_text(lang)[2],
+        "{{PWAMANUAL}}": _pwa_text(lang)[3],
         "{{COPYDONE}}": ui.get("copy_done", ""),
         "{{FOOTTRLABEL}}": ui.get("foot_tr_label", ""),
         "{{TRANSFOLINKS}}": _translate_links(mode, lang, page_key, base_url),
@@ -860,8 +880,9 @@ def render_page(
         "</body>",
         '<script src="/assets/appearance.js?v=%s" defer></script>\n'
         '<script src="/assets/share.js?v=%s" defer></script>\n'
-        '<script src="/assets/voicesearch.js?v=%s" defer></script>\n</body>'
-        % (_asset_v("appearance.js"), _asset_v("share.js"), _asset_v("voicesearch.js")),
+        '<script src="/assets/voicesearch.js?v=%s" defer></script>\n'
+        '<script src="/assets/pwa.js?v=%s" defer></script>\n</body>'
+        % (_asset_v("appearance.js"), _asset_v("share.js"), _asset_v("voicesearch.js"), _asset_v("pwa.js")),
     )
     if page_key == "chat":
         html = html.replace("</body>", '<script src="/assets/voice.js?v=%s" defer></script>\n</body>'
