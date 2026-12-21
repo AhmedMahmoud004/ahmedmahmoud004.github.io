@@ -86,10 +86,10 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 {{TRANSFOLINKS}}
     </ul>
     <p class="share-label">{{SHARELABEL}}</p>
-    <ul class="site-links share-links">
+    <ul class="site-links share-links" role="group" aria-label="{{SHARELABEL}}">
 {{SHARELINKS}}
     </ul>
-    <p class="copy-row">
+    <p class="copy-row" role="group" aria-label="{{COPYLINK}}">
       <button type="button" id="copy-link" data-done="{{COPYDONE}}">{{COPYLINK}}</button>
       <span id="copy-status" role="status" aria-live="polite"></span>
     </p>
@@ -239,7 +239,7 @@ def tools_list_html(ui, lang="ar"):
         if icon in GENERIC_LOGOS:
             # لا يوجد شعار رسمي: أيقونة محايدة، والاسم مكتوب نصًا بجانبها
             icon_html = (
-                '    <img src="/assets/logos/generic.svg" alt="" width="48" height="48"'
+                '    <img src="/assets/logos/generic.svg" alt="" aria-hidden="true" width="48" height="48"'
                 ' loading="lazy" decoding="async">\n'
             )
         else:
@@ -389,8 +389,8 @@ def _search_form(ui, lang, prefix="h", extra_class=""):
         ("ai", ui.get("search_mode_ai", "")),
     ]
     radios = "\n        ".join(
-        '<label><input type="radio" name="mode" value="%s"%s> %s</label>'
-        % (value, " checked" if index == 0 else "", escape(text))
+        '<label for="%s-mode-%s"><input id="%s-mode-%s" type="radio" name="mode" value="%s"%s> %s</label>'
+        % (prefix, value, prefix, value, value, " checked" if index == 0 else "", escape(text))
         for index, (value, text) in enumerate(modes)
     )
     return (

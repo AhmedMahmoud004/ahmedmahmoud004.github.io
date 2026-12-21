@@ -222,7 +222,7 @@ def _chat_form(lang, ui, question="", error=""):
   <p id="q-help" class="hint">%s</p>
   <p><button type="submit">%s</button></p>
 </form>
-<p class="voice-tools">
+<p class="voice-tools" role="group" aria-label="%s">
   <button type="button" id="voice-listen" aria-pressed="false" aria-disabled="true" disabled
           data-unsupported="%s" data-listening="%s" data-heard="%s">%s</button>
   <button type="button" id="voice-speak" aria-pressed="false" aria-disabled="true" disabled
@@ -237,6 +237,7 @@ def _chat_form(lang, ui, question="", error=""):
         _model_select_html(ui),
         escape(ui["chat_limit_note"]),
         escape(ui["chat_send"]),
+        escape(ui.get("group_assistant", "")),
         escape(ui.get("voice_unsupported", "")),
         escape(ui.get("voice_listen", "")),
         escape(ui.get("voice_listen", "")),
@@ -829,14 +830,14 @@ def _article_tools(article, lang, ui):
     article_url = "%s/%s/articles/%s" % (BASE_URL, lang, article["slug"])
     parts = ['<section class="article-tools" aria-label="%s">' % escape(ui.get("art_tools_label", ""))]
     parts.append("<h2>%s</h2>" % escape(ui.get("art_tools_label", "")))
-    parts.append('<ul class="tool-actions">')
+    parts.append('<ul class="tool-actions" role="group" aria-label="%s">' % escape(ui.get("group_download", "")))
     parts.append('  <li><a href="%s/download.txt">%s</a></li>' % (escape(base), escape(ui.get("art_dl_txt", ""))))
     parts.append('  <li><a href="%s/download.doc">%s</a></li>' % (escape(base), escape(ui.get("art_dl_doc", ""))))
     parts.append('  <li><a href="%s/download.csv">%s</a></li>' % (escape(base), escape(ui.get("art_dl_csv", ""))))
     parts.append('  <li><button type="button" onclick="window.print()">%s</button></li>' % escape(ui.get("art_print", "")))
     parts.append("</ul>")
     parts.append('<p class="hint">%s</p>' % escape(ui.get("art_translate", "")))
-    parts.append('<ul class="tool-actions">')
+    parts.append('<ul class="tool-actions" role="group" aria-label="%s">' % escape(ui.get("art_translate", "")))
     for code, label in ARTICLE_TRANSLATE_TARGETS:
         link = translate_engine.google_page_link(article_url, code)
         parts.append(

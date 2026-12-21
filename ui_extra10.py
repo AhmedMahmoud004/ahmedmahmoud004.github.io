@@ -363,3 +363,41 @@ EXTRA_UI = {
         "copy_done": "คัดลอกลิงก์แล้ว",
     },
 }
+
+_GROUPS = {
+    "ar": ("المساعد", "تحميل"),
+    "en": ("Assistant", "Download"),
+    "fr": ("Assistant", "Téléchargement"),
+    "es": ("Asistente", "Descarga"),
+    "de": ("Assistent", "Herunterladen"),
+    "tr": ("Asistan", "İndirme"),
+    "it": ("Assistente", "Download"),
+    "pt": ("Assistente", "Transferir"),
+    "ru": ("Помощник", "Скачать"),
+    "fa": ("دستیار", "دانلود"),
+    "he": ("עוזר", "הורדה"),
+    "zh": ("助手", "下载"),
+    "ko": ("도우미", "내려받기"),
+    "ja": ("アシスタント", "ダウンロード"),
+    "hi": ("सहायक", "डाउनलोड"),
+    "ur": ("معاون", "ڈاؤن لوڈ"),
+    "id": ("Asisten", "Unduh"),
+    "nl": ("Assistent", "Downloaden"),
+    "el": ("Βοηθός", "Λήψη"),
+    "pl": ("Asystent", "Pobieranie"),
+    "cs": ("Asistent", "Stažení"),
+    "sv": ("Assistent", "Ladda ner"),
+    "uk": ("Помічник", "Завантажити"),
+    "ro": ("Asistent", "Descărcare"),
+    "sw": ("Msaidizi", "Pakua"),
+    "ha": ("Mataimaki", "Sauke"),
+    "am": ("አጋዥ", "አውርድ"),
+    "bn": ("সহায়ক", "ডাউনলোড"),
+    "vi": ("Trợ lý", "Tải xuống"),
+    "th": ("ผู้ช่วย", "ดาวน์โหลด"),
+}
+
+for _code, (_assistant, _download) in _GROUPS.items():
+    if _code in EXTRA_UI:
+        EXTRA_UI[_code]["group_assistant"] = _assistant
+        EXTRA_UI[_code]["group_download"] = _download
