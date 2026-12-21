@@ -18,7 +18,7 @@ import urllib.parse
 
 from datetime import timedelta
 
-from flask import jsonify, Flask, Response, abort, redirect, request, session
+from flask import send_file, jsonify, Flask, Response, abort, redirect, request, session
 from markupsafe import escape
 
 import ai_chat
@@ -29,6 +29,7 @@ import appearance
 import audio_text
 import writing_page
 import docbuild
+import uploads
 import resources as resources_mod
 import search as search_mod
 import translate_engine
@@ -1530,6 +1531,54 @@ def admin_home():
     elif request.args.get("deleted"):
         notice = "تم الحذف."
     return _admin_html(articles.articles_list(rows, _csrf(), notice=notice))
+
+
+@app.route("/admin/files", methods=["GET"])
+def admin_files():
+    if not _is_admin():
+        abort(403)
+    notice = "تم الرفع." if request.args.get("uploaded") else ("تم الحذف." if request.args.get("deleted") else "")
+    error = ""
+    code = request.args.get("error")
+    if code == "too_big":
+        error = "الملف أكبر من ١٠ ميجا. ارفعه على درايف وضع الرابط بدلًا من رفعه هنا."
+    elif code == "total_full":
+        error = "مساحة الملفات وصلت الحد (١٠٠ ميجا). احذف ملفًا أو ارفعه على درايف وضع الرابط."
+    elif code == "bad_ext":
+        error = "نوع الملف غير مسموح."
+    return _admin_html(uploads.admin_body(_ui("ar"), notice=notice, error=error))
+
+
+@app.route("/admin/files/upload", methods=["POST"])
+def admin_files_upload():
+    if not _is_admin():
+        abort(403)
+    upload = request.files.get("file")
+    if not upload or not upload.filename:
+        return redirect("/admin/files?error=bad_ext")
+    data = upload.read()
+    stored, error = uploads.save(upload.filename, data)
+    if error:
+        return redirect("/admin/files?error=%s" % error)
+    return redirect("/admin/files?uploaded=1")
+
+
+@app.route("/admin/files/delete", methods=["POST"])
+def admin_files_delete():
+    if not _is_admin():
+        abort(403)
+    stored = request.form.get("stored") or ""
+    uploads.delete(stored)
+    return redirect("/admin/files?deleted=1")
+
+
+@app.route("/files/<token>", methods=["GET"])
+def file_download(token):
+    path = uploads.path_for(token)
+    if not path:
+        abort(404)
+    name = os.path.basename(path).split("-", 1)[1] if "-" in os.path.basename(path) else "file"
+    return send_file(path, as_attachment=True, download_name=name)
 
 
 @app.route("/admin/articles/new", methods=["GET", "POST"])
