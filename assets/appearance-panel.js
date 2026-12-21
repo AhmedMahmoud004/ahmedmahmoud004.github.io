@@ -11,10 +11,12 @@
 
   function collect() {
     var settings = { colors: {}, font: "system", fontSize: 16, weight: "400", lineHeight: 1.7,
-                     letterSpacing: 0, width: 880, anim: "none", speed: 300, reduceMotion: false };
+                     letterSpacing: 0, width: 880, anim: "none", speed: 300, reduceMotion: false,
+                     mode: (document.getElementById("ap-mode") || {}).value || "auto" };
     form.querySelectorAll('input[type="color"]').forEach(function (input) {
       settings.colors[input.name] = input.value;
     });
+    settings.mode = (document.getElementById("ap-mode") || {}).value || "auto";
     settings.font = document.getElementById("ap-font").value;
     settings.fontSize = parseInt(document.getElementById("ap-size").value, 10);
     settings.weight = document.getElementById("ap-weight").value;
@@ -33,6 +35,7 @@
         if (settings.colors[input.name]) input.value = settings.colors[input.name];
       });
     }
+    if (settings.mode) document.getElementById("ap-mode").value = settings.mode;
     if (settings.font) document.getElementById("ap-font").value = settings.font;
     if (settings.fontSize) document.getElementById("ap-size").value = settings.fontSize;
     if (settings.weight) document.getElementById("ap-weight").value = settings.weight;
@@ -72,7 +75,7 @@
     button.addEventListener("click", function () {
       var palette = api.PALETTES[button.getAttribute("data-palette")];
       if (!palette) return;
-      fill({ colors: palette, font: collect().font, anim: collect().anim });
+      fill({ colors: palette, mode: "custom", font: collect().font, anim: collect().anim });
       updateContrast();
       say("اللوحة: " + palette.name + " — اضغط «تطبيق وحفظ» لتثبيتها.");
     });

@@ -96,11 +96,42 @@
     reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
   };
 
-  var stored = read();
-  if (!stored || !stored.colors) {
-    var prefersDark = false;
-    try { prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) {}
-    if (prefersDark) { apply({ colors: PALETTES.dark }); return; }
+  function systemPrefersDark() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) { return false; }
   }
-  apply(stored);
+
+  function applyMode(settings, prefersDark) {
+    var mode = settings && settings.mode ? settings.mode : "auto";
+    if (mode === "auto") {
+      apply({ colors: prefersDark ? PALETTES.dark : PALETTES.light, font: settings.font,
+              fontSize: settings.fontSize, weight: settings.weight, lineHeight: settings.lineHeight,
+              letterSpacing: settings.letterSpacing, width: settings.width,
+              anim: settings.anim, speed: settings.speed, reduceMotion: settings.reduceMotion });
+      return "auto:" + (prefersDark ? "dark" : "light");
+    }
+    if (mode === "light" || mode === "dark") {
+      apply({ colors: PALETTES[mode], font: settings.font, fontSize: settings.fontSize,
+              weight: settings.weight, lineHeight: settings.lineHeight, letterSpacing: settings.letterSpacing,
+              width: settings.width, anim: settings.anim, speed: settings.speed, reduceMotion: settings.reduceMotion });
+      return mode;
+    }
+    apply(settings);
+    return "custom";
+  }
+
+  var stored = read();
+  applyMode(stored, systemPrefersDark());
+
+  try {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onChange = function () {
+      var current = read();
+      if (!current || !current.mode || current.mode === "auto") { applyMode(current, systemPrefersDark()); }
+    };
+    if (mq.addEventListener) { mq.addEventListener("change", onChange); }
+    else if (mq.addListener) { mq.addListener(onChange); }
+  } catch (e) {}
+
+  window.EBTAppearance.applyMode = applyMode;
+  window.EBTAppearance.systemPrefersDark = systemPrefersDark;
 })();

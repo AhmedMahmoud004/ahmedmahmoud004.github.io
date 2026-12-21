@@ -36,6 +36,16 @@ def page_body(ui, lang):
         '<p class="notice" role="status" id="ap-status" aria-live="polite"></p>',
         '<form class="site-form" id="ap-form" novalidate>',
 
+        '<fieldset><legend>%s</legend>' % escape(ui.get("ap_mode_legend", "الوضع الافتراضي")),
+        '  <p><label for="ap-mode">%s</label><select id="ap-mode" name="mode">'
+        '<option value="auto">%s</option><option value="light">%s</option><option value="dark">%s</option>'
+        '<option value="custom">%s</option></select></p>'
+        % (escape(ui.get("ap_mode_label", "طريقة اختيار الألوان")), escape(ui.get("ap_mode_auto", "حسب إعداد الجهاز")),
+           escape(ui.get("ap_mode_light", "فاتح دائمًا")), escape(ui.get("ap_mode_dark", "داكن دائمًا")),
+           escape(ui.get("ap_mode_custom", "ألوان أختارها أنا"))),
+        '  <p class="hint">%s</p>' % escape(ui.get("ap_mode_hint", "")),
+        "</fieldset>",
+
         '<fieldset><legend>%s</legend>' % escape(ui.get("ap_palettes", "لوحات جاهزة")),
         '  <div class="ap-palettes">',
     ]
