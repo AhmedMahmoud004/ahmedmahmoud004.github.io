@@ -67,11 +67,13 @@ jobs:
           cp -a .nojekyll /tmp/dist/ 2>/dev/null || true
           for d in */ ; do
             case "$d" in
-              assets/|instance/|dist/|.git/|.github/|__pycache__/) continue ;;
+              instance/|dist/|.git/|.github/|__pycache__/) continue ;;
             esac
             cp -a "$d" /tmp/dist/
           done
           rm -rf /tmp/dist/assets/instance /tmp/dist/assets/dist /tmp/dist/assets/__pycache__
+          test -s /tmp/dist/assets/speak.js
+          test -s /tmp/dist/assets/style.css
           du -sh /tmp/dist
           find /tmp/dist -maxdepth 1 -type d | wc -l
 
