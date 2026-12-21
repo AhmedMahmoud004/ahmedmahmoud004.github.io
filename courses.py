@@ -42,7 +42,7 @@ SECTIONS = [
         ("Cybrary", "cybrary.it", "https://www.cybrary.it/", "limited", "paid"),
         ("PortSwigger Web Security Academy", "portswigger.net", "https://portswigger.net/web-security", "full", "none"),
         ("Cisco Skills for All", "skillsforall.com", "https://www.skillsforall.com/", "full", "free"),
-        ("OWASP Top 10", "owasp.org", "https://owasp.org/www-project-top-ten/", "docs", "none"),
+        ("OWASP Top 10", "owasp.org", "https://owasp.org/projects/top-ten", "docs", "none"),
     ]),
     ("db", "courses_sec_db", [
         ("SQLBolt", "sqlbolt.com", "https://sqlbolt.com/", "full", "none"),
@@ -52,7 +52,7 @@ SECTIONS = [
     ]),
     ("ai", "courses_sec_ai", [
         ("Kaggle Learn", "kaggle.com", "https://www.kaggle.com/learn", "full", "none"),
-        ("DeepLearning.AI", "deeplearning.ai", "https://www.deeplearning.ai/courses/", "audit", "paid"),
+        ("DeepLearning.AI", "deeplearning.ai", "https://www.deeplearning.ai/courses", "audit", "paid"),
         ("Hugging Face Learn", "huggingface.co", "https://huggingface.co/learn", "full", "none"),
         ("fast.ai", "fast.ai", "https://www.fast.ai/", "full", "none"),
         ("Elements of AI", "elementsofai.com", "https://www.elementsofai.com/", "full", "free"),
@@ -114,7 +114,7 @@ SECTIONS = [
         ("وصولية Apple", "apple.com", "https://www.apple.com/accessibility/", "docs", "none"),
     ]),
     ("office", "courses_sec_office", [
-        ("GCFGlobal", "edu.gcfglobal.org", "https://edu.gcfglobal.org/", "full", "none"),
+        ("GCFGlobal", "learnfree.org", "https://www.learnfree.org/", "full", "none"),
         ("Microsoft Learn", "learn.microsoft.com", "https://learn.microsoft.com/", "full", "free"),
     ]),
     ("math", "courses_sec_math", [
