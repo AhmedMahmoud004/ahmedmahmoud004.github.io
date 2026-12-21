@@ -35,6 +35,7 @@ PAGE_FILES = {
     "proofread": "proofread.html",
     "search": "search.html",
     "appearance": "appearance.html",
+    "audio": "audio.html",
     "contact": "contact.html",
 }
 

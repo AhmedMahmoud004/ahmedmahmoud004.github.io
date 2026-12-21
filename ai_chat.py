@@ -211,3 +211,49 @@ def model_options():
         for model in provider["models"]:
             out.append({"provider": provider["name"], "model": model})
     return out
+
+
+def ask_audio(audio_bytes, mime_type, prompt, max_tokens=4000, system=None, timeout=120):
+    """يحوّل صوتًا إلى نص عبر Gemini (الصوت مدعوم في generateContent كبيانات مضمّنة).
+
+    يعيد dict: text, provider, model. يرفع QuotaError/AIError مثل ask().
+    """
+    import base64
+
+    encoded = base64.b64encode(audio_bytes).decode("ascii")
+    last_error = None
+    for provider in PROVIDERS:
+        if provider.get("api") != "gemini":
+            continue
+        key = _key(provider)
+        if not key:
+            continue
+        for model in provider["models"]:
+            payload = {
+                "systemInstruction": {"parts": [{"text": system or "أنت محوّل صوت إلى نص دقيق."}]},
+                "contents": [{"role": "user", "parts": [
+                    {"text": prompt},
+                    {"inline_data": {"mime_type": mime_type, "data": encoded}},
+                ]}],
+                "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.2},
+            }
+            request = urllib.request.Request(
+                provider["url"] % (model, key),
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+                parts = data["candidates"][0]["content"]["parts"]
+                text = "".join(part.get("text", "") for part in parts).strip()
+                if text:
+                    return {"text": text, "provider": provider["name"], "model": model}
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+                message = str(exc)
+                if "429" in message or "quota" in message.lower():
+                    continue
+                continue
+    raise AIError("audio transcription failed: %s" % (str(last_error)[:160] if last_error else "no provider"))

@@ -26,6 +26,7 @@ import proofread as proofread_mod
 import refs
 import docfmt
 import appearance
+import audio_text
 import resources as resources_mod
 import search as search_mod
 import translate_engine
@@ -1065,6 +1066,88 @@ def _pr_render(lang, ui, form=None, result=None, error=""):
     finally:
         conn.close()
     return _html(html, max_age=0, lang=lang)
+
+
+AUDIO_STORE = {}
+
+
+def _audio_save(files):
+    token = secrets.token_urlsafe(12)
+    AUDIO_STORE[token] = (files, time.time())
+    for key, item in list(AUDIO_STORE.items()):
+        if time.time() - item[1] > PR_TTL:
+            AUDIO_STORE.pop(key, None)
+    return token
+
+
+def _audio_render(lang, ui, form=None, result=None, error=""):
+    override = {
+        "title": "%s — %s" % (ui.get("au_h1", ""), ui.get("site_name", "")),
+        "description": ui.get("au_lead", ""),
+        "body": audio_text.page_body(ui, lang, form=form, result=result, error=error),
+    }
+    conn = _conn()
+    try:
+        html = renderer.render_page(conn, lang, "audio", BASE_URL, mode="app",
+                                    css_href=CSS, favicon_href=FAVICON, page_override=override)
+    finally:
+        conn.close()
+    return _html(html, max_age=0, lang=lang)
+
+
+@app.route("/<lang>/audio", methods=["GET"])
+def audio_page(lang):
+    if lang not in _langs():
+        abort(404)
+    return _audio_render(lang, _ui(lang))
+
+
+@app.route("/<lang>/audio", methods=["POST"])
+def audio_post(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    upload = request.files.get("file")
+    if not upload or not upload.filename:
+        return _audio_render(lang, ui, error=ui.get("au_no_file", ""))
+    try:
+        data = upload.read()
+        mime = audio_text.validate(upload.filename, data)
+    except ValueError as exc:
+        code = str(exc)
+        message = ui.get("au_too_big", "") if code == "too_big" else ui.get("au_bad_file", "")
+        return _audio_render(lang, ui, error=message)
+    if not _check_and_record(_client_ip()):
+        return _audio_render(lang, ui, error=ui.get("chat_quota", ""))
+    try:
+        result = audio_text.transcribe(data, mime, lang=lang, tashkeel=bool(request.form.get("tashkeel")))
+    except ai_chat.QuotaError:
+        return _audio_render(lang, ui, error=ui.get("chat_quota", ""))
+    except ai_chat.AIError:
+        return _audio_render(lang, ui, error=ui.get("chat_error", ""))
+    except Exception:  # noqa: BLE001
+        return _audio_render(lang, ui, error=ui.get("chat_error", ""))
+    if not result.get("text"):
+        return _audio_render(lang, ui, error=ui.get("au_empty", ""))
+    files = audio_text.outputs(result["text"], result["title"])
+    result["token"] = _audio_save(files)
+    return _audio_render(lang, ui, result=result)
+
+
+@app.route("/<lang>/audio/download/<token>.<ext>", methods=["GET"])
+def audio_download(lang, token, ext):
+    if lang not in _langs():
+        abort(404)
+    item = AUDIO_STORE.get(token)
+    if not item:
+        abort(404)
+    files, stamp = item
+    if time.time() - stamp > PR_TTL or ext not in files:
+        abort(404)
+    blob, mime, filename = files[ext]
+    resp = Response(blob, mimetype=mime)
+    resp.headers["Content-Disposition"] = 'attachment; filename="%s"' % filename
+    return resp
 
 
 @app.route("/<lang>/appearance", methods=["GET"])
