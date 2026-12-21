@@ -25,6 +25,7 @@ import ai_chat
 import proofread as proofread_mod
 import refs
 import docfmt
+import appearance
 import resources as resources_mod
 import search as search_mod
 import translate_engine
@@ -1061,6 +1062,25 @@ def _pr_render(lang, ui, form=None, result=None, error=""):
             conn, lang, "proofread", BASE_URL, mode="app",
             css_href=CSS, favicon_href=FAVICON, page_override=override,
         )
+    finally:
+        conn.close()
+    return _html(html, max_age=0, lang=lang)
+
+
+@app.route("/<lang>/appearance", methods=["GET"])
+def appearance_page(lang):
+    if lang not in _langs():
+        abort(404)
+    ui = _ui(lang)
+    override = {
+        "title": "%s — %s" % (ui.get("ap_h1", "Appearance"), ui.get("site_name", "")),
+        "description": ui.get("ap_lead", ""),
+        "body": appearance.page_body(ui, lang),
+    }
+    conn = _conn()
+    try:
+        html = renderer.render_page(conn, lang, "appearance", BASE_URL, mode="app",
+                                    css_href=CSS, favicon_href=FAVICON, page_override=override)
     finally:
         conn.close()
     return _html(html, max_age=0, lang=lang)

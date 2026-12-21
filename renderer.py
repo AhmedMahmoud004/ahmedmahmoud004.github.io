@@ -104,7 +104,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "search", "source", "contact"]
 
 SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search", "proofread": "proofread"}
 
@@ -619,6 +619,12 @@ def render_page(
             "title": "%s — %s" % (ui.get("courses_h1", ""), site_name),
             "description": ui.get("courses_lead", ""),
             "body": courses_mod.page_body(ui),
+        }
+    if page_key == "appearance" and page_override is None:
+        page = {
+            "title": "%s — %s" % (ui.get("ap_h1", ""), site_name),
+            "description": ui.get("ap_lead", ""),
+            "body": __import__("appearance").page_body(ui, lang),
         }
     if page_key == "proofread" and page_override is None:
         _ui_pr = dict(ui)

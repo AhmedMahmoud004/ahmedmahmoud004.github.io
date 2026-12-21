@@ -781,3 +781,58 @@ button.danger { background: #8a1c1c; border-color: #8a1c1c; }
 
 /* أزرار التحميل في صفحة المصادر */
 .link-list .dl { display: inline-block; margin-inline-start: 0.4rem; padding: 0.25rem 0.6rem; border: 2px solid var(--link); border-radius: 6px; font-size: 0.95rem; min-height: 32px; }
+
+/* ===== لوحة الشكل والمظهر: متغيرات يضبطها الزائر ===== */
+:root {
+  --font-body: system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-size-base: 16px;
+  --font-weight-body: 400;
+  --line-height: 1.7;
+  --letter-spacing: 0px;
+  --content-width: 880px;
+  --anim-speed: 300ms;
+}
+
+html { font-size: var(--font-size-base); }
+
+body {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height);
+  letter-spacing: var(--letter-spacing);
+}
+
+main, .wrap { max-width: var(--content-width); }
+
+.ap-palettes { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-palette {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  border: 2px solid var(--rule);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+.ap-palette:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ap-file-label { display: inline-block; margin-inline-start: 8px; }
+
+html[data-anim="fade"] main > * { animation: ap-fade var(--anim-speed) both; }
+html[data-anim="slide"] main > * { animation: ap-slide var(--anim-speed) both; }
+html[data-anim="zoom"] main > * { animation: ap-zoom var(--anim-speed) both; }
+html[data-anim="blur"] main > * { animation: ap-blur var(--anim-speed) both; }
+html[data-anim="bounce"] main > * { animation: ap-bounce var(--anim-speed) both; }
+
+@keyframes ap-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ap-slide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes ap-zoom { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes ap-blur { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+@keyframes ap-bounce { 0% { opacity: 0; transform: translateY(10px); } 60% { transform: translateY(-4px); } 100% { opacity: 1; transform: none; } }
+
+html[data-reduce-motion="1"] *,
+html[data-reduce-motion="1"] *::before,
+html[data-reduce-motion="1"] *::after { animation: none !important; transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
