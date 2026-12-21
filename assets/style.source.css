@@ -972,3 +972,6 @@ img, svg, video { max-width: 100%; height: auto; }
   .site-nav a { padding: 10px 12px; }
   main, .wrap { padding-inline: 12px; }
 }
+
+/* إخفاء مناطق الحالة الفارغة حتى لا تظهر كأشرطة زخرفية */
+.notice:empty, [role="status"]:empty { display: none; }
