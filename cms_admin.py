@@ -279,3 +279,27 @@ def log_screen(rows):
     )
     body = "<p>آخر ١٠٠ عملية في اللوحة، الأحدث الأول.</p><ul class=\"admin-list\">%s</ul>" % items
     return articles.admin_layout("سجل التغييرات", body)
+
+
+def danger_screen(csrf, counts, notice=""):
+    body = """
+%s
+<p>هذه المنطقة للحذف الجماعي. كل عملية هنا نهائية ومفيش رجوع، ومحتاجة كتابة «حذف نهائي» بالنص.</p>
+<h2>حذف كل كتابات الاستوديو</h2>
+<p>عدد الكتابات المحفوظة: %d (منها المنشور والمسودات).</p>
+<form method="post" action="/admin/danger/studio" class="admin-form">
+  <input type="hidden" name="csrf" value="%s">
+  <p><label for="confirm-studio">اكتب «حذف نهائي» للتأكيد</label><br>
+     <input id="confirm-studio" name="confirm" type="text" required autocomplete="off"></p>
+  <p><button type="submit">احذف كل الكتابات نهائي</button></p>
+</form>
+<h2>حذف كل صفحات اللوحة</h2>
+<p>عدد الصفحات: %d. الصفحات اللي بتنشئها من لوحة الإدارة فقط، مش صفحات الموقع الأصلية.</p>
+<form method="post" action="/admin/danger/pages" class="admin-form">
+  <input type="hidden" name="csrf" value="%s">
+  <p><label for="confirm-pages">اكتب «حذف نهائي» للتأكيد</label><br>
+     <input id="confirm-pages" name="confirm" type="text" required autocomplete="off"></p>
+  <p><button type="submit">احذف كل الصفحات نهائي</button></p>
+</form>
+""" % (_notice(notice), counts.get("posts", 0), _e(csrf), counts.get("pages", 0), _e(csrf))
+    return articles.admin_layout("حذف جماعي", body, nav=articles.admin_nav(csrf))

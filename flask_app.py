@@ -81,9 +81,13 @@ app.config.update(
 )
 
 
-ADMIN_BUTTON = (
+DASHBOARD_BUTTON = (
     '<p class="admin-link-row"><a class="admin-link" href="/admin">'
     '<span aria-hidden="true">&#9881;</span> لوحة التحكم</a></p>'
+)
+SIGNIN_BUTTON = (
+    '<p class="admin-link-row"><a class="admin-link" href="/admin/login" '
+    'aria-label="دخول إلى لوحة التحكم">دخول</a></p>'
 )
 
 
@@ -98,14 +102,9 @@ def _admin_button(response):
         body = response.get_data(as_text=True)
     except (RuntimeError, UnicodeDecodeError):
         return response
-    if 'class="header-navs"' not in body or "admin-link" in body:
-        return response
-    marker = '<form class="header-search '
-    if marker in body:
-        body = body.replace(marker, ADMIN_BUTTON + marker, 1)
-    else:
-        body = body.replace('<div class="header-navs">', ADMIN_BUTTON + '<div class="header-navs">', 1)
-    response.set_data(body)
+    if "admin-link-row" in body:
+        body = body.replace(SIGNIN_BUTTON, DASHBOARD_BUTTON, 1)
+        response.set_data(body)
     return response
 
 
@@ -2119,6 +2118,61 @@ def admin_nav_delete(item_id):
                 return redirect("/admin/nav?deleted=1")
             return _admin_html(cms_admin.delete_confirm("الرابط", row["label"], action, _csrf()), 400)
         return _admin_html(cms_admin.delete_confirm("الرابط", row["label"], action, _csrf()))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/danger", methods=["GET"])
+def admin_danger():
+    if not _is_admin():
+        abort(403)
+    conn = _conn()
+    try:
+        cms.ensure(conn)
+        studio_store.ensure(conn)
+        counts = {
+            "posts": conn.execute("SELECT COUNT(*) FROM studio_posts").fetchone()[0],
+            "pages": conn.execute("SELECT COUNT(*) FROM cms_pages").fetchone()[0],
+        }
+        notice = "تم الحذف." if request.args.get("done") else ""
+        return _admin_html(cms_admin.danger_screen(_csrf(), counts, notice=notice))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/danger/studio", methods=["POST"])
+def admin_danger_studio():
+    if not _is_admin():
+        abort(403)
+    if not _check_csrf():
+        abort(403)
+    if (request.form.get("confirm") or "").strip() != "حذف نهائي":
+        return _admin_html("<p>التأكيد غير مطابق. لم يُحذف شيء.</p>", 400)
+    conn = _conn()
+    try:
+        studio_store.ensure(conn)
+        conn.execute("DELETE FROM studio_posts")
+        conn.commit()
+        return redirect("/admin/danger?done=1")
+    finally:
+        conn.close()
+
+
+@app.route("/admin/danger/pages", methods=["POST"])
+def admin_danger_pages():
+    if not _is_admin():
+        abort(403)
+    if not _check_csrf():
+        abort(403)
+    if (request.form.get("confirm") or "").strip() != "حذف نهائي":
+        return _admin_html("<p>التأكيد غير مطابق. لم يُحذف شيء.</p>", 400)
+    conn = _conn()
+    try:
+        cms.ensure(conn)
+        conn.execute("DELETE FROM cms_blocks")
+        conn.execute("DELETE FROM cms_pages")
+        conn.commit()
+        return redirect("/admin/danger?done=1")
     finally:
         conn.close()
 

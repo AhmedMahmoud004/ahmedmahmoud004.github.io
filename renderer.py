@@ -62,6 +62,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
     <p class="brand">
       <a href="{{HOME}}">{{SITENAME}}</a>
     </p>
+    {{LOGINLINK}}
     {{SEARCHFORM}}
     <div class="header-navs">
       <nav class="site-nav" aria-label="{{NAV}}">
@@ -629,6 +630,23 @@ def cms_nav_rows(conn, slot):
     return [(row["href"], row["label"]) for row in rows]
 
 
+APP_ORIGIN = "https://ahmedmahmoud2005.pythonanywhere.com"
+
+
+def access_link(mode, lang):
+    """رابط الدخول يظهر دائمًا: في النسخة الثابتة يوجّه إلى الموقع الأساسي."""
+    text = "دخول" if lang == "ar" else "Sign in"
+    label = "دخول إلى لوحة التحكم" if lang == "ar" else "Sign in to the dashboard"
+    if mode == "app":
+        href = "/admin/login"
+    else:
+        href = APP_ORIGIN + "/admin/login"
+    return (
+        '<p class="admin-link-row"><a class="admin-link" href="%s" aria-label="%s">%s</a></p>'
+        % (href, label, text)
+    )
+
+
 def _nav_items(conn, languages, ui, mode, lang, page_key, nav_pages):
     items = []
     for key in nav_pages:
@@ -979,6 +997,7 @@ def render_page(
         "{{MODEWEB}}": ui.get("search_mode_web", ""),
         "{{MODEAI}}": ui.get("search_mode_ai", ""),
         "{{SEARCHGO}}": ui.get("search_go", ""),
+        "{{LOGINLINK}}": access_link(mode, lang),
         "{{SEARCHFORM}}": _search_form(ui, lang, "h"),
         "{{SHARELABEL}}": ui.get("share_label", ""),
         "{{SHARELINKS}}": _share_links(mode, lang, page_key, base_url, page.get("title", ""), ui),

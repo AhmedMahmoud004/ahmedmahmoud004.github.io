@@ -391,6 +391,7 @@ def admin_nav(csrf=""):
         '<li><a href="/admin/media">مكتبة الوسائط</a></li>'
         '<li><a href="/admin/nav">ترتيب القوائم</a></li>'
         '<li><a href="/admin/log">سجل التغييرات</a></li>'
+        '<li><a href="/admin/danger">حذف جماعي</a></li>'
         '<li><a href="/admin/files">الملفات والمساحة</a></li>'
         '<li><form method="post" action="/admin/logout" class="inline-form">'
         '<input type="hidden" name="csrf" value="%s">'
