@@ -702,7 +702,7 @@ def about(lang):
 def sitemap():
     conn = _conn()
     try:
-        body = renderer.sitemap_xml(conn, BASE_URL, mode="app")
+        body = renderer.sitemap_xml(conn, renderer.PRIMARY_BASE, mode="static")
     finally:
         conn.close()
     extra = []
@@ -2179,5 +2179,4 @@ def admin_article_delete(article_id):
         articles.delete_article(article_id)
         return redirect("/admin?deleted=1")
     return _admin_html(articles.delete_confirm(article, _csrf()))
-
 
