@@ -756,7 +756,7 @@ def render_page(
         page = {
             "title": "%s — %s" % (ui.get("res_h1", ""), site_name),
             "description": ui.get("res_lead", ""),
-            "body": resources_page_mod.page_body(ui),
+            "body": resources_page_mod.page_body(ui, lang),
         }
     if page_key == "courses" and page_override is None:
         page = {

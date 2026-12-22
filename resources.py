@@ -6,6 +6,8 @@
 
 from html import escape
 
+import refs_access
+
 # (الاسم الظاهر، النطاق المعروض، الرابط)
 RESOURCES = [
     {
@@ -370,7 +372,7 @@ def count_links():
     return sum(len(group["links"]) for group in RESOURCES)
 
 
-def page_body(ui):
+def page_body(ui, lang="ar"):
     """يبني جسم صفحة المصادر بالعناوين المترجمة."""
     parts = ['<h1>%s</h1>' % escape(ui.get("res_h1", "")),
              '<p class="lead">%s</p>' % escape(ui.get("res_lead", ""))]
@@ -401,6 +403,7 @@ def page_body(ui):
                 % (escape(url), escape(name), escape(domain), extra)
             )
         parts.append("</ul>")
+    parts.append(refs_access.render(lang))
     parts.append('<p class="notice">%s</p>' % escape(ui.get("books_note", "")))
     parts.append('<p class="hint">%s</p>' % escape(ui.get("res_note", "")))
     return "\n".join(parts)
