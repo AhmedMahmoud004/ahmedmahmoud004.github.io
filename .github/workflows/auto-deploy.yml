@@ -106,6 +106,19 @@ jobs:
           git commit -m "auto publish: content $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
 
+      - name: Ping IndexNow
+        if: steps.change.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          KEY=b7f3c9a2e5d6481f9a0c3b7d2e6f4a81
+          HOST=ahmedmahmoud004.github.io
+          URLS=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<[^>]*>//g' | grep "^https://$HOST/" | head -10000 | jq -R . | jq -s .)
+          jq -n --arg host "$HOST" --arg key "$KEY" --arg kl "https://$HOST/$KEY.txt" --argjson urls "$URLS" \
+            '{host: $host, key: $key, keyLocation: $kl, urlList: $urls}' > /tmp/indexnow.json
+          curl -sS -o /dev/null -w 'indexnow status: %{http_code}\n' \
+            -X POST -H 'Content-Type: application/json; charset=utf-8' \
+            --data-binary @/tmp/indexnow.json https://api.indexnow.org/indexnow
+
       - name: Report failure
         if: failure()
         run: |
