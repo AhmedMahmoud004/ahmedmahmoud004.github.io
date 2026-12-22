@@ -30,7 +30,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESC}}">
 <meta name="author" content="{{AUTHOR}}">
-<meta name="keywords" content="{{KEYWORDS}}">
+{{KEYWORDSMETA}}
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{{CANONICAL}}">
 {{ALTERNATES}}
@@ -52,9 +52,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <script type="application/ld+json">
 {{SCHEMA}}
 </script>
-<script type="application/ld+json">
-{{PERSON}}
-</script>
+{{PERSONBLOCK}}
 </head>
 <body>
 <a class="skip-link" href="#main">{{SKIP}}</a>
@@ -678,6 +676,36 @@ def _lang_items(languages, ui, mode, lang, page_key):
     return "\n".join(items)
 
 
+PRIMARY_BASE = "https://ahmedmahmoud004.github.io"
+
+MIRROR_KEYS = (
+    "home", "author", "about", "learn", "source", "chat", "tools", "resources",
+    "courses", "translate", "proofread", "search", "appearance", "audio",
+    "writing", "open", "download", "contact",
+)
+
+
+def _canonical_url(base_url, mode, lang, page_key, page):
+    """رابط عام واحد لكل صفحة: النسخ على الاستضافات الأخرى تشير إليه."""
+    if page.get("path"):
+        return base_url.rstrip("/") + page["path"]
+    if mode == "app" and page_key in MIRROR_KEYS:
+        return absolute_url(PRIMARY_BASE, "static", lang, page_key)
+    return absolute_url(base_url, mode, lang, page_key)
+
+
+def _person_block(page_key, lang, base_url, mode, site_name):
+    """بيانات Person في صفحتي التعريف والرئيسية فقط، بلا أي بيانات هوية."""
+    if page_key not in ("home", "author"):
+        return ""
+    data = author.person_schema(
+        lang, base_url, site_name, absolute_url(base_url, mode, lang, "author")
+    )
+    return '<script type="application/ld+json">\n%s\n</script>' % json.dumps(
+        data, ensure_ascii=False, indent=2
+    ).replace("</", "<\\/")
+
+
 def _schema(page, lang, base_url, mode, languages, page_key):
     root = base_url.rstrip("/")
     person_ref = {"@id": root + "/#person"}
@@ -784,7 +812,7 @@ def render_page(
         page = {
             "title": "%s — %s" % (ui.get("res_h1", ""), site_name),
             "description": ui.get("res_lead", ""),
-            "body": resources_page_mod.page_body(ui, lang),
+            "body": resources_page_mod.page_body(ui),
         }
     if page_key == "courses" and page_override is None:
         page = {
@@ -854,8 +882,6 @@ def render_page(
             "description": ui.get("tr_lead", ""),
             "body": translate_page_mod.page_body(ui, form={"lang": lang, "_action_base": _action_base}),
         }
-    page["title"] = author.title_with_name(page["title"], lang)
-    page["description"] = author.description_with_name(page["description"], lang)
     body_html = _fill_links(page["body"], mode, lang, email).strip()
     body_html = body_html.replace("{tools_list}", tools_list_html(ui, lang))
     body_html = body_html.replace("{task_heading}", ui.get("task_heading", ""))
@@ -902,27 +928,30 @@ def render_page(
         )
     body_html = bdi_html(body_html, lang)
 
+    canonical_url = _canonical_url(base_url, mode, lang, page_key, page)
+    if mode == "app" and page_key in MIRROR_KEYS and not page.get("path"):
+        alt_base, alt_mode = PRIMARY_BASE, "static"
+    else:
+        alt_base, alt_mode = base_url, mode
     html = BASE_TEMPLATE
     replacements = {
         "{{LANG}}": lang,
         "{{DIR}}": lang_info["dir"],
         "{{TITLE}}": page["title"],
         "{{DESC}}": page["description"],
-        "{{CANONICAL}}": (base_url.rstrip("/") + page["path"]) if page.get("path") else absolute_url(base_url, mode, lang, page_key),
-        "{{ALTERNATES}}": _alternates(languages, base_url, mode, lang, page_key, default_lang),
+        "{{CANONICAL}}": canonical_url,
+        "{{ALTERNATES}}": _alternates(languages, alt_base, alt_mode, lang, page_key, default_lang),
         "{{OGLOCALE}}": OG_LOCALES.get(lang, lang),
         "{{CSS}}": css_href,
         "{{FAVICON}}": favicon_href,
-        "{{SCHEMA}}": _schema(page, lang, base_url, mode, languages, page_key),
-        "{{PERSON}}": json.dumps(
-            author.person_schema(
-                lang, base_url, site_name, absolute_url(base_url, mode, lang, "author")
-            ),
-            ensure_ascii=False,
-            indent=2,
-        ).replace("</", "<\\/"),
+        "{{SCHEMA}}": _schema(page, lang, alt_base, alt_mode, languages, page_key),
+        "{{PERSONBLOCK}}": _person_block(page_key, lang, alt_base, alt_mode, site_name),
         "{{AUTHOR}}": "%s (%s)" % (author.ARABIC, author.LATIN),
-        "{{KEYWORDS}}": author.keywords(),
+        "{{KEYWORDSMETA}}": (
+            '<meta name="keywords" content="%s">' % author.keywords()
+            if page_key == "author"
+            else ""
+        ),
         "{{AUTHORURL}}": page_url(mode, lang, "author"),
         "{{AUTHORLABEL}}": author.footer_link_label(lang),
         "{{SKIP}}": ui["skip"],
