@@ -1,0 +1,54 @@
+name: d1-setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Find or create D1 database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@3.99.0 d1 list --json > /tmp/dbs.json || echo '[]' > /tmp/dbs.json
+          ID=$(python3 db/find_db.py /tmp/dbs.json)
+          if [ -z "$ID" ]; then
+            echo "creating database"
+            npx --yes wrangler@3.99.0 d1 create egblindtech-content --json > /tmp/newdb.json
+            ID=$(python3 db/find_db.py /tmp/newdb.json)
+          else
+            echo "database already exists"
+          fi
+          test -n "$ID"
+          echo "DATABASE_ID=$ID" >> "$GITHUB_ENV"
+          echo "D1 database id: $ID"
+
+      - name: Apply schema
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3.99.0 d1 execute egblindtech-content --remote --file=db/schema.sql
+
+      - name: Load content
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3.99.0 d1 execute egblindtech-content --remote --file=db/seed.sql
+
+      - name: Verify
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@3.99.0 d1 execute egblindtech-content --remote --command "SELECT COUNT(*) AS pages FROM pages"
+          npx --yes wrangler@3.99.0 d1 execute egblindtech-content --remote --command "SELECT p.path FROM pages_fts f JOIN pages p ON p.id=f.rowid WHERE pages_fts MATCH 'برايل' LIMIT 3"
