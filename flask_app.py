@@ -436,6 +436,14 @@ def resources_page(lang):
     return _render(lang, "resources")
 
 
+@app.route("/<lang>/updates", methods=["GET"])
+@app.route("/<lang>/updates.html", methods=["GET"])
+def updates_page(lang):
+    if lang not in _langs():
+        abort(404)
+    return _render(lang, "updates")
+
+
 # ---------------- صفحة الترجمة ----------------
 
 TR_LIMIT_PER_HOUR = 30

@@ -1,0 +1,531 @@
+{
+ "generated": "2026-12-23",
+ "entries": [
+  {
+   "date": "2026-12-23",
+   "items": [
+    {
+     "text": "زرار الدخول ظاهر في هيدر كل صفحة، ويتحول إلى «لوحة التحكم» بعد الدخول",
+     "cat": "fix"
+    },
+    {
+     "text": "فحص صحة للاستضافات الأربع يسجّل كود الاستجابة وزمنها في status.json",
+     "cat": "hosting"
+    },
+    {
+     "text": "إصلاح وركفلو النشر: تاريخ كامل، وrebase بأربع محاولات قبل الدفع",
+     "cat": "hosting"
+    },
+    {
+     "text": "الرقم في صفحة التواصل بصيغة مقروءة ورابط اتصال، وفي ContactPoint وContactPage",
+     "cat": "content"
+    },
+    {
+     "text": "IndexNow يقدّم ٤٢٠ رابطًا إلى Bing وYandex وSeznam وNaver، ومتحقَّق باستجابة 200/202",
+     "cat": "search"
+    },
+    {
+     "text": "الكلمات المفتاحية على كل الصفحات، واسم الموقع وصيغ الاسم في الوصف والبيانات المنظمة",
+     "cat": "search"
+    },
+    {
+     "text": "مكتبة وسائط كاملة: كل أنواع الملفات، وصف بديل إلزامي، عام أو خاص، ومعاينة",
+     "cat": "content"
+    },
+    {
+     "text": "اكتملت طبقات الاستوديو لكل المناهج الأربعة عشر: العالم والأدوات والأسئلة، مع مصدر لكل منهج",
+     "cat": "content"
+    },
+    {
+     "text": "health: host probe script + first measured status.json",
+     "cat": "hosting"
+    },
+    {
+     "text": "ci: fix wrangler d1 create flags",
+     "cat": "hosting"
+    },
+    {
+     "text": "ci: d1 setup workflow (manual dispatch)",
+     "cat": "hosting"
+    },
+    {
+     "text": "d1: schema, seed exporter (540 pages), db id helper",
+     "cat": "hosting"
+    },
+    {
+     "text": "d1 scaffolding: schema with fts5 + read-only pages function (not deployed yet)",
+     "cat": "hosting"
+    },
+    {
+     "text": "studio: complete school layers for all 14 approaches with sources",
+     "cat": "content"
+    },
+    {
+     "text": "studio: school layers (world, tools, questions, source) for 6 approaches",
+     "cat": "content"
+    },
+    {
+     "text": "media library: all media types, real type sniffing, generated names, public/private, preview, required alt, idle logout",
+     "cat": "content"
+    },
+    {
+     "text": "ci: fix push race (rebase+retries), full history, IndexNow to 4 engines",
+     "cat": "hosting"
+    },
+    {
+     "text": "SEO: keywords on all pages, site name + name forms in descriptions, phone in ContactPoint/ContactPage schema",
+     "cat": "hosting"
+    },
+    {
+     "text": "زرار الدخول/لوحة التحكم في الهيدر دائمًا، ومنطقة حذف جماعي بتأكيد",
+     "cat": "content"
+    },
+    {
+     "text": "اسم الموقع: تكنولوجيا الكفيف المصري في العناوين والفوتر والبيانات المنظمة والمانيفست",
+     "cat": "content"
+    },
+    {
+     "text": "الواجهة العامة: شيل اسم صاحب الموقع من الرئيسية والفوتر، وفك ربط صفحة التعريف",
+     "cat": "content"
+    },
+    {
+     "text": "الاستوديو خاص بلوحة التحكم، كتابات عامة/خاصة، وزرار لوحة التحكم للجلسة المسجلة فقط",
+     "cat": "content"
+    },
+    {
+     "text": "workflow: IndexNow ping must not fail the publish",
+     "cat": "hosting"
+    },
+    {
+     "text": "استوديو الكتابة: 18 نوعًا و14 منهجًا و5 مستويات، بخطة كتابة ومصادر",
+     "cat": "content"
+    },
+    {
+     "text": "flask: author page route, sitemap on the preferred host",
+     "cat": "hosting"
+    },
+    {
+     "text": "renderer: one canonical host, hreflang to it, author page, no name in every title",
+     "cat": "hosting"
+    },
+    {
+     "text": "author: keep name forms on the bio page only, no birth year in schema",
+     "cat": "search"
+    },
+    {
+     "text": "المصادر: 45 مرجع إتاحة متحقق منه بالتاريخ (عربي وإنجليزي)",
+     "cat": "content"
+    },
+    {
+     "text": "workflow: ping IndexNow after each publish (Bing, Yandex, Seznam, Naver)",
+     "cat": "hosting"
+    },
+    {
+     "text": "SEO: author name in every page title, description, keywords, Person schema, bio page, and site search by name",
+     "cat": "search"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "items": [
+    {
+     "text": "تطبيق أندرويد 1.1 بصوت قارئ الشاشة، ونسخة 1.0 محذوفة",
+     "cat": "content"
+    },
+    {
+     "text": "الموقع منشور على أربع استضافات مجانية: PythonAnywhere وGitHub Pages وNetlify وCloudflare Pages",
+     "cat": "hosting"
+    },
+    {
+     "text": "لوحة تحكم كاملة للمحتوى: صفحات ومكوّنات وقوائم وسجل تغييرات",
+     "cat": "content"
+    },
+    {
+     "text": "استوديو الكتابة: ثمانية عشر جنسًا، وأربعة عشر منهجًا، وخمسة مستويات لغوية",
+     "cat": "content"
+    },
+    {
+     "text": "٤٥ مصدرًا ومرجعًا متحققًا في قسم المصادر، مع تاريخ تحقق لكل مصدر",
+     "cat": "content"
+    },
+    {
+     "text": "CMS: nav in template, sitemap, static build, media in snapshot",
+     "cat": "search"
+    },
+    {
+     "text": "workflow: keep remote version",
+     "cat": "hosting"
+    },
+    {
+     "text": "CMS: pages, blocks, media, nav, change log + admin screens",
+     "cat": "hosting"
+    },
+    {
+     "text": "APK 1.1: TTS bridge, new signing key, download page update",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة تواصل: بيانات التواصل المباشر (٤ إيميلات، الهاتف، واتساب، تليجرام) بالعربي والإنجليزي",
+     "cat": "content"
+    },
+    {
+     "text": "دمج: النشر التلقائي (منطق النشر في tools/publish.sh)",
+     "cat": "hosting"
+    },
+    {
+     "text": "النشر التلقائي: نقل منطق النشر إلى tools/publish.sh وتثبيت .deploy-hash",
+     "cat": "hosting"
+    },
+    {
+     "text": "إصلاح: نسخ مجلد assets في حزمة النشر",
+     "cat": "content"
+    },
+    {
+     "text": "نشر تلقائي: بناء المحتوى ونشره على الأربع نسخ كل 15 دقيقة",
+     "cat": "content"
+    },
+    {
+     "text": "نطق الصفحة: زرار اقرأ الصفحة واقرأ هذا القسم في كل الصفحات",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة تحميل تطبيق أندرويد + الحزمة الموقعة",
+     "cat": "content"
+    },
+    {
+     "text": "اسم التطبيق: Egyptian Blind Technology",
+     "cat": "content"
+    },
+    {
+     "text": "PWA: manifest وأيقونات وعامل خدمة وزر تثبيت",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة الأوامر: تثبيت بأمر واحد على ويندوز + تقييم winget/Chocolatey",
+     "cat": "content"
+    },
+    {
+     "text": "إضافة egblindtech.bat كملف ويندوز الأساسي",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة «افتح الموقع من موجّه الأوامر» + ملفات تنزيل cmd/ps1/sh",
+     "cat": "content"
+    },
+    {
+     "text": "تسريع DNS: preconnect وdns-prefetch للأصول الخارجية",
+     "cat": "content"
+    },
+    {
+     "text": "إصلاح صندوق نسخ الرابط: div بدل p حتى يصل الحقل فعلاً ويعمل البديل",
+     "cat": "content"
+    },
+    {
+     "text": "نسخ الرابط: بديل بصندوق نص بدل نافذة prompt عند غياب الحافظة",
+     "cat": "content"
+    },
+    {
+     "text": "توافق: وضع التباين العالي في ويندوز (forced-colors) وضبط حجم النص في أندرويد",
+     "cat": "content"
+    },
+    {
+     "text": "اسم زر البحث الصوتي بكل اللغات الثلاثين داخل نص حقيقي",
+     "cat": "content"
+    },
+    {
+     "text": "أسماء حقيقية لكل زر: نص مخفي بصريًا داخل زر البحث الصوتي + ربط صريح لمربعات الاختيار",
+     "cat": "content"
+    },
+    {
+     "text": "تدقيق الوصولية: فحص alt للصور وكشف alt باسم ملف",
+     "cat": "content"
+    },
+    {
+     "text": "إزالة نموذج البحث من الفوتر نهائيًا (يبقى في الهيدر فقط) + ربط Google Drive",
+     "cat": "content"
+    },
+    {
+     "text": "private files by default with explicit share links; clearer owner login page",
+     "cat": "content"
+    },
+    {
+     "text": "storage adapter: local uploads and cloud links with provider",
+     "cat": "content"
+    },
+    {
+     "text": "share copy button wiring",
+     "cat": "content"
+    },
+    {
+     "text": "article share buttons and latest posts section on home",
+     "cat": "content"
+    },
+    {
+     "text": "admin file manager with quota and guarded routes",
+     "cat": "content"
+    },
+    {
+     "text": "writing page: genres, techniques, theatre, templates, assistant with docx/txt",
+     "cat": "content"
+    },
+    {
+     "text": "revert inline critical css; keep single external sheet",
+     "cat": "fix"
+    },
+    {
+     "text": "retrieval prefers dictionaries and grammar books",
+     "cat": "content"
+    },
+    {
+     "text": "hide empty status regions",
+     "cat": "content"
+    },
+    {
+     "text": "repair renderer script tags and add cache-busting versions",
+     "cat": "hosting"
+    },
+    {
+     "text": "cache-busting query for site scripts",
+     "cat": "content"
+    },
+    {
+     "text": "explicit auto/light/dark mode following device setting",
+     "cat": "content"
+    },
+    {
+     "text": "group translate url target select",
+     "cat": "content"
+    },
+    {
+     "text": "named groups for search, translate, proofread inputs",
+     "cat": "content"
+    },
+    {
+     "text": "local amiri and cairo woff2 subsets, automatic dark mode",
+     "cat": "content"
+    },
+    {
+     "text": "appearance script on every page, narrow-screen css fixes",
+     "cat": "fix"
+    },
+    {
+     "text": "modern css layer: cards, palette-aware fields, 44px targets",
+     "cat": "content"
+    },
+    {
+     "text": "voice search statuses per mode",
+     "cat": "content"
+    },
+    {
+     "text": "audio to text page: Gemini transcription, docx/xlsx/pptx/txt outputs",
+     "cat": "content"
+    },
+    {
+     "text": "static appearance page and renderer page list",
+     "cat": "hosting"
+    },
+    {
+     "text": "build appearance page for static site",
+     "cat": "content"
+    },
+    {
+     "text": "rebuild static pages with voice search and appearance page",
+     "cat": "hosting"
+    },
+    {
+     "text": "voice search button in header and footer, appearance css additions",
+     "cat": "content"
+    },
+    {
+     "text": "appearance panel: palettes, colours, typography, motion, JSON export",
+     "cat": "fix"
+    },
+    {
+     "text": "minify static HTML safely (text-verified)",
+     "cat": "content"
+    },
+    {
+     "text": "proofread page: references corpus, LanguageTool, docx/xlsx formatting, academic template, library search",
+     "cat": "content"
+    },
+    {
+     "text": "المصادر: أقسام كتب ولغات ومكتبات وأخبار ومراجع أكاديمية + أزرار تحميل (24 قسمًا/208 روابط)",
+     "cat": "content"
+    },
+    {
+     "text": "SEO: SearchAction في المخطط + مفتاح IndexNow",
+     "cat": "search"
+    },
+    {
+     "text": "حذف عنصر «إتاحة المحتوى الرقمي» من الصفحة الرئيسية في ٣٠ لغة",
+     "cat": "content"
+    },
+    {
+     "text": "تحديث الروابط التي تعيد 308 إلى عناوينها النهائية",
+     "cat": "content"
+    },
+    {
+     "text": "توسيع المصادر (17 قسمًا/153 رابطًا) والدورات (69 منصة) + إصلاح رابط Mistral ووصف zh",
+     "cat": "content"
+    },
+    {
+     "text": "aria-label لنموذج البحث في الهيدر والفوتر",
+     "cat": "content"
+    },
+    {
+     "text": "تدقيق وصولية: تسميات صريحة للراديو، مجموعات مسمّاة، أيقونات زخرفية مخفية",
+     "cat": "content"
+    },
+    {
+     "text": "وصف الموقع الجديد في الصفحة الرئيسية والـmeta في ٣٠ لغة",
+     "cat": "content"
+    },
+    {
+     "text": "سطر الصوت لكل خدمة + مشاركة الصفحة ونسخ الرابط في ٣٠ لغة",
+     "cat": "content"
+    },
+    {
+     "text": "البحث: وضع «الموقع والويب معًا» افتراضيًا + مصادر حية داخل الصفحة",
+     "cat": "content"
+    },
+    {
+     "text": "ترجمة نصوص صفحة البحث إلى ٣٠ لغة",
+     "cat": "content"
+    },
+    {
+     "text": "اختيار محرك البحث + بحث في كل المحركات",
+     "cat": "content"
+    },
+    {
+     "text": "نموذج بحث ظاهر في الهيدر والفوتر بكل الصفحات",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة بحث (موقع/ويب/ذكاء اصطناعي) + خانة بحث في الهيدر",
+     "cat": "content"
+    },
+    {
+     "text": "سطر قصير أعلى صفحة المساعد في ٣٠ لغة",
+     "cat": "content"
+    },
+    {
+     "text": "حذف جملة مقدمة المساعد وجملة وصف الفوتر في ٣٠ لغة",
+     "cat": "content"
+    },
+    {
+     "text": "ترجمة رسائل خطأ صفحة الترجمة إلى ٣٠ لغة",
+     "cat": "content"
+    },
+    {
+     "text": "مسار free-courses لصفحة الدورات",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة دورات مجانية (٥٧ منصة، ١٦ قسمًا) + أدوات تحميل المقال + ترجمة بمزوّدي الذكاء الاصطناعي",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة المصادر: إضافة نافذة التقنية + تحسين عرض النطاقات",
+     "cat": "content"
+    },
+    {
+     "text": "صفحتا المصادر والترجمة + أزرار الصوت في المساعد (٣٠ لغة)",
+     "cat": "content"
+    },
+    {
+     "text": "دخول المالك بتوكن لمرة واحدة + أدوات تحرير للمالك في صفحات المقالات + إصلاح قائمة اللغات",
+     "cat": "content"
+    },
+    {
+     "text": "لوحة تحكم بالرابط السحري: مقالات في SQLite، تنقية HTML، 403 بدون جلسة، بريد Resend",
+     "cat": "content"
+    },
+    {
+     "text": "مزوّد ثانٍ مجاني فعليًا: OpenRouter (نماذج مجانية) + تحديث ملاحظة المزوّدين",
+     "cat": "content"
+    },
+    {
+     "text": "ملاحظة المزوّد المتاح، أيقونة محايدة بدل الشعارات غير الرسمية، وتحذير المفاتيح في README",
+     "cat": "content"
+    },
+    {
+     "text": "إعادة بناء الصفحات الثابتة بإشعار الخصوصية وحد الطول",
+     "cat": "content"
+    },
+    {
+     "text": "إزالة ملفات __pycache__ من المستودع العام + إشعار خصوصية المساعد وحد طول الرسالة",
+     "cat": "content"
+    },
+    {
+     "text": "توحيد اسم الموقع في عناوين الصفحات للأردية والبنغالية",
+     "cat": "content"
+    },
+    {
+     "text": "الدفعة الثالثة والرابعة: ترجمة كاملة للسويدية والأوكرانية والبنغالية والفيتنامية والتايلاندية والهوسا والأمهرية والرومانية + تصحيح عدد اللغات",
+     "cat": "content"
+    },
+    {
+     "text": "الدفعة الثانية: ترجمة كاملة للأردية والإندونيسية والهولندية واليونانية والبولندية",
+     "cat": "content"
+    },
+    {
+     "text": "تصغير CSS وHTML آليًا + ترجمة كاملة للألمانية والبرتغالية والروسية واليابانية والهندية",
+     "cat": "content"
+    },
+    {
+     "text": "وضع داكن تلقائي، خطوط لكل لغة، أهداف لمس ٤٤px، ارتفاع سطر 1.7",
+     "cat": "content"
+    },
+    {
+     "text": "ضبط اتجاه العبارات اللاتينية المتتابعة وتصحيح اسم رابط كود المشروع في القائمة",
+     "cat": "content"
+    },
+    {
+     "text": "توسيع إلى ٣٠ لغة + اسم الموقع المترجم + bdi للاتجاه",
+     "cat": "content"
+    },
+    {
+     "text": "عزل الكلمات اللاتينية بـ bdi في النصوص العربية لضبط الاتجاه",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة كود المشروع وروابط المواقع في الفوتر + تحديث sitemap",
+     "cat": "search"
+    },
+    {
+     "text": "صفحة تعلّم البرمجة بسبع لغات برمجة و١٢ لغة واجهة",
+     "cat": "content"
+    },
+    {
+     "text": "أوصاف عربية للبطاقات + عزل اتجاه أسماء الخدمات + مساعد متعدد المزوّدين",
+     "cat": "content"
+    },
+    {
+     "text": "صفحة الأدوات كبطاقات بشعارات محلية + مربع اطلب مهمة",
+     "cat": "content"
+    },
+    {
+     "text": "المساعد الذكي (Gemini) وصفحة أدوات الذكاء الاصطناعي ونموذج رسالة في تواصل، 12 لغة",
+     "cat": "content"
+    },
+    {
+     "text": "إصلاح gzip للأصول وإضافة الإيطالية",
+     "cat": "content"
+    },
+    {
+     "text": "محاذاة النص بحسب اتجاه اللغة (start) بدل اليمين الثابت",
+     "cat": "content"
+    },
+    {
+     "text": "موقع Egyptian Blind Technology: تطبيق Flask + صفحات ثابتة، 11 لغة، SQLite",
+     "cat": "content"
+    }
+   ]
+  }
+ ],
+ "hijri": {
+  "2026-12-23": "14 رَجَب 1448هـ",
+  "2026-12-21": "12 رَجَب 1448هـ"
+ }
+}

@@ -44,6 +44,7 @@ PAGE_FILES = {
     "download": "download.html",
     "writings": "writings.html",
     "contact": "contact.html",
+    "updates": "updates.html",
 }
 
 

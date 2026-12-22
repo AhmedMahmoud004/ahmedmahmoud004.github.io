@@ -150,7 +150,7 @@ TOOLS = [
 ]
 
 
-def site_links(lang, conn=None):
+def site_links(lang, conn=None, mode="app"):
     """روابط المواقع الثلاثة في الفوتر، بنص واضح لكل رابط."""
     data = source.SOURCE.get(lang) or source.SOURCE["en"]
     rows = [
@@ -163,6 +163,10 @@ def site_links(lang, conn=None):
         % (href, bdi_text(label) if lang in RTL_LANGS else label)
         for href, label in rows
     ]
+    lines.append(
+        '      <li><a href="%s">%s</a></li>'
+        % (page_url(mode, lang, "updates"), "آخر تحديثات الموقع" if lang == "ar" else "Site updates")
+    )
     if conn is not None:
         for href, label in cms_nav_rows(conn, "footer"):
             shown = bdi_text(label) if lang in RTL_LANGS else label
@@ -887,7 +891,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio", "writings") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio", "writings", "updates") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
@@ -909,6 +913,14 @@ def render_page(
     email = db.setting(conn, "email")
     nav_pages = NAV_PAGES
 
+    if page_key == "updates" and page_override is None:
+        import updates_log as _updates
+
+        page = {
+            "title": "%s — %s" % (_updates.title(lang), site_name),
+            "description": _updates.description(lang),
+            "body": _updates.page_body(lang),
+        }
     if page_key == "resources" and page_override is None:
         page = {
             "title": "%s — %s" % (ui.get("res_h1", ""), site_name),
@@ -1069,7 +1081,7 @@ def render_page(
         "{{TAGLINE}}": ui["brand_tagline"],
         "{{FOOTNOTE}}": ui["footer_note"],
         "{{FOOTCONTACT}}": ui["footer_contact"],
-        "{{SITELINKS}}": site_links(lang, conn),
+        "{{SITELINKS}}": site_links(lang, conn, mode),
         "{{LANGCODE}}": lang,
         "{{SEARCHLABEL}}": ui.get("search_go", ""),
         "{{SEARCHVALUE}}": "",
@@ -1187,7 +1199,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "writings"):
+    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "writings", "updates"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")
