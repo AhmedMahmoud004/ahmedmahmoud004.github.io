@@ -167,6 +167,246 @@ WORLDS = {
         "source": "إدوارد سعيد، «الاستشراق» (1978)؛ غاياتري سبيفاك، «هل يستطيع التابع أن يتكلم؟» (1988).",
         "source_en": "Edward Said, Orientalism (1978); Gayatri Spivak, Can the Subaltern Speak? (1988).",
     },
+    "semiotics": {
+        "ar": {
+            "world": "العالم عند السيميائية علامات: كل شيء يحمل دلالة لأنه يحيل إلى غيره، والمعنى نتيجة قراءة لا خاصية في الشيء. النص نسيج علامات، والقارئ طرف في إنتاجها.",
+            "tools": [
+                "افصل الدال عن المدلول في أهم لفظة في نصك، ثم ابحث عن دال آخر يحمل المدلول نفسه.",
+                "عدّ العلامات الثقافية في المشهد: الملابس، المكان، الأسماء، الوقت، واسأل ماذا تقول بغير أن تُقال.",
+                "اختبر ما يحدث للمعنى لو غيّرت علامة واحدة في المشهد وأبقيت الباقي.",
+            ],
+            "questions": [
+                "إلى ماذا يحيل هذا التفصيل في نصي، ولمن يحيل؟",
+                "هل دلالة المشهد واضحة لأنها مكتوبة، أم لأن القارئ يفترضها؟",
+                "أي علامة أكررها حتى صارت غير مرئية؟",
+            ],
+        },
+        "en": {
+            "world": "For semiotics the world is signs: everything means because it points elsewhere, and meaning is a reading rather than a property of the thing. A text is a web of signs, and the reader is part of producing it.",
+            "tools": [
+                "Separate signifier from signified in your key word, then find another signifier carrying the same signified.",
+                "Count the cultural signs in a scene: clothes, place, names, time, and ask what they say without saying it.",
+                "Test what happens to the meaning if you change one sign in the scene and keep the rest.",
+            ],
+            "questions": [
+                "What does this detail in my text point to, and for whom?",
+                "Is the scene's meaning written, or only assumed by the reader?",
+                "Which sign do I repeat until it became invisible?",
+            ],
+        },
+        "source": "تشارلز ساندرز بيرس، كتاباته عن العلامة؛ أومبرتو إيكو، «نظرية التأويل» (1990).",
+        "source_en": "Charles Sanders Peirce, writings on the sign; Umberto Eco, The Limits of Interpretation (1990).",
+    },
+    "pragmatics": {
+        "ar": {
+            "world": "العالم عند التداولية أفعال: الكلام يفعل شيئًا — يَعِد، يأمر، يعتذر، يكشف. المعنى يتحدد بمقام القول وبالقصد وبما يفترضه المتكلم في مستمعه.",
+            "tools": [
+                "حدّد الفعل الذي تريده من كل مشهد: هل أُخبر، أم أُقنع، أم أُغيّر موقفًا؟",
+                "اكتب الجملة نفسها لثلاثة مقامات مختلفة، ولاحظ ما يجب أن يتغيّر فيها.",
+                "افحص الافتراضات المسبقة في حوارك: ما الذي يفترضه المتكلم بلا أن يقوله؟",
+            ],
+            "questions": [
+                "ماذا أريد أن يفعل القارئ بعد هذه الفقرة بالضبط؟",
+                "ما الذي يفترضه نصي عن قارئه، وهل الافتراض في محله؟",
+                "أي جملة تقول أكثر مما تقصد، وأخرى تقول أقل؟",
+            ],
+        },
+        "en": {
+            "world": "For pragmatics the world is acts: speech does something — promises, orders, apologises, reveals. Meaning is fixed by situation, intention, and what the speaker assumes of the listener.",
+            "tools": [
+                "Name the act you want from each scene: to inform, to persuade, or to change a position?",
+                "Write the same sentence for three different situations and note what must change.",
+                "Examine presuppositions in your dialogue: what does the speaker assume without saying it?",
+            ],
+            "questions": [
+                "What exactly do I want the reader to do after this paragraph?",
+                "What does my text assume about its reader, and is the assumption fair?",
+                "Which sentence says more than I mean, and which says less?",
+            ],
+        },
+        "source": "جون أوستن، «كيف نفعل الأشياء بالكلمات» (1962)؛ جون سيرل، «أفعال الكلام» (1969).",
+        "source_en": "J. L. Austin, How to Do Things with Words (1962); John Searle, Speech Acts (1969).",
+    },
+    "narratology_anglo": {
+        "ar": {
+            "world": "العالم عند السرديات الأنجلوأمريكية علاقة بين مؤلف ضمني وقارئ: النص بلاغة تُوجّه الحكم والانحياز والمسافة. الراوي ليس محايدًا، والسخرية مسافة تُبنى بعناية.",
+            "tools": [
+                "حدّد أين يريد الراوي من القارئ أن يقف: مع من، وضد من؟",
+                "اختبر المسافة: هل نعرف ما تشعر به الشخصية أم نُحكم عليها من خارج؟",
+                "اقرأ مشهدًا واحدًا بافتراض أن الراوي كاذب، وسجّل ما يتغيّر في المعنى.",
+            ],
+            "questions": [
+                "أي حكم أريد من القارئ أن يصدره، ومتى أصدره بالفعل؟",
+                "هل أثق براويي؟ ولماذا يثق به القارئ أو لا يثق؟",
+                "أين أضحك القارئ على شخصية كنت أنوي أن أرحمها؟",
+            ],
+        },
+        "en": {
+            "world": "For Anglo-American narratology the world is a relation between an implied author and a reader: the text is rhetoric that steers judgement, allegiance and distance. The narrator is never neutral.",
+            "tools": [
+                "Decide where the narrator wants the reader to stand: with whom, against whom?",
+                "Test the distance: do we know what the character feels, or only judge them from outside?",
+                "Read one scene assuming the narrator is lying, and record what changes.",
+            ],
+            "questions": [
+                "What judgement do I want from the reader, and when do they actually make it?",
+                "Do I trust my narrator, and why would the reader trust or distrust them?",
+                "Where do I make the reader laugh at a character I meant to pity?",
+            ],
+        },
+        "source": "واين بوث، «بلاغة الرواية» (1961)؛ جيرالد برنس، «قاموس السرديات» (1987).",
+        "source_en": "Wayne Booth, The Rhetoric of Fiction (1961); Gerald Prince, A Dictionary of Narratology (1987).",
+    },
+    "postmodern": {
+        "ar": {
+            "world": "العالم عند ما بعد الحداثة بلا مركز ولا سردية كبرى تُفسّره: الحقيقة متعددة، والتاريخ قابل لإعادة الكتابة، والنص يعرف أنه نص. اللعب هنا موقف معرفي لا زخرفة.",
+            "tools": [
+                "أدخل نصًا آخر في نصك بوعي، واجعل التناص ظاهرًا لا مخفيًا.",
+                "امزج جنسين في فصل واحد، ودع القارئ يحس بالخياطة بينهما.",
+                "اكتب نهاية تعرف أنها نهاية، واتركها تسأل عن نفسها.",
+            ],
+            "questions": [
+                "أي سردية كبرى أفترضها في نصي بلا أن أنتبه؟",
+                "ما الذي يخسره النص لو صدّقناه حرفيًا؟",
+                "هل اللعب يخدم السؤال، أم يهرب منه؟",
+            ],
+        },
+        "en": {
+            "world": "For postmodernism the world has no centre and no grand narrative to explain it: truth is plural, history is rewritable, and the text knows it is a text. Play is an epistemic stance, not decoration.",
+            "tools": [
+                "Bring another text into yours knowingly, and let the intertext show rather than hide.",
+                "Mix two genres in one chapter and let the reader feel the seam.",
+                "Write an ending that knows it is an ending, and let it question itself.",
+            ],
+            "questions": [
+                "Which grand narrative do I assume without noticing?",
+                "What does the text lose if we take it literally?",
+                "Does the play serve the question, or run from it?",
+            ],
+        },
+        "source": "جان فرانسوا ليوتار، «الوضع ما بعد الحداثي» (1979)؛ ليندا هاتشون، «شعرية ما بعد الحداثة» (1988).",
+        "source_en": "Jean-François Lyotard, The Postmodern Condition (1979); Linda Hutcheon, A Poetics of Postmodernism (1988).",
+    },
+    "cultural": {
+        "ar": {
+            "world": "العالم عند النقد الثقافي علاقات سلطة تُنتَج في الثقافة اليومية: من يُرى، ومن يُسكت، وما يُقدَّم كطبيعي. النص جزء من خطاب أوسع، لا جزيرة مستقلة.",
+            "tools": [
+                "اسأل: من غائب عن هذا المشهد، وماذا يعني غيابه؟",
+                "ابحث عن الكلمة التي تبدو بديهية في نصك، وتتبّع من أين جاءت.",
+                "اقرأ نصك كأنه يُنشر في زمن آخر، وسجّل ما يتغيّر في حكمه.",
+            ],
+            "questions": [
+                "أي خطاب أكرّره في نصي بغير أن أقصد؟",
+                "من يملك الوقت والصوت في هذا العالم الذي أكتبه؟",
+                "ماذا يُقدَّم في نصي على أنه طبيعي، ولمن هذا التقديم؟",
+            ],
+        },
+        "en": {
+            "world": "For cultural criticism the world is power produced in everyday culture: who is seen, who is silenced, what passes as natural. A text is part of a wider discourse, not an island.",
+            "tools": [
+                "Ask who is absent from the scene, and what that absence does.",
+                "Find the word in your text that seems obvious, and trace where it came from.",
+                "Read your text as if published in another era, and note how its judgement shifts.",
+            ],
+            "questions": [
+                "Which discourse am I repeating without intending to?",
+                "Who holds time and voice in the world I am writing?",
+                "What does my text present as natural, and for whom?",
+            ],
+        },
+        "source": "ريموند ويليامز، «الثقافة والمجتمع» (1958)؛ ستيوارت هول، أعماله في التمثيل والخطاب.",
+        "source_en": "Raymond Williams, Culture and Society (1958); Stuart Hall, work on representation and discourse.",
+    },
+    "ecocriticism": {
+        "ar": {
+            "world": "العالم عند النقد الإيكولوجي شبكة متصلة لا خلفية للأحداث: المكان كائن له تاريخ، والإنسان عنصر في المنظومة لا مركزها. النص يُقرأ بحسب ما يفعله بالبيئة التي يتحدث عنها.",
+            "tools": [
+                "أعطِ المكان سطرًا يصف حاله لا ديكوره: ما الذي تغيّر فيه قبل أن يصل إليه أحد؟",
+                "اسأل عن كل كائن غير بشري في المشهد: هل هو فاعل أم زينة؟",
+                "اقرأ وصفك واحذف كل صفة تجميلية، ولاحظ ما يبقى من المكان.",
+            ],
+            "questions": [
+                "هل المكان في نصي خلفية أم طرف في الحدث؟",
+                "ماذا يقول نصي عن الماء والهواء والأرض بغير أن يذكرها؟",
+                "أي حياة غير بشرية أسكتها نصي؟",
+            ],
+        },
+        "en": {
+            "world": "For ecocriticism the world is a connected web, not a backdrop: place has a history, and the human is one element rather than the centre. A text is read by what it does to the environment it speaks of.",
+            "tools": [
+                "Give the place a line describing its own state, not its décor: what changed before anyone arrived?",
+                "Ask of every non-human in the scene: agent or ornament?",
+                "Read your description, cut every decorative adjective, and see what remains of the place.",
+            ],
+            "questions": [
+                "Is place in my text a backdrop or a party to the event?",
+                "What does my text say about water, air and land without naming them?",
+                "Which non-human life has my text silenced?",
+            ],
+        },
+        "source": "تشيريل جلوتفيلتي وهارولد فروم، «النقد الإيكولوجي» (1996)؛ لورانس بيويل، «الإيكولوجية البيئية» (1999).",
+        "source_en": "Cheryll Glotfelty & Harold Fromm, The Ecocriticism Reader (1996); Lawrence Buell, The Environmental Imagination (1999).",
+    },
+    "arabic_modern": {
+        "ar": {
+            "world": "العالم عند المناهج العربية الحديثة تراث يُقرأ بعين ناقدة: ليس نقلاً ولا قطعًا، بل مساءلة لما قيل وكيف قيل. النص الجديد يُقاس بموقعه من هذا التراث لا بمدى مشابهته له.",
+            "tools": [
+                "ارجع إلى أصل عربي واحد في موضوع نصك، واكتب ما يوافقه وما يخالفه.",
+                "افصل بين ما هو قديم في نصك لأنه أصيل، وما هو قديم لأنه عادة.",
+                "اقرأ مسودتك بصوت عالٍ، واسأل: هل هذه لغتي أم لغة كُتبت قبلي؟",
+            ],
+            "questions": [
+                "ما موقفي من التراث الذي أكتب داخله؟",
+                "أي حكم نقدي أكرّره لأني سمعته، لا لأني فحصته؟",
+                "ما الذي أضيفه إلى ما قيل، وما الذي أكرره فقط؟",
+            ],
+        },
+        "en": {
+            "world": "For modern Arabic criticism the world is a tradition read critically: neither copied nor cut off, but questioned in what was said and how. A new text is measured by its position within that tradition, not by resemblance to it.",
+            "tools": [
+                "Go back to one Arabic source on your subject and write what it agrees with and what it contradicts.",
+                "Separate what is old in your text because it is rooted from what is old because it is habit.",
+                "Read your draft aloud and ask: is this my language, or language written before me?",
+            ],
+            "questions": [
+                "Where do I stand in the tradition I write within?",
+                "Which critical judgement do I repeat because I heard it rather than tested it?",
+                "What do I add to what was said, and what do I merely restate?",
+            ],
+        },
+        "source": "طه حسين، «في الأدب الجاهلي» (1927)؛ محمد مندور، «النقد المنهجي عند العرب» (1955)؛ شكري عياد، «موسوعة النقد الأدبي».",
+        "source_en": "Taha Hussein, On Pre-Islamic Literature (1927); Muhammad Mandur, Methodical Criticism among the Arabs (1955); Shukri Ayyad, Encyclopedia of Literary Criticism.",
+    },
+    "arabic_classical": {
+        "ar": {
+            "world": "العالم عند نظريات السرد العربي القديم بلاغة تُبنى بالتفصيل: الحكاية تُحكم بالمقابلة والتشبيه وحسن الابتداء، والقيمة في الصنعة التي تُخفي نفسها. الحكاية عندهم بنية تُقاس، لا انفعال يُترك.",
+            "tools": [
+                "افتح نصك بمقابلة واحدة واضحة بين حالين، ثم اتركها تتضح على مهل.",
+                "اقرأ مشهدًا وصفًا وقصّر الجمل، ثم أطلها، وانظر أي الإيقاعين يخدم الحدث.",
+                "احذف كل تشبيه لا يضيف معنى جديدًا، وأبقِ ما يفتح صورة.",
+            ],
+            "questions": [
+                "هل بداية نصي تفتح بابًا أم تشرح ما سيأتي؟",
+                "أي صورة في نصي تكرر ما قبلها بغير إضافة؟",
+                "لو حكى راوٍ قديم هذا الحدث، ما الذي كان سيحذفه أولًا؟",
+            ],
+        },
+        "en": {
+            "world": "For classical Arabic narrative theory the world is rhetoric built in detail: a tale is governed by parallelism, simile and a well-made opening, and value lies in craft that hides itself. Narrative is a structure to be measured, not a feeling left loose.",
+            "tools": [
+                "Open your text with one clear parallel between two states, and let it unfold slowly.",
+                "Read a descriptive scene with short sentences, then long, and see which rhythm serves the event.",
+                "Cut every simile that adds no new meaning, and keep the ones that open an image.",
+            ],
+            "questions": [
+                "Does my opening open a door, or explain what comes next?",
+                "Which image in my text repeats what precedes it without adding anything?",
+                "If an old narrator told this event, what would they cut first?",
+            ],
+        },
+        "source": "قدامة بن جعفر، «نقد النثر»؛ ابن طباطبا، «عيار الشعر»؛ عبد الفتاح كيليطو، «العين والإبرة» (1992)؛ سعيد يقطين، أعماله في السرد العربي.",
+        "source_en": "Qudama ibn Ja'far, Naqd al-Nathr; Ibn Tabataba, Iyar al-Shi'r; Abdelfattah Kilito, The Eye and the Needle (1992); Said Yaktine, work on Arabic narrative.",
+    },
     "feminist": {
         "ar": {
             "world": "العالم عند النقد النسوي تجربة مقسومة بغير عدل: اللغة نفسها تحمل مواقع للنساء وللرجال. "
