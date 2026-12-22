@@ -1,0 +1,139 @@
+{
+ "checked_at": "2026-12-22T23:44:55Z",
+ "hosts": [
+  {
+   "host": "pythonanywhere",
+   "ok": true,
+   "worst_ms": 229,
+   "codes": [
+    {
+     "path": "/ar/",
+     "code": 200,
+     "ms": 228
+    },
+    {
+     "path": "/ar/contact",
+     "code": 200,
+     "ms": 229
+    }
+   ]
+  },
+  {
+   "host": "github_pages",
+   "ok": true,
+   "worst_ms": 157,
+   "codes": [
+    {
+     "path": "/ar/",
+     "code": 200,
+     "ms": 97
+    },
+    {
+     "path": "/ar/contact",
+     "code": 200,
+     "ms": 157
+    }
+   ]
+  },
+  {
+   "host": "netlify",
+   "ok": true,
+   "worst_ms": 359,
+   "codes": [
+    {
+     "path": "/ar/",
+     "code": 200,
+     "ms": 177
+    },
+    {
+     "path": "/ar/contact",
+     "code": 200,
+     "ms": 359
+    }
+   ]
+  },
+  {
+   "host": "cloudflare_pages",
+   "ok": true,
+   "worst_ms": 207,
+   "codes": [
+    {
+     "path": "/ar/",
+     "code": 200,
+     "ms": 47
+    },
+    {
+     "path": "/ar/contact",
+     "code": 200,
+     "ms": 207
+    }
+   ]
+  }
+ ],
+ "details": [
+  {
+   "url": "https://ahmedmahmoud2005.pythonanywhere.com/ar/",
+   "code": 200,
+   "ms": 228,
+   "ok": true,
+   "host": "pythonanywhere",
+   "path": "/ar/"
+  },
+  {
+   "url": "https://ahmedmahmoud2005.pythonanywhere.com/ar/contact",
+   "code": 200,
+   "ms": 229,
+   "ok": true,
+   "host": "pythonanywhere",
+   "path": "/ar/contact"
+  },
+  {
+   "url": "https://ahmedmahmoud004.github.io/ar/",
+   "code": 200,
+   "ms": 97,
+   "ok": true,
+   "host": "github_pages",
+   "path": "/ar/"
+  },
+  {
+   "url": "https://ahmedmahmoud004.github.io/ar/contact",
+   "code": 200,
+   "ms": 157,
+   "ok": true,
+   "host": "github_pages",
+   "path": "/ar/contact"
+  },
+  {
+   "url": "https://egyptian-blind-tech.netlify.app/ar/",
+   "code": 200,
+   "ms": 177,
+   "ok": true,
+   "host": "netlify",
+   "path": "/ar/"
+  },
+  {
+   "url": "https://egyptian-blind-tech.netlify.app/ar/contact",
+   "code": 200,
+   "ms": 359,
+   "ok": true,
+   "host": "netlify",
+   "path": "/ar/contact"
+  },
+  {
+   "url": "https://egyptian-blind-tech-site.pages.dev/ar/",
+   "code": 200,
+   "ms": 47,
+   "ok": true,
+   "host": "cloudflare_pages",
+   "path": "/ar/"
+  },
+  {
+   "url": "https://egyptian-blind-tech-site.pages.dev/ar/contact",
+   "code": 200,
+   "ms": 207,
+   "ok": true,
+   "host": "cloudflare_pages",
+   "path": "/ar/contact"
+  }
+ ]
+}
