@@ -9,6 +9,7 @@ import json
 import re
 from html import escape
 
+import author
 import db
 import learn
 import cms
@@ -28,7 +29,8 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESC}}">
-<meta name="author" content="Egyptian Blind Technology">
+<meta name="author" content="{{AUTHOR}}">
+<meta name="keywords" content="{{KEYWORDS}}">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{{CANONICAL}}">
 {{ALTERNATES}}
@@ -49,6 +51,9 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 {{DNSHINTS}}
 <script type="application/ld+json">
 {{SCHEMA}}
+</script>
+<script type="application/ld+json">
+{{PERSON}}
 </script>
 </head>
 <body>
@@ -82,6 +87,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <footer class="site-footer">
   <div class="wrap">
     <p>{{SITENAME}} — {{TAGLINE}}</p>
+    <p class="author-line"><a href="{{AUTHORURL}}">{{AUTHORLABEL}}</a></p>
     <p><a href="{{CONTACT}}">{{FOOTCONTACT}}</a></p>
     <ul class="site-links">
 {{SITELINKS}}
@@ -673,6 +679,8 @@ def _lang_items(languages, ui, mode, lang, page_key):
 
 
 def _schema(page, lang, base_url, mode, languages, page_key):
+    root = base_url.rstrip("/")
+    person_ref = {"@id": root + "/#person"}
     site = {
         "@type": "WebSite",
         "name": site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME),
@@ -696,21 +704,41 @@ def _schema(page, lang, base_url, mode, languages, page_key):
         data = {"@context": "https://schema.org"}
         data.update(site)
         data["description"] = page["description"]
-        data["publisher"] = {
-            "@type": "Organization",
-            "name": site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME),
-            "url": base_url.rstrip("/") + "/",
+        data["author"] = person_ref
+        data["publisher"] = person_ref
+    elif page_key in ("articles", "cms"):
+        page_url_abs = (root + page["path"]) if page.get("path") else absolute_url(
+            base_url, mode, lang, page_key
+        )
+        data = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": page["title"],
+            "url": page_url_abs,
+            "mainEntityOfPage": {"@id": page_url_abs},
+            "inLanguage": lang,
+            "description": page["description"],
+            "author": person_ref,
+            "publisher": person_ref,
+            "isPartOf": site,
         }
     else:
+        page_url_abs = (root + page["path"]) if page.get("path") else absolute_url(
+            base_url, mode, lang, page_key
+        )
         data = {
             "@context": "https://schema.org",
             "@type": "WebPage",
             "name": page["title"],
-            "url": absolute_url(base_url, mode, lang, page_key),
+            "url": page_url_abs,
             "inLanguage": lang,
             "description": page["description"],
+            "author": person_ref,
             "isPartOf": site,
         }
+        if page_key == "author":
+            data["mainEntity"] = person_ref
+            data["about"] = person_ref
     return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
 
 
@@ -730,7 +758,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
@@ -814,6 +842,8 @@ def render_page(
             "description": _t["lead"],
             "body": _dl.page_body(ui, lang),
         }
+    if page_key == "author" and page_override is None:
+        page = author.page(lang, site_name, mode)
     if page_key == "contact" and page_override is None:
         page = dict(page)
         page["body"] = contact_details.insert_into(page["body"], lang)
@@ -824,6 +854,8 @@ def render_page(
             "description": ui.get("tr_lead", ""),
             "body": translate_page_mod.page_body(ui, form={"lang": lang, "_action_base": _action_base}),
         }
+    page["title"] = author.title_with_name(page["title"], lang)
+    page["description"] = author.description_with_name(page["description"], lang)
     body_html = _fill_links(page["body"], mode, lang, email).strip()
     body_html = body_html.replace("{tools_list}", tools_list_html(ui, lang))
     body_html = body_html.replace("{task_heading}", ui.get("task_heading", ""))
@@ -863,6 +895,11 @@ def render_page(
             count=1,
             flags=re.S,
         )
+    if page_key == "home":
+        body_html = body_html + "\n" + (
+            '<p class="author-line"><a href="%s">%s</a></p>'
+            % (page_url(mode, lang, "author"), escape(author.home_link_label(lang)))
+        )
     body_html = bdi_html(body_html, lang)
 
     html = BASE_TEMPLATE
@@ -877,6 +914,17 @@ def render_page(
         "{{CSS}}": css_href,
         "{{FAVICON}}": favicon_href,
         "{{SCHEMA}}": _schema(page, lang, base_url, mode, languages, page_key),
+        "{{PERSON}}": json.dumps(
+            author.person_schema(
+                lang, base_url, site_name, absolute_url(base_url, mode, lang, "author")
+            ),
+            ensure_ascii=False,
+            indent=2,
+        ).replace("</", "<\\/"),
+        "{{AUTHOR}}": "%s (%s)" % (author.ARABIC, author.LATIN),
+        "{{KEYWORDS}}": author.keywords(),
+        "{{AUTHORURL}}": page_url(mode, lang, "author"),
+        "{{AUTHORLABEL}}": author.footer_link_label(lang),
         "{{SKIP}}": ui["skip"],
         "{{NAV}}": ui["nav"],
         "{{LANGNAV}}": ui["lang_nav"],
@@ -1008,7 +1056,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact"):
+    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")
@@ -1048,4 +1096,11 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
 
 
 def robots_txt(base_url):
-    return "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % base_url.rstrip("/")
+    return (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /__content/\n"
+        "Disallow: /__diag/\n"
+        "\nSitemap: %s/sitemap.xml\n" % base_url.rstrip("/")
+    )

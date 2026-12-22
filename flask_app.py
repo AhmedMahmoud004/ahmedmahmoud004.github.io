@@ -682,6 +682,14 @@ def home(lang):
     return _render(lang, "home", extras={"latest_posts": latest_posts(lang)})
 
 
+@app.route("/<lang>/author", methods=["GET"])
+@app.route("/<lang>/author.html", methods=["GET"])
+def author_route(lang):
+    if lang not in _langs():
+        abort(404)
+    return _render(lang, "author")
+
+
 @app.route("/<lang>/about", methods=["GET"])
 @app.route("/<lang>/about.html", methods=["GET"])
 def about(lang):

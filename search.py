@@ -8,6 +8,7 @@ import urllib.request
 from html import escape, unescape
 
 import articles
+import author
 import db
 
 ENGINES = [
@@ -63,6 +64,14 @@ def search_site(conn, lang, query, page_url):
     if not needle:
         return []
     results = []
+    if author.matches(needle):
+        results.append(
+            {
+                "title": author.result_title(lang),
+                "url": page_url(lang, "author"),
+                "snippet": author.result_snippet(lang),
+            }
+        )
     for key in SITE_PAGES:
         try:
             page = db.page(conn, lang, key)
@@ -78,6 +87,19 @@ def search_site(conn, lang, query, page_url):
                     "snippet": _snippet(body, needle) or _strip(page["description"]),
                 }
             )
+    try:
+        if not results:
+            author_text = _strip(author.page(lang, "", "app")["body"])
+            if needle.lower() in author_text.lower():
+                results.append(
+                    {
+                        "title": author.result_title(lang),
+                        "url": page_url(lang, "author"),
+                        "snippet": author.result_snippet(lang),
+                    }
+                )
+    except Exception:  # noqa: BLE001 - صفحة التعريف اختيارية
+        pass
     try:
         for item in articles.list_articles(only_published=True):
             if item.get("lang") != lang:
