@@ -96,8 +96,8 @@ _EXTRA_ALIASES = [
 ]
 ALIASES.extend(_EXTRA_ALIASES)
 
-TOPICS_AR = "تقنيات المكفوفين، قارئ الشاشة، NVDA، طريقة برايل، إتاحة، مصر"
-TOPICS_EN = "blind technology, screen reader, NVDA, Braille, accessibility, Egypt"
+TOPICS_AR = "تكنولوجيا الكفيف المصري، تقنيات المكفوفين، قارئ الشاشة، NVDA، طريقة برايل، إتاحة، مصر"
+TOPICS_EN = "Egyptian Blind Technology, blind technology, screen reader, NVDA, Braille, accessibility, Egypt"
 
 _AR_MARKS = re.compile(r"[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]")
 _NON_WORD = re.compile(r"[^\w\s]+", re.UNICODE)

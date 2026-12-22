@@ -724,17 +724,93 @@ def _person_block(page_key, lang, base_url, mode, site_name):
     ).replace("</", "<\\/")
 
 
+PHONE_E164 = "+201119085934"
+PHONE_READABLE = "0111 908 5934"
+PHONE_TEL = "tel:+201119085934"
+
+
+def _org_node(site_name, root, languages):
+    """عقدة المنظمة: الاسم والهاتف ونقطة التواصل، مصدرها صفحة التواصل."""
+    langs = [item["code"] for item in languages] if languages else ["ar", "en"]
+    return {
+        "@type": "Organization",
+        "@id": root + "/#organization",
+        "name": site_name,
+        "url": root + "/",
+        "telephone": PHONE_E164,
+        "contactPoint": [
+            {
+                "@type": "ContactPoint",
+                "telephone": PHONE_E164,
+                "contactType": "Contact",
+                "areaServed": "EG",
+                "availableLanguage": langs,
+            }
+        ],
+    }
+
+
+def _contact_description(lang, site_name):
+    """وصف صفحة التواصل: الرقم بصيغة مقروءة، لتظهر في نتائج البحث."""
+    if lang == "ar":
+        return "بيانات التواصل مع %s: الهاتف %s، واتساب وتليجرام على الرقم نفسه، وأربعة عناوين بريد إلكتروني." % (
+            site_name,
+            PHONE_READABLE,
+        )
+    return "Contact details for %s: phone %s, WhatsApp and Telegram on the same number, and four email addresses." % (
+        site_name,
+        PHONE_E164,
+    )
+
+
+def _contact_keywords(lang):
+    """كلمات صفحة التواصل: الرقم بصيغتيه مع صيغ الاسم."""
+    if lang == "ar":
+        extra = "هاتف %s، رقم الهاتف %s، اتصل بـ %s، واتساب %s" % (
+            PHONE_READABLE,
+            PHONE_E164,
+            PHONE_E164,
+            PHONE_E164,
+        )
+    else:
+        extra = "phone %s, call %s, WhatsApp %s" % (PHONE_E164, PHONE_E164, PHONE_E164)
+    return author.keywords() + "، " + extra
+
+
+def _site_alt_names(lang):
+    """صيغ اسم الموقع: العربية والإنجليزية، بترتيب يبدأ باسم لغة الصفحة."""
+    ar = site_names.SITE_NAMES.get("ar") or site_names.SITE_NAMES["ar"]
+    latin = site_names.LATIN_NAME
+    names = [ar, latin]
+    if lang == "en":
+        names.reverse()
+    extra = [n for n in (site_names.SITE_NAMES.get(lang),) if n and n not in names]
+    return names + extra
+
+
+def _meta_description(page_key, lang, desc, site_name):
+    """وصف البحث: اسم الموقع وصيغة الاسم مع السنة في الصفحة الرئيسية فقط."""
+    if page_key != "home" or not desc:
+        return desc
+    if lang == "ar":
+        extra = "%s — أحمد محمود (أحمد محمود 2005)" % site_name
+    elif lang == "en":
+        extra = "%s — Ahmed Mahmoud (Ahmed Mahmoud 2005)" % site_name
+    else:
+        extra = "%s (%s) — Ahmed Mahmoud 2005" % (site_names.LATIN_NAME, site_name)
+    if extra.split(" — ")[0] in desc:
+        return desc
+    return "%s | %s" % (extra, desc)
+
+
 def _schema(page, lang, base_url, mode, languages, page_key):
     root = base_url.rstrip("/")
+    site_name = site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)
     person_ref = {"@id": root + "/#person"}
     site = {
         "@type": "WebSite",
         "name": site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME),
-        "alternateName": (
-            site_names.LATIN_NAME
-            if lang != "en"
-            else site_names.SITE_NAMES["ar"]
-        ),
+        "alternateName": _site_alt_names(lang),
         "url": base_url.rstrip("/") + "/",
         "inLanguage": [item["code"] for item in languages],
         "potentialAction": {
@@ -751,7 +827,8 @@ def _schema(page, lang, base_url, mode, languages, page_key):
         data.update(site)
         data["description"] = page["description"]
         data["author"] = person_ref
-        data["publisher"] = person_ref
+        data["publisher"] = _org_node(site_name, root, languages)
+        data["publisher"]["founder"] = person_ref
     elif page_key in ("articles", "cms"):
         page_url_abs = (root + page["path"]) if page.get("path") else absolute_url(
             base_url, mode, lang, page_key
@@ -785,6 +862,12 @@ def _schema(page, lang, base_url, mode, languages, page_key):
         if page_key == "author":
             data["mainEntity"] = person_ref
             data["about"] = person_ref
+        if page_key == "contact":
+            org = _org_node(site_name, root, languages)
+            data["@type"] = "ContactPage"
+            data["mainEntity"] = org
+            data["telephone"] = PHONE_E164
+            data["contactPoint"] = org["contactPoint"]
     return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
 
 
@@ -893,6 +976,7 @@ def render_page(
     if page_key == "contact" and page_override is None:
         page = dict(page)
         page["body"] = contact_details.insert_into(page["body"], lang)
+        page["description"] = _contact_description(lang, site_name)
     if page_key == "studio" and page_override is None:
         _st = writing_studio.T.get(lang) or writing_studio.T["en"]
         page = {
@@ -958,7 +1042,7 @@ def render_page(
         "{{LANG}}": lang,
         "{{DIR}}": lang_info["dir"],
         "{{TITLE}}": page["title"],
-        "{{DESC}}": page["description"],
+        "{{DESC}}": escape(_meta_description(page_key, lang, page["description"], site_name)),
         "{{CANONICAL}}": canonical_url,
         "{{ALTERNATES}}": _alternates(languages, alt_base, alt_mode, lang, page_key, default_lang),
         "{{OGLOCALE}}": OG_LOCALES.get(lang, lang),
@@ -967,11 +1051,8 @@ def render_page(
         "{{SCHEMA}}": _schema(page, lang, alt_base, alt_mode, languages, page_key),
         "{{PERSONBLOCK}}": _person_block(page_key, lang, alt_base, alt_mode, site_name),
         "{{AUTHOR}}": "%s (%s)" % (author.ARABIC, author.LATIN),
-        "{{KEYWORDSMETA}}": (
-            '<meta name="keywords" content="%s">' % author.keywords()
-            if page_key == "author"
-            else ""
-        ),
+        "{{KEYWORDSMETA}}": '<meta name="keywords" content="%s">'
+        % escape(_contact_keywords(lang) if page_key == "contact" else author.keywords()),
         "{{AUTHORURL}}": page_url(mode, lang, "author"),
         "{{AUTHORLABEL}}": author.footer_link_label(lang),
         "{{SKIP}}": ui["skip"],
