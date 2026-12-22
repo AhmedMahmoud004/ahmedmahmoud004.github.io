@@ -84,14 +84,36 @@ jobs:
           du -sh /tmp/dist
           find /tmp/dist -maxdepth 1 -type d | wc -l
 
-      - name: Deploy to Netlify
+      - name: Netlify gate
+        id: netlify
         if: steps.change.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          if [ -f .netlify-paused ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "netlify paused for this cycle"
+            exit 0
+          fi
+          LAST=$(cat .netlify-hash 2>/dev/null || echo none)
+          if [ "$LAST" = "${{ steps.change.outputs.hash }}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "no real content change since last netlify deploy"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to Netlify
+        if: steps.change.outputs.changed == 'true' && steps.netlify.outputs.skip != 'true'
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: |
           set -euo pipefail
           npx --yes netlify-cli@17.38.1 deploy --dir=/tmp/dist --prod --site "$NETLIFY_SITE_ID" --message "auto deploy ${GITHUB_SHA:0:7}"
+
+      - name: Mark Netlify deploy
+        if: steps.change.outputs.changed == 'true' && steps.netlify.outputs.skip != 'true'
+        run: echo "${{ steps.change.outputs.hash }}" > .netlify-hash
 
       - name: Deploy to Cloudflare Pages
         if: steps.change.outputs.changed == 'true'
