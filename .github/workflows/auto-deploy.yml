@@ -35,6 +35,11 @@ jobs:
           test -s site.db
           echo "site.db bytes: $(wc -c < site.db)"
 
+      - name: Refresh updates log
+        run: |
+          python3 updates_log.py || echo "updates log skipped"
+          test -s updates.json || echo '{"entries": []}' > updates.json
+
       - name: Build static site
         run: |
           set -euo pipefail
