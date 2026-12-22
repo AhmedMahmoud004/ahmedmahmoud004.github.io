@@ -787,7 +787,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio", "writings") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
@@ -1093,7 +1093,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "studio"):
+    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "writings"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")

@@ -31,6 +31,8 @@ import appearance
 import audio_text
 import writing_page
 import writing_studio
+import studio_admin
+import studio_store
 import docbuild
 import uploads
 import gdrive
@@ -77,6 +79,34 @@ app.config.update(
     SESSION_COOKIE_SECURE=True,
     PERMANENT_SESSION_LIFETIME=timedelta(days=365),
 )
+
+
+ADMIN_BUTTON = (
+    '<p class="admin-link-row"><a class="admin-link" href="/admin">'
+    '<span aria-hidden="true">&#9881;</span> لوحة التحكم</a></p>'
+)
+
+
+@app.after_request
+def _admin_button(response):
+    """زرار لوحة التحكم يتولد في الصفحة للجلسة المسجلة فقط، ولا وجود له لغيره."""
+    if not session.get("admin"):
+        return response
+    if response.mimetype != "text/html" or response.direct_passthrough:
+        return response
+    try:
+        body = response.get_data(as_text=True)
+    except (RuntimeError, UnicodeDecodeError):
+        return response
+    if 'class="header-navs"' not in body or "admin-link" in body:
+        return response
+    marker = '<form class="header-search '
+    if marker in body:
+        body = body.replace(marker, ADMIN_BUTTON + marker, 1)
+    else:
+        body = body.replace('<div class="header-navs">', ADMIN_BUTTON + '<div class="header-navs">', 1)
+    response.set_data(body)
+    return response
 
 
 @app.after_request
@@ -1438,34 +1468,165 @@ def __diag(token):
 
 @app.route("/<lang>/studio", methods=["GET", "POST"])
 @app.route("/<lang>/studio.html", methods=["GET", "POST"])
-def studio_page(lang):
+def studio_public_gone(lang):
+    """الاستوديو خاص: أي فتح من غير جلسة إدارة يرجع 404."""
+    abort(404)
+
+
+@app.route("/admin/studio", methods=["GET", "POST"])
+def admin_studio():
+    if not _is_admin():
+        abort(403)
+    lang = request.values.get("lang") or "ar"
+    if lang not in ("ar", "en"):
+        lang = "ar"
     conn = _conn()
     try:
+        studio_store.ensure(conn)
         text = writing_studio.T.get(lang) or writing_studio.T["en"]
         if request.method == "POST":
-            body = writing_studio.plan(
-                lang,
-                request.form.get("genre", ""),
-                request.form.get("theory", ""),
-                request.form.get("level", ""),
-                request.form.get("idea", ""),
-            )
-            if body is None:
-                page = {"title": text["h1"], "description": text["lead"],
-                        "body": writing_studio.form(lang, error=text["required"])}
-                return Response(
-                    renderer.render_page(conn, lang, "studio", BASE_URL, mode="app", page_override=page),
-                    status=400,
-                    mimetype="text/html; charset=utf-8",
+            if not _check_csrf():
+                abort(403)
+            genre = request.form.get("genre", "")
+            theory = request.form.get("theory", "")
+            level = request.form.get("level", "")
+            idea = (request.form.get("idea") or "").strip()
+            plan_html = writing_studio.plan(lang, genre, theory, level, idea)
+            if plan_html is None:
+                return _admin_html(
+                    studio_admin.studio_screen(lang, _csrf(), error=text["required"]), 400
                 )
-            page = {"title": "%s — %s" % (text["plan_h"], site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)),
-                    "description": text["lead"], "body": body}
-            return Response(
-                renderer.render_page(conn, lang, "studio", BASE_URL, mode="app", page_override=page),
-                mimetype="text/html; charset=utf-8",
+            post_id = studio_store.save(conn, lang, genre, theory, level, idea, plan_html)
+            row = studio_store.get(conn, post_id)
+            return _admin_html(
+                studio_admin.post_screen(row, _csrf())
             )
+        return _admin_html(studio_admin.studio_screen(lang, _csrf()))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/studio/posts", methods=["GET"])
+def admin_studio_posts():
+    if not _is_admin():
+        abort(403)
+    conn = _conn()
+    try:
+        studio_store.ensure(conn)
+        notice = "تم الحفظ." if request.args.get("saved") else ("تم الحذف." if request.args.get("deleted") else "")
+        return _admin_html(studio_admin.posts_screen(studio_store.posts(conn), _csrf(), notice=notice))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/studio/posts/<int:post_id>", methods=["GET"])
+def admin_studio_post(post_id):
+    if not _is_admin():
+        abort(403)
+    conn = _conn()
+    try:
+        studio_store.ensure(conn)
+        row = studio_store.get(conn, post_id)
+        if not row:
+            abort(404)
+        return _admin_html(studio_admin.post_screen(row, _csrf()))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/studio/posts/<int:post_id>/publish", methods=["POST"])
+def admin_studio_publish(post_id):
+    if not _is_admin():
+        abort(403)
+    if not _check_csrf():
+        abort(403)
+    conn = _conn()
+    try:
+        studio_store.ensure(conn)
+        if studio_store.get(conn, post_id):
+            studio_store.set_status(conn, post_id, "public")
+        return redirect("/admin/studio/posts?saved=1")
+    finally:
+        conn.close()
+
+
+@app.route("/admin/studio/posts/<int:post_id>/unpublish", methods=["POST"])
+def admin_studio_unpublish(post_id):
+    if not _is_admin():
+        abort(403)
+    if not _check_csrf():
+        abort(403)
+    conn = _conn()
+    try:
+        studio_store.ensure(conn)
+        if studio_store.get(conn, post_id):
+            studio_store.set_status(conn, post_id, "draft")
+        return redirect("/admin/studio/posts?saved=1")
+    finally:
+        conn.close()
+
+
+@app.route("/admin/studio/posts/<int:post_id>/delete", methods=["GET", "POST"])
+def admin_studio_delete(post_id):
+    if not _is_admin():
+        abort(403)
+    conn = _conn()
+    try:
+        studio_store.ensure(conn)
+        row = studio_store.get(conn, post_id)
+        if not row:
+            abort(404)
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            if (request.form.get("confirm") or "").strip() == "حذف":
+                studio_store.delete(conn, post_id)
+                return redirect("/admin/studio/posts?deleted=1")
+            return _admin_html(studio_admin.delete_confirm(row, _csrf()), 400)
+        return _admin_html(studio_admin.delete_confirm(row, _csrf()))
+    finally:
+        conn.close()
+
+
+@app.route("/<lang>/writings", methods=["GET"])
+def writings_public(lang):
+    conn = _conn()
+    try:
+        studio_store.ensure(conn)
+        labels = {"empty": "مافيش كتابات منشورة لسه." if lang == "ar" else "Nothing published yet."}
+        page = {
+            "title": ("كتابات منشورة — %s" if lang == "ar" else "Published writings — %s")
+            % site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME),
+            "description": "كتابات منشورة بإذن صاحبها." if lang == "ar" else "Writings published by their author.",
+            "body": "<h1>%s</h1>\n%s"
+            % (
+                "كتابات منشورة" if lang == "ar" else "Published writings",
+                studio_store.public_list_html(conn, lang, labels),
+            ),
+        }
         return Response(
-            renderer.render_page(conn, lang, "studio", BASE_URL, mode="app"),
+            renderer.render_page(conn, lang, "writings", BASE_URL, mode="app", page_override=page),
+            mimetype="text/html; charset=utf-8",
+        )
+    finally:
+        conn.close()
+
+
+@app.route("/<lang>/writings/<int:post_id>", methods=["GET"])
+def writing_public_one(lang, post_id):
+    conn = _conn()
+    try:
+        studio_store.ensure(conn)
+        row = studio_store.get(conn, post_id)
+        if not row or row["status"] != "public":
+            abort(404)
+        page = {
+            "title": "%s — %s" % ((row["idea"] or "كتابة")[:60], site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)),
+            "description": "كتابة منشورة.",
+            "body": row["plan_html"],
+        }
+        return Response(
+            renderer.render_page(conn, lang, "writings", BASE_URL, mode="app", page_override=page),
             mimetype="text/html; charset=utf-8",
         )
     finally:

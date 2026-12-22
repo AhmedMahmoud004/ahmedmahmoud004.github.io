@@ -1112,3 +1112,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .studio-group .choice-extra { display: block; color: var(--muted); }
 .studio-group input[type="radio"] { margin-inline-end: 0.5rem; }
 .studio-form textarea { width: 100%; font: inherit; }
+
+/* ---------- زرار لوحة التحكم (للجلسة المسجلة فقط) ---------- */
+.admin-link-row { margin: 0.4rem 0; }
+.admin-link {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--header-bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+.admin-link:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }

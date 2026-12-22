@@ -42,7 +42,7 @@ PAGE_FILES = {
     "writing": "writing.html",
     "open": "open.html",
     "download": "download.html",
-    "studio": "studio.html",
+    "writings": "writings.html",
     "contact": "contact.html",
 }
 
