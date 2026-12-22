@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /__content/
+Disallow: /__diag/
 
 Sitemap: https://ahmedmahmoud004.github.io/sitemap.xml

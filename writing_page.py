@@ -98,10 +98,18 @@ def generate(kind, idea, length, style):
 
 
 def page_body(ui, lang, form=None, result=None, error=""):
+    _studio = (
+        '<p class="contact-link-row"><a class="contact-link" href="/%s/studio">'
+        "استوديو الكتابة: اختر النوع والمنهج والمستوى</a></p>" % lang
+        if lang == "ar" else
+        '<p class="contact-link-row"><a class="contact-link" href="/%s/studio">'
+        "Writing studio: choose genre, approach and level</a></p>" % lang
+    )
     form = form or {}
     parts = [
         "<h1>%s</h1>" % escape(ui.get("wr_h1", "")),
         '<p class="lead">%s</p>' % escape(ui.get("wr_lead", "")),
+        _studio,
 
         '<section><h2>%s</h2><ul class="link-list">' % escape(ui.get("wr_types", "")),
     ]

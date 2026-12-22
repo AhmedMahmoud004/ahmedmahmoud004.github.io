@@ -13,6 +13,7 @@ import author
 import db
 import learn
 import cms
+import writing_studio
 import contact_details
 import courses as courses_mod
 import resources as resources_page_mod
@@ -758,7 +759,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
@@ -847,6 +848,13 @@ def render_page(
     if page_key == "contact" and page_override is None:
         page = dict(page)
         page["body"] = contact_details.insert_into(page["body"], lang)
+    if page_key == "studio" and page_override is None:
+        _st = writing_studio.T.get(lang) or writing_studio.T["en"]
+        page = {
+            "title": "%s — %s" % (_st["h1"], site_name),
+            "description": _st["lead"],
+            "body": writing_studio.form(lang),
+        }
     if page_key == "translate" and page_override is None:
         _action_base = base_url.rstrip("/")
         page = {
@@ -1056,7 +1064,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact"):
+    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "studio"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")

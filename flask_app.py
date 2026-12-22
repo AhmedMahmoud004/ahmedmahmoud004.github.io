@@ -30,6 +30,7 @@ import docfmt
 import appearance
 import audio_text
 import writing_page
+import writing_studio
 import docbuild
 import uploads
 import gdrive
@@ -1433,6 +1434,42 @@ def __diag(token):
         except Exception as exc:  # noqa: BLE001
             info[name] = "fail: %s" % str(exc)[:120]
     return Response(_json.dumps(info, ensure_ascii=False), mimetype="application/json")
+
+
+@app.route("/<lang>/studio", methods=["GET", "POST"])
+@app.route("/<lang>/studio.html", methods=["GET", "POST"])
+def studio_page(lang):
+    conn = _conn()
+    try:
+        text = writing_studio.T.get(lang) or writing_studio.T["en"]
+        if request.method == "POST":
+            body = writing_studio.plan(
+                lang,
+                request.form.get("genre", ""),
+                request.form.get("theory", ""),
+                request.form.get("level", ""),
+                request.form.get("idea", ""),
+            )
+            if body is None:
+                page = {"title": text["h1"], "description": text["lead"],
+                        "body": writing_studio.form(lang, error=text["required"])}
+                return Response(
+                    renderer.render_page(conn, lang, "studio", BASE_URL, mode="app", page_override=page),
+                    status=400,
+                    mimetype="text/html; charset=utf-8",
+                )
+            page = {"title": "%s — %s" % (text["plan_h"], site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME)),
+                    "description": text["lead"], "body": body}
+            return Response(
+                renderer.render_page(conn, lang, "studio", BASE_URL, mode="app", page_override=page),
+                mimetype="text/html; charset=utf-8",
+            )
+        return Response(
+            renderer.render_page(conn, lang, "studio", BASE_URL, mode="app"),
+            mimetype="text/html; charset=utf-8",
+        )
+    finally:
+        conn.close()
 
 
 @app.route("/<lang>/proofread", methods=["GET"])
