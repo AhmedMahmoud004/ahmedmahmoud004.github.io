@@ -272,6 +272,20 @@ def plan(lang, genre_key, theory_key, level_key, idea):
     if idea.strip():
         parts.append("<h2>%s</h2>" % escape(text["plan_idea"]))
         parts.append("<p>%s</p>" % escape(idea.strip()))
+    import studio_worlds
+
+    layers = studio_worlds.layers(theory_key, lang)
+    lw = studio_worlds.LABELS.get(lang) or studio_worlds.LABELS["en"]
+    if layers:
+        parts.append("<h2>%s</h2>" % escape(lw["h_world"]))
+        parts.append("<p>%s</p>" % escape(layers["world"]))
+        parts.append("<h2>%s</h2>" % escape(lw["h_tools"]))
+        parts.append("<ol>%s</ol>" % "".join("<li>%s</li>" % escape(t) for t in layers["tools"]))
+        parts.append("<h2>%s</h2>" % escape(lw["h_questions"]))
+        parts.append("<ol>%s</ol>" % "".join("<li>%s</li>" % escape(q) for q in layers["questions"]))
+        parts.append("<p><strong>%s:</strong> %s</p>" % (escape(lw["h_source"]), escape(layers["source"])))
+    else:
+        parts.append('<p class="note">%s</p>' % escape(lw["missing"]))
     parts.append("<h2>%s</h2>" % escape(text["plan_steps"]))
     parts.append("<ol>%s</ol>" % "".join("<li>%s</li>" % escape(s) for s in steps))
     parts.append('<p><a href="%s/studio">%s</a></p>' % ("/ar" if lang == "ar" else "/en", escape(text["back"])))
