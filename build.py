@@ -26,6 +26,7 @@ WHATSAPP = "https://wa.me/201119085934"
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE_FILES = {
     "home": "index.html",
+    "author": "author.html",
     "about": "about.html",
     "chat": "chat.html",
     "tools": "tools.html",
