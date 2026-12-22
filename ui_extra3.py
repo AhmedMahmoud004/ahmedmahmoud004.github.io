@@ -2,7 +2,7 @@
 """نصوص صفحات المقالات بكل اللغات (٣٠ لغة)."""
 
 ARTICLES_UI = {
-    "ar": {"nav_articles": "المقالات", "articles_title": "المقالات", "articles_desc": "مقالات عن تكنولوجيا المكفوفين في مصر: أدوات، ومهارات، وإتاحة المحتوى الرقمي.", "articles_empty": "لا توجد مقالات منشورة بعد.", "article_back": "كل المقالات"},
+    "ar": {"nav_articles": "المقالات", "articles_title": "المقالات", "articles_desc": "مقالات عن تكنولوجيا الكفيف المصري: أدوات، ومهارات، وإتاحة المحتوى الرقمي.", "articles_empty": "لا توجد مقالات منشورة بعد.", "article_back": "كل المقالات"},
     "en": {"nav_articles": "Articles", "articles_title": "Articles", "articles_desc": "Articles about blind technology in Egypt: tools, skills and accessible digital content.", "articles_empty": "No articles have been published yet.", "article_back": "All articles"},
     "fr": {"nav_articles": "Articles", "articles_title": "Articles", "articles_desc": "Des articles sur la technologie pour les aveugles en Égypte : outils, compétences et contenu numérique accessible.", "articles_empty": "Aucun article publié pour le moment.", "article_back": "Tous les articles"},
     "fa": {"nav_articles": "مقاله‌ها", "articles_title": "مقاله‌ها", "articles_desc": "مقاله‌هایی درباره فناوری نابینایان در مصر: ابزارها، مهارت‌ها و دسترس‌پذیری محتوای دیجیتال.", "articles_empty": "هنوز مقاله‌ای منتشر نشده است.", "article_back": "همه مقاله‌ها"},
