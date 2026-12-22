@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-22",
  "entries": [
   {
    "date": "2026-12-23",
@@ -35,6 +35,14 @@
     {
      "text": "اكتملت طبقات الاستوديو لكل المناهج الأربعة عشر: العالم والأدوات والأسئلة، مع مصدر لكل منهج",
      "cat": "content"
+    },
+    {
+     "text": "ci: refresh updates log before build",
+     "cat": "hosting"
+    },
+    {
+     "text": "updates page: auto log from git + curated week, Hijri (Umm al-Qura) and Gregorian dates, footer link, sitemap",
+     "cat": "search"
     },
     {
      "text": "health: host probe script + first measured status.json",
