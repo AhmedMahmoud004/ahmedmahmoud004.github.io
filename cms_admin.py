@@ -198,41 +198,84 @@ def delete_confirm(kind_label, name, action, csrf, page_id=None):
     return articles.admin_layout("تأكيد الحذف", body, nav=articles.admin_nav(csrf))
 
 
+def _media_preview(row):
+    """معاينة مناسبة للنوع: صورة أو مشغّل صوت أو فيديو أو رابط للمستند."""
+    url = "/admin/media/%d/file" % row["id"]
+    kind = row["kind"] if "kind" in row.keys() else "image"
+    alt = _e(row["alt"] or row["name"])
+    if kind == "image":
+        return '<p><img src="%s" alt="%s" style="max-width:320px;height:auto"></p>' % (url, alt)
+    if kind == "audio":
+        return '<p><audio controls src="%s" aria-label="%s"></audio></p>' % (url, alt)
+    if kind == "video":
+        return '<p><video controls src="%s" width="320" aria-label="%s"></video></p>' % (url, alt)
+    return '<p><a href="%s">افتح الملف</a></p>' % url
+
+
 def media_screen(rows, csrf, notice="", errors=None):
+    import cms as _cms
+
     items = []
     for row in rows:
+        keys = row.keys()
+        kind = row["kind"] if "kind" in keys else "image"
+        visibility = row["visibility"] if "visibility" in keys else "public"
+        title = row["title"] if "title" in keys else ""
+        other = "private" if visibility == "public" else "public"
+        other_label = "اجعلها خاصة" if visibility == "public" else "اجعلها عامة"
         items.append(
-            '<li class="admin-block"><p>%s — <bdi dir="ltr">%s</bdi> — %d كيلوبايت</p>'
-            '<p class="admin-actions">المسار: <bdi dir="ltr">/assets/media/%s</bdi> '
+            '<li class="admin-block"><h3>%s</h3>'
+            "<p>النوع: %s — الحجم: %d كيلوبايت — الظهور: <b>%s</b></p>"
+            '<p>الوصف البديل: %s</p>%s'
+            '<p class="admin-actions">'
+            '<form method="post" action="/admin/media/%d/visibility" style="display:inline">'
+            '<input type="hidden" name="csrf" value="%s">'
+            '<input type="hidden" name="visibility" value="%s">'
+            '<button type="submit">%s</button></form> '
             '<a href="/admin/media/%d/delete">حذف</a></p></li>'
             % (
-                _e(row["name"]),
-                _e(row["filename"]),
+                _e(title or row["name"]),
+                _e(_cms.KIND_LABELS.get(kind, kind)),
                 round((row["bytes"] or 0) / 1024),
-                _e(row["filename"]),
+                "عام" if visibility == "public" else "خاص",
+                _e(row["alt"] or "—"),
+                _media_preview(row),
+                row["id"],
+                _e(csrf),
+                other,
+                other_label,
                 row["id"],
             )
         )
+    accept = ",".join("." + ext for ext in sorted(_cms.MEDIA_TYPES))
     body = """
 %s
 %s
-<p>الصور والأيقونات اللي ترفعها هنا متاحة لكل الصفحات. الحد ٣ ميجابايت، والأنواع: png وjpg وwebp وsvg وgif.</p>
+<p>كل أنواع الوسائط المقبولة: صور (png وjpg وwebp وgif)، صوت (mp3 وm4a وogg وwav)، فيديو (mp4 وwebm)، ومستندات (pdf وdocx وxlsx وpptx وepub وtxt). الحد ١٢ ميجابايت للملف. النوع الحقيقي بيتفحص من محتوى الملف مش من امتداده، والأسماء بتتولد عشوائيًا، والملفات الخاصة مبتخرجش من السيرفر أبدًا.</p>
 <form method="post" action="/admin/media" enctype="multipart/form-data" class="admin-form">
   <input type="hidden" name="csrf" value="%s">
-  <p><label for="file">ملف الصورة</label><br>
-     <input id="file" name="file" type="file" accept="image/*" required></p>
-  <p><label for="alt">الوصف البديل</label><br>
-     <input id="alt" name="alt" type="text" aria-describedby="alt-hint"><br>
-     <span id="alt-hint" class="note">وصف قصير للصورة، هيتحفظ معها ويسهل استخدامها بعدين.</span></p>
-  <p><button type="submit">ارفع الصورة</button></p>
+  <p><label for="file">الملف (يمكن اختيار أكثر من ملف)</label><br>
+     <input id="file" name="file" type="file" accept="%s" multiple required></p>
+  <p><label for="title">عنوان الملف</label><br>
+     <input id="title" name="title" type="text" aria-describedby="title-hint"><br>
+     <span id="title-hint" class="note">اسم قصير تعرفه بيه في المكتبة.</span></p>
+  <p><label for="alt">الوصف البديل (مطلوب)</label><br>
+     <input id="alt" name="alt" type="text" required aria-describedby="alt-hint"><br>
+     <span id="alt-hint" class="note">سطر يوصف الملف لقارئ الشاشة. إلزامي لكل ملف.</span></p>
+  <fieldset><legend>الظهور</legend>
+    <p><label><input type="radio" name="visibility" value="private" checked> خاص (افتراضي): مش بيتنشر ولا بيتشاف غير من لوحة التحكم</label></p>
+    <p><label><input type="radio" name="visibility" value="public"> عام: بيتنشر مع الموقع في assets/media</label></p>
+  </fieldset>
+  <p><button type="submit">ارفع الملفات</button></p>
 </form>
-<h2>الصور المرفوعة</h2>
+<h2>ملفات المكتبة</h2>
 %s
 """ % (
         _notice(notice),
         _errors(errors or []),
         _e(csrf),
-        '<ul class="admin-list">%s</ul>' % "".join(items) if items else "<p>مافيش صور لسه.</p>",
+        _e(accept),
+        '<ul class="admin-list">%s</ul>' % "".join(items) if items else "<p>مافيش ملفات لسه.</p>",
     )
     return articles.admin_layout("مكتبة الوسائط", body, nav=articles.admin_nav(csrf))
 

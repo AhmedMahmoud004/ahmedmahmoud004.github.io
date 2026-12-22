@@ -15,7 +15,8 @@ import db
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(HERE, "site.db")
 MEDIA_DIR = os.path.join(HERE, "assets", "media")
-MAX_MEDIA_BYTES = 3 * 1024 * 1024
+PRIVATE_MEDIA_DIR = os.path.join(HERE, "instance", "media_private")
+MAX_MEDIA_BYTES = 12 * 1024 * 1024
 
 KINDS = {
     "heading": "عنوان",
@@ -33,9 +34,58 @@ IMAGE_TYPES = {
     "jpg": "image/jpeg",
     "jpeg": "image/jpeg",
     "webp": "image/webp",
-    "svg": "image/svg+xml",
     "gif": "image/gif",
 }
+
+# أنواع الوسائط المسموحة: الامتداد -> (نوع MIME، التصنيف، البايتات الأولى المميزة)
+MEDIA_TYPES = {
+    "png": ("image/png", "image", (b"\x89PNG\r\n\x1a\n",)),
+    "jpg": ("image/jpeg", "image", (b"\xff\xd8\xff",)),
+    "jpeg": ("image/jpeg", "image", (b"\xff\xd8\xff",)),
+    "gif": ("image/gif", "image", (b"GIF87a", b"GIF89a")),
+    "webp": ("image/webp", "image", (b"RIFF",)),
+    "mp3": ("audio/mpeg", "audio", (b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")),
+    "m4a": ("audio/mp4", "audio", (b"\x00\x00\x00",)),
+    "ogg": ("audio/ogg", "audio", (b"OggS",)),
+    "oga": ("audio/ogg", "audio", (b"OggS",)),
+    "wav": ("audio/wav", "audio", (b"RIFF",)),
+    "mp4": ("video/mp4", "video", (b"\x00\x00\x00",)),
+    "webm": ("video/webm", "video", (b"\x1aE\xdf\xa3",)),
+    "pdf": ("application/pdf", "document", (b"%PDF-",)),
+    "docx": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "document", (b"PK\x03\x04",)),
+    "xlsx": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "document", (b"PK\x03\x04",)),
+    "pptx": ("application/vnd.openxmlformats-officedocument.presentationml.presentation", "document", (b"PK\x03\x04",)),
+    "epub": ("application/epub+zip", "document", (b"PK\x03\x04",)),
+    "txt": ("text/plain", "document", ()),
+}
+
+VISIBILITY = ("private", "public")
+KIND_LABELS = {"image": "صورة", "audio": "صوت", "video": "فيديو", "document": "مستند"}
+
+
+def media_dir(visibility):
+    return MEDIA_DIR if visibility == "public" else PRIVATE_MEDIA_DIR
+
+
+def sniff_kind(ext, data):
+    """يتحقق من النوع الحقيقي بالبايتات الأولى، لا بالامتداد وحده."""
+    info = MEDIA_TYPES.get(ext)
+    if not info:
+        return None
+    marks = info[2]
+    if not marks:
+        try:
+            data[:4096].decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+        return info
+    if any(data.startswith(mark) for mark in marks):
+        return info
+    return None
+
+
+def media_path(row):
+    return os.path.join(media_dir(row["visibility"]), row["filename"])
 
 
 def _now():
@@ -111,10 +161,24 @@ def ensure(conn=None):
         conn = connect()
     try:
         conn.executescript(SCHEMA)
+        _migrate_media(conn)
         conn.commit()
     finally:
         if own:
             conn.close()
+
+
+def _migrate_media(conn):
+    """أعمدة مكتبة الوسائط الجديدة على قاعدة قائمة (بدون فقدان صفوف)."""
+    have = {r[1] for r in conn.execute("PRAGMA table_info(cms_media)")}
+    for name, ddl in (
+        ("title", "TEXT NOT NULL DEFAULT ''"),
+        ("kind", "TEXT NOT NULL DEFAULT 'image'"),
+        ("visibility", "TEXT NOT NULL DEFAULT 'public'"),
+        ("sha256", "TEXT NOT NULL DEFAULT ''"),
+    ):
+        if name not in have:
+            conn.execute("ALTER TABLE cms_media ADD COLUMN %s %s" % (name, ddl))
 
 
 def log(conn, action, target, summary):
@@ -345,24 +409,62 @@ def media(conn):
     return conn.execute("SELECT * FROM cms_media ORDER BY id DESC").fetchall()
 
 
-def save_media(conn, filename, data, alt=""):
+def save_media(conn, filename, data, title="", alt="", visibility="private"):
+    """يرفع ملفًا بعد التحقق من نوعه الحقيقي وحجمه، باسم مولّد لا ينفّذ."""
+    import hashlib
+    import secrets
+
+    filename = (filename or "").replace("\\", "/").rsplit("/", 1)[-1]
     ext = (filename.rsplit(".", 1)[-1] if "." in filename else "").lower()
-    if ext not in IMAGE_TYPES:
-        return None, ["نوع الملف غير مدعوم. المسموح: png, jpg, webp, svg, gif."]
+    info = sniff_kind(ext, data)
+    if not info:
+        allowed = "، ".join(sorted(MEDIA_TYPES))
+        return None, ["نوع الملف غير مدعوم أو لا يطابق محتواه امتداده. المسموح: %s." % allowed]
+    mime, kind, _ = info
+    if not data:
+        return None, ["الملف فاضي."]
     if len(data) > MAX_MEDIA_BYTES:
-        return None, ["الحجم أكبر من الحد (٣ ميجابايت)."]
-    safe = slugify(filename.rsplit(".", 1)[0]) + "." + ext
-    os.makedirs(MEDIA_DIR, exist_ok=True)
-    path = os.path.join(MEDIA_DIR, safe)
-    with open(path, "wb") as fh:
+        return None, ["الحجم أكبر من الحد (%d ميجابايت)." % (MAX_MEDIA_BYTES // (1024 * 1024))]
+    alt = (alt or "").strip()
+    if not alt:
+        return None, ["الوصف البديل مطلوب: اكتب سطرًا يوصف الملف لقارئ الشاشة."]
+    visibility = visibility if visibility in VISIBILITY else "private"
+    safe = "m-%s.%s" % (secrets.token_hex(8), ext)
+    folder = media_dir(visibility)
+    os.makedirs(folder, exist_ok=True)
+    while os.path.exists(os.path.join(folder, safe)):
+        safe = "m-%s.%s" % (secrets.token_hex(8), ext)
+    with open(os.path.join(folder, safe), "wb") as fh:
         fh.write(data)
+    digest = hashlib.sha256(data).hexdigest()
     conn.execute(
-        "INSERT INTO cms_media (name, filename, mime, bytes, alt, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-        (filename, safe, IMAGE_TYPES[ext], len(data), alt.strip(), _now()),
+        "INSERT INTO cms_media (name, filename, mime, bytes, alt, created_at, title, kind, visibility, sha256)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (title.strip() or filename, safe, mime, len(data), alt, _now(), title.strip(), kind, visibility, digest),
     )
-    log(conn, "media.add", safe, "رفع صورة %s" % safe)
+    log(conn, "media.add", safe, "رفع %s (%s)" % (safe, KIND_LABELS.get(kind, kind)))
     conn.commit()
     return safe, []
+
+
+def set_media_visibility(conn, media_id, visibility):
+    """ينقل الملف بين المجلد العام والخاص ويحدّث حالته."""
+    if visibility not in VISIBILITY:
+        return False, "حالة ظهور غير معروفة."
+    row = conn.execute("SELECT * FROM cms_media WHERE id = ?", (media_id,)).fetchone()
+    if not row:
+        return False, "الملف غير موجود."
+    if row["visibility"] == visibility:
+        return True, ""
+    src = media_path(row)
+    dst = os.path.join(media_dir(visibility), row["filename"])
+    os.makedirs(media_dir(visibility), exist_ok=True)
+    if os.path.exists(src):
+        os.replace(src, dst)
+    conn.execute("UPDATE cms_media SET visibility = ? WHERE id = ?", (visibility, media_id))
+    log(conn, "media.visibility", row["filename"], "تغيير الظهور إلى %s" % visibility)
+    conn.commit()
+    return True, ""
 
 
 def delete_media(conn, media_id):
@@ -370,7 +472,7 @@ def delete_media(conn, media_id):
     if not row:
         return False
     try:
-        os.remove(os.path.join(MEDIA_DIR, row["filename"]))
+        os.remove(media_path(row))
     except OSError:
         pass
     conn.execute("DELETE FROM cms_media WHERE id = ?", (media_id,))

@@ -1748,6 +1748,36 @@ def _check_csrf():
     return bool(sent) and bool(expected) and secrets.compare_digest(sent, expected)
 
 
+ADMIN_IDLE_MINUTES = 30
+
+
+def _admin_touch():
+    """خروج تلقائي بعد خمول: الجلسة تسقط لو عدّت مدة الخمول."""
+    import datetime as _dt
+
+    if not session.get("admin"):
+        return
+    now = _dt.datetime.utcnow()
+    last = session.get("admin_last_seen")
+    if last:
+        try:
+            seen = _dt.datetime.fromisoformat(last)
+        except ValueError:
+            seen = None
+        if seen and (now - seen) > _dt.timedelta(minutes=ADMIN_IDLE_MINUTES):
+            session.pop("admin", None)
+            session.pop("admin_last_seen", None)
+            session["admin_idle_out"] = 1
+            return
+    session["admin_last_seen"] = now.replace(microsecond=0).isoformat()
+
+
+@app.before_request
+def _admin_idle_check():
+    if request.path.startswith("/admin") and request.method == "GET":
+        _admin_touch()
+
+
 def _is_admin():
     return bool(session.get("admin"))
 
@@ -2031,14 +2061,67 @@ def admin_media():
         if request.method == "POST":
             if not _check_csrf():
                 abort(403)
-            upload = request.files.get("file")
-            if upload and upload.filename:
-                _, errors = cms.save_media(conn, upload.filename, upload.read(), request.form.get("alt") or "")
-                if not errors:
-                    notice = "تم رفع الصورة."
-            else:
-                errors = ["اختار ملف صورة الأول."]
+            uploads = [f for f in request.files.getlist("file") if f and f.filename]
+            if not uploads:
+                errors = ["اختار ملف الأول."]
+            title = request.form.get("title") or ""
+            alt = request.form.get("alt") or ""
+            visibility = request.form.get("visibility") or "private"
+            done = 0
+            for upload in uploads:
+                _, item_errors = cms.save_media(
+                    conn, upload.filename, upload.read(), title=title, alt=alt, visibility=visibility
+                )
+                if item_errors:
+                    errors.extend("%s: %s" % (upload.filename, msg) for msg in item_errors)
+                else:
+                    done += 1
+            if done:
+                notice = "تم رفع %d ملف." % done
         return _admin_html(cms_admin.media_screen(cms.media(conn), _csrf(), notice=notice, errors=errors), 200 if not errors else 400)
+    finally:
+        conn.close()
+
+
+@app.route("/admin/media/<int:media_id>/file")
+def admin_media_file(media_id):
+    """يقدّم ملف المكتبة. الخاص لا يخرج من السيرفر إلا بجلسة المالك."""
+    if not _is_admin():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        row = conn.execute("SELECT * FROM cms_media WHERE id = ?", (media_id,)).fetchone()
+        if not row:
+            abort(404)
+        path = cms.media_path(row)
+        if not os.path.exists(path):
+            abort(404)
+        resp = send_file(path, mimetype=row["mime"], conditional=True)
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'"
+        if row["mime"] not in ("image/png", "image/jpeg", "image/webp", "image/gif", "audio/mpeg", "audio/mp4",
+                               "audio/ogg", "audio/wav", "video/mp4", "video/webm", "application/pdf", "text/plain"):
+            resp.headers["Content-Disposition"] = "attachment; filename=%s" % row["filename"]
+        return resp
+    finally:
+        conn.close()
+
+
+@app.route("/admin/media/<int:media_id>/visibility", methods=["POST"])
+def admin_media_visibility(media_id):
+    if not _is_admin():
+        abort(403)
+    if not _check_csrf():
+        abort(403)
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        target = request.form.get("visibility") or ""
+        ok, message = cms.set_media_visibility(conn, media_id, target)
+        if not ok:
+            return _admin_html(cms_admin.media_screen(cms.media(conn), _csrf(), errors=[message]), 400)
+        return redirect("/admin/media?visibility=1")
     finally:
         conn.close()
 
