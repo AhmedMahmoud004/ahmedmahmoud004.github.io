@@ -24,8 +24,9 @@ jobs:
           ID=$(python3 db/find_db.py /tmp/dbs.json)
           if [ -z "$ID" ]; then
             echo "creating database"
-            npx --yes wrangler@3.99.0 d1 create egblindtech-content --json > /tmp/newdb.json
-            ID=$(python3 db/find_db.py /tmp/newdb.json)
+            npx --yes wrangler@3.99.0 d1 create egblindtech-content || true
+            npx --yes wrangler@3.99.0 d1 list --json > /tmp/dbs.json || echo '[]' > /tmp/dbs.json
+            ID=$(python3 db/find_db.py /tmp/dbs.json)
           else
             echo "database already exists"
           fi
