@@ -502,7 +502,7 @@ def person_schema(lang, base_url, site_name, author_url):
         "@type": "Person",
         "@id": person_id,
         "name": name(lang),
-        "alternateName": list(ALIASES),
+        "alternateName": [item for item in ALIASES if "2005" not in item],
         "url": author_url,
         "mainEntityOfPage": {"@type": "WebPage", "@id": author_url},
         "description": result_snippet(lang),
