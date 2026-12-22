@@ -86,7 +86,6 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <footer class="site-footer">
   <div class="wrap">
     <p>{{SITENAME}} — {{TAGLINE}}</p>
-    <p class="author-line"><a href="{{AUTHORURL}}">{{AUTHORLABEL}}</a></p>
     <p><a href="{{CONTACT}}">{{FOOTCONTACT}}</a></p>
     <ul class="site-links">
 {{SITELINKS}}
@@ -928,11 +927,6 @@ def render_page(
             body_html,
             count=1,
             flags=re.S,
-        )
-    if page_key == "home":
-        body_html = body_html + "\n" + (
-            '<p class="author-line"><a href="%s">%s</a></p>'
-            % (page_url(mode, lang, "author"), escape(author.home_link_label(lang)))
         )
     body_html = bdi_html(body_html, lang)
 
