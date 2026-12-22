@@ -30,6 +30,16 @@ RULES = (
 
 SKIP = re.compile(r"^(merge|auto publish|auto-deploy|Merge )", re.I)
 
+# بنود ممنوعة بالنص: لا تظهر ولا ترجع من git log مهما تكرّرت.
+BLOCKED = (
+    "طبقات الاستوديو",
+    "المناهج الأربعة عشر",
+)
+
+
+def is_blocked(text):
+    return any(word in text for word in BLOCKED)
+
 TEXT = {
     "ar": {
         "title": "آخر تحديثات الموقع",
@@ -100,7 +110,6 @@ def greg_text(date, lang="ar"):
 
 # سجل مضبوط لآخر أسبوع: ما تم فعليًا، بتاريخه، مع مصدره (المستودع والاستضافات).
 SEED = (
-    ("2026-12-23", "content", "اكتملت طبقات الاستوديو لكل المناهج الأربعة عشر: العالم والأدوات والأسئلة، مع مصدر لكل منهج"),
     ("2026-12-23", "content", "مكتبة وسائط كاملة: كل أنواع الملفات، وصف بديل إلزامي، عام أو خاص، ومعاينة"),
     ("2026-12-23", "search", "الكلمات المفتاحية على كل الصفحات، واسم الموقع وصيغ الاسم في الوصف والبيانات المنظمة"),
     ("2026-12-23", "search", "IndexNow يقدّم ٤٢٠ رابطًا إلى Bing وYandex وSeznam وNaver، ومتحقَّق باستجابة 200/202"),
@@ -144,6 +153,8 @@ def collect(limit=400):
         subject = subject.strip()
         if not subject or SKIP.match(subject):
             continue
+        if is_blocked(subject):
+            continue
         if subject.startswith("merge") or subject.startswith("Merge"):
             continue
         try:
@@ -155,6 +166,8 @@ def collect(limit=400):
         if item not in entry:
             entry.append(item)
     for raw_date, cat, text in SEED:
+        if is_blocked(text):
+            continue
         day = datetime.date.fromisoformat(raw_date)
         entry = days.setdefault(day, [])
         item = {"text": text, "cat": cat}

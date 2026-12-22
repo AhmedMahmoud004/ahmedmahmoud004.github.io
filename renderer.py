@@ -119,7 +119,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "audio", "writing", "search", "source", "open", "download", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "audio", "search", "source", "open", "download", "contact"]
 
 SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search", "proofread": "proofread", "open": "open", "download": "download"}
 
@@ -166,6 +166,10 @@ def site_links(lang, conn=None, mode="app"):
     lines.append(
         '      <li><a href="%s">%s</a></li>'
         % (page_url(mode, lang, "updates"), "آخر تحديثات الموقع" if lang == "ar" else "Site updates")
+    )
+    lines.append(
+        '      <li><a href="%s">%s</a></li>'
+        % (page_url(mode, lang, "status"), "حالة الموقع" if lang == "ar" else "Site status")
     )
     if conn is not None:
         for href, label in cms_nav_rows(conn, "footer"):
@@ -703,7 +707,7 @@ PRIMARY_BASE = "https://ahmedmahmoud004.github.io"
 MIRROR_KEYS = (
     "home", "author", "about", "learn", "source", "chat", "tools", "resources",
     "courses", "translate", "proofread", "search", "appearance", "audio",
-    "writing", "open", "download", "contact",
+    "open", "download", "contact",
 )
 
 
@@ -891,7 +895,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio", "writings", "updates") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio", "writings", "updates", "status") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
@@ -921,6 +925,14 @@ def render_page(
             "description": _updates.description(lang),
             "body": _updates.page_body(lang),
         }
+    if page_key == "status" and page_override is None:
+        import status_page as _status
+
+        page = {
+            "title": "%s — %s" % (_status.title(lang), site_name),
+            "description": _status.description(lang),
+            "body": _status.page_body(lang),
+        }
     if page_key == "resources" and page_override is None:
         page = {
             "title": "%s — %s" % (ui.get("res_h1", ""), site_name),
@@ -932,12 +944,6 @@ def render_page(
             "title": "%s — %s" % (ui.get("courses_h1", ""), site_name),
             "description": ui.get("courses_lead", ""),
             "body": courses_mod.page_body(ui),
-        }
-    if page_key == "writing" and page_override is None:
-        page = {
-            "title": "%s — %s" % (ui.get("wr_h1", ""), site_name),
-            "description": ui.get("wr_lead", ""),
-            "body": __import__("writing_page").page_body(ui, lang),
         }
     if page_key == "audio" and page_override is None:
         page = {
@@ -1199,7 +1205,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "writings", "updates"):
+    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "writings", "updates", "status"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")

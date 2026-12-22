@@ -38,8 +38,17 @@ def probe(url):
     return {"url": url, "code": code, "ms": ms, "ok": ok}
 
 
+def previous():
+    try:
+        with open(OUT, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
 def main():
     checked_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    before = {h.get("host"): h for h in (previous().get("hosts") or [])}
     results = []
     for name, base in HOSTS:
         for path in PATHS:
@@ -52,13 +61,20 @@ def main():
         entry["ok"] = entry["ok"] and item["ok"]
         entry["worst_ms"] = max(entry["worst_ms"], item["ms"])
         entry["codes"].append({"path": item["path"], "code": item["code"], "ms": item["ms"]})
+    for name, entry in by_host.items():
+        prev = before.get(name) or {}
+        entry["streak"] = 0 if entry["ok"] else int(prev.get("streak") or 0) + 1
     payload = {"checked_at": checked_at, "hosts": [by_host[n] for n, _ in HOSTS], "details": results}
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, ensure_ascii=False, indent=1)
     failed = [h["host"] for h in payload["hosts"] if not h["ok"]]
+    alert = [h["host"] for h in payload["hosts"] if not h["ok"] and h.get("streak", 0) >= 2]
+    payload["alert"] = alert
     print("checked at %s | hosts ok: %d/%d" % (checked_at, len(HOSTS) - len(failed), len(HOSTS)))
     for host in payload["hosts"]:
         print("  %-18s %s %s" % (host["host"], "OK " if host["ok"] else "FAIL", " ".join("%s=%s(%dms)" % (c["path"], c["code"], c["ms"]) for c in host["codes"])))
+    if alert:
+        print("ALERT: repeated failure on: %s" % ", ".join(alert))
     return 1 if failed else 0
 
 

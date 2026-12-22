@@ -39,12 +39,12 @@ PAGE_FILES = {
     "search": "search.html",
     "appearance": "appearance.html",
     "audio": "audio.html",
-    "writing": "writing.html",
     "open": "open.html",
     "download": "download.html",
     "writings": "writings.html",
     "contact": "contact.html",
     "updates": "updates.html",
+    "status": "status.html",
 }
 
 

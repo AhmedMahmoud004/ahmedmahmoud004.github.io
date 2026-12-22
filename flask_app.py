@@ -436,6 +436,23 @@ def resources_page(lang):
     return _render(lang, "resources")
 
 
+@app.route("/<lang>/status", methods=["GET"])
+@app.route("/<lang>/status.html", methods=["GET"])
+def status_page_route(lang):
+    if lang not in _langs():
+        abort(404)
+    return _render(lang, "status")
+
+
+@app.route("/<lang>/writing", methods=["GET"])
+@app.route("/<lang>/writing.html", methods=["GET"])
+def writing_legacy(lang):
+    """الرابط القديم لقسم الكتابة: يحوّل إلى صفحة الكتابات المنشورة."""
+    if lang not in _langs():
+        abort(404)
+    return redirect("/%s/writings" % lang, code=301)
+
+
 @app.route("/<lang>/updates", methods=["GET"])
 @app.route("/<lang>/updates.html", methods=["GET"])
 def updates_page(lang):
