@@ -33,6 +33,14 @@
      "cat": "content"
     },
     {
+     "text": "rebuild after merge (render host)",
+     "cat": "hosting"
+    },
+    {
+     "text": "add Render host to health check and status page",
+     "cat": "hosting"
+    },
+    {
      "text": "add facebook page link: author page, contact page, Person/Organization sameAs",
      "cat": "content"
     },
