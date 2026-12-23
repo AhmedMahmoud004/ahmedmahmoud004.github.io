@@ -124,6 +124,11 @@ jobs:
           set -euo pipefail
           npx --yes wrangler@3.99.0 pages deploy /tmp/dist --project-name=egyptian-blind-tech-site --branch=main --commit-dirty=true
 
+      - name: Deploy to Render
+        if: steps.change.outputs.changed == 'true'
+        run: |
+          curl -sS -o /dev/null -w 'render deploy: %{http_code}\n' "${{ secrets.RENDER_DEPLOY_HOOK }}"
+
       - name: Commit and push (GitHub Pages)
         if: steps.change.outputs.changed == 'true'
         run: |
