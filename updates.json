@@ -33,8 +33,20 @@
      "cat": "content"
     },
     {
-     "text": "updates page: auto log from git + curated week, Hijri (Umm al-Qura) and Gregorian dates, footer link, sitemap",
-     "cat": "search"
+     "text": "ci: netlify deploys only on real content change, pause switch",
+     "cat": "hosting"
+    },
+    {
+     "text": "regenerate after merge",
+     "cat": "content"
+    },
+    {
+     "text": "remove public writing section (redirect to writings), add status page, block removed update item",
+     "cat": "content"
+    },
+    {
+     "text": "ci: health check workflow every 6 hours",
+     "cat": "hosting"
     },
     {
      "text": "ci: refresh updates log before build",
