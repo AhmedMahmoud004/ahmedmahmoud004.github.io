@@ -6,6 +6,7 @@
   python3 deps.py smoke    يشغّل فحصًا سريعًا: ترجمة كل ملفات بايثون + بناء الموقع
   python3 deps.py bump     يحدّث requirements.txt لأحدث الإصدارات المستقرة
 """
+import datetime
 import json
 import os
 import re
@@ -52,7 +53,11 @@ def report():
             "latest": latest,
             "outdated": bool(latest and latest != current),
         })
-    payload = {"packages": entries, "outdated": sum(1 for e in entries if e["outdated"])}
+    payload = {
+        "checked_at": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+        "packages": entries,
+        "outdated": sum(1 for e in entries if e["outdated"]),
+    }
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, ensure_ascii=False, indent=1)
     for item in entries:

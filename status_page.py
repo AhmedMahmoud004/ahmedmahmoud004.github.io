@@ -9,6 +9,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SNAPSHOT = os.path.join(HERE, "status.json")
 MAINTENANCE = os.path.join(HERE, "maintenance.json")
+DEPS = os.path.join(HERE, "deps.json")
 
 HOST_LABELS = {
     "pythonanywhere": "PythonAnywhere",
@@ -36,6 +37,10 @@ TEXT = {
         "maint_deps": "حزم فيها تحديث متاح",
         "maint_ok": "الموقع سليم",
         "maint_bad": "فيه مشاكل محتاجة مراجعة",
+        "deps": "تحديثات المكتبات",
+        "deps_last": "آخر فحص للمكتبات",
+        "deps_out": "حزم فيها إصدار أحدث",
+        "deps_pins": "الإصدارات المثبّتة",
     },
     "en": {
         "title": "Site status",
@@ -54,6 +59,10 @@ TEXT = {
         "maint_deps": "Packages with updates",
         "maint_ok": "Site is healthy",
         "maint_bad": "Issues need review",
+        "deps": "Library updates",
+        "deps_last": "Last dependency check",
+        "deps_out": "Packages with a newer release",
+        "deps_pins": "Pinned versions",
     },
 }
 
@@ -107,6 +116,19 @@ def page_body(lang="ar"):
         parts.append("<li>%s: %d</li>" % (escape(text["maint_pages"]), int((maint.get("pages") or {}).get("checked") or 0)))
         parts.append("<li>%s: %d</li>" % (escape(text["maint_broken"]), broken))
         parts.append("<li>%s: %d</li>" % (escape(text["maint_deps"]), outdated))
+        parts.append("</ul>")
+    try:
+        with open(DEPS, encoding="utf-8") as fh:
+            deps = json.load(fh)
+    except (OSError, ValueError):
+        deps = None
+    if deps:
+        parts.append("<h2>%s</h2>" % escape(text["deps"]))
+        parts.append("<ul>")
+        parts.append("<li>%s: <bdi dir=\"ltr\">%s</bdi></li>" % (escape(text["deps_last"]), escape(str(deps.get("checked_at", "")))))
+        parts.append("<li>%s: %d</li>" % (escape(text["deps_out"]), int(deps.get("outdated") or 0)))
+        pins = "، ".join("%s %s" % (p.get("name"), p.get("pinned")) for p in deps.get("packages") or [])
+        parts.append("<li>%s: <bdi dir=\"ltr\">%s</bdi></li>" % (escape(text["deps_pins"]), escape(pins)))
         parts.append("</ul>")
     parts.append('<p class="note">%s</p>' % escape(text["note"]))
     return "\n".join(parts)
