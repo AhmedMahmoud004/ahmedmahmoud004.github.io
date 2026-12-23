@@ -138,12 +138,15 @@ jobs:
           echo "${{ steps.change.outputs.hash }}" > .deploy-hash
           git add -A
           git commit -m "auto publish: content $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
+          export GIT_EDITOR=true
           for attempt in 1 2 3 4; do
             git fetch origin main
-            git rebase --abort 2>/dev/null || true
             if ! git rebase origin/main; then
-              git rebase --abort 2>/dev/null || true
-              echo "rebase failed on attempt $attempt"
+              echo "rebase conflict on attempt $attempt — keeping the freshly built files"
+              # داخل rebase: --theirs هو كوميت البناء الجديد، و--ours هو origin/main
+              git checkout --theirs -- '*.html' '*.xml' site.db .deploy-hash updates.json status.json maintenance.json 2>/dev/null || true
+              git add -A
+              git rebase --continue || { git rebase --abort; echo "rebase aborted"; }
             fi
             if git push origin HEAD:main; then
               echo "pushed on attempt $attempt"
