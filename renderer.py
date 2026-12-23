@@ -48,6 +48,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <meta name="twitter:title" content="{{TITLE}}">
 <meta name="twitter:description" content="{{DESC}}">
 <meta name="theme-color" content="#0b2f5e">
+<link rel="preload" as="style" href="{{CSS}}">
 <link rel="stylesheet" href="{{CSS}}">
 {{DNSHINTS}}
 <script type="application/ld+json">

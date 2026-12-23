@@ -21,3 +21,14 @@
 /assets/dl/egblindtech.sh
   Content-Type: application/octet-stream
   Content-Disposition: attachment; filename="egblindtech.sh"
+
+# تخزين طويل للأصول ذات البصمة في الرابط (?v=hash)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# صفحات HTML: إعادة تحقق دائمًا حتى يظهر أي تحديث فورًا
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate

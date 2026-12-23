@@ -71,7 +71,9 @@ FAVICON = "/assets/favicon.svg"
 mimetypes.add_type("image/webp", ".webp")
 
 app = Flask(__name__, static_folder="assets", static_url_path="/assets")
-app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800  # أسبوع لملفات assets
+# أصول ذات بصمة في الرابط (?v=hash): تخزين سنة كاملة في المتصفح.
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 31536000
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 31536000  # سنة: أسماء الأصول فيها بصمة
 app.config["MAX_CONTENT_LENGTH"] = 13 * 1024 * 1024  # ١٣ ميجا: ملف صوتي ١٢ ميجا أو مستند Word/Excel
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -111,7 +113,7 @@ def _admin_button(response):
 @app.after_request
 def _cache_headers(response):
     if response.mimetype in ("text/css", "image/svg+xml"):
-        response.headers["Cache-Control"] = "public, max-age=604800"
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
