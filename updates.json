@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22",
+ "generated": "2026-12-23",
  "entries": [
   {
    "date": "2026-12-23",
@@ -31,6 +31,14 @@
     {
      "text": "مكتبة وسائط كاملة: كل أنواع الملفات، وصف بديل إلزامي، عام أو خاص، ومعاينة",
      "cat": "content"
+    },
+    {
+     "text": "add facebook page link: author page, contact page, Person/Organization sameAs",
+     "cat": "content"
+    },
+    {
+     "text": "health: status 2026-12-23T00:01Z",
+     "cat": "hosting"
     },
     {
      "text": "ci: netlify deploys only on real content change, pause switch",
