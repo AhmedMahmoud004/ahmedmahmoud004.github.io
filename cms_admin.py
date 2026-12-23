@@ -280,6 +280,66 @@ def media_screen(rows, csrf, notice="", errors=None):
     return articles.admin_layout("مكتبة الوسائط", body, nav=articles.admin_nav(csrf))
 
 
+def jobs_screen(rows, counts, csrf, notice="", errors=None):
+    """شاشة طابور المهام: الحالة بالأرقام، وقائمة مرتبة، وزر إعادة للمهام الفاشلة."""
+    import job_queue
+
+    summary = "، ".join(
+        "%s: %d" % (job_queue.STATUS_LABELS[key], counts.get(key, 0)) for key in job_queue.STATUS_LABELS
+    )
+    options = "".join(
+        '<option value="%s">%s</option>' % (_e(key), _e(label)) for key, label in job_queue.KINDS.items()
+    )
+    items = []
+    for row in rows:
+        status = job_queue.STATUS_LABELS.get(row["status"], row["status"])
+        kind = job_queue.KINDS.get(row["kind"], row["kind"])
+        extra = ""
+        if row["status"] == "failed":
+            extra = (
+                '<form method="post" action="/admin/jobs/%d/retry" style="display:inline">'
+                '<input type="hidden" name="csrf" value="%s">'
+                '<button type="submit">أعد المحاولة</button></form>'
+                % (row["id"], _e(csrf))
+            )
+        items.append(
+            '<li class="admin-block"><h3>#%d — %s</h3>'
+            "<p>الحالة: <b>%s</b> — المحاولات: %d</p>"
+            "<p>أُنشئت: <bdi dir=\"ltr\">%s</bdi></p>%s%s</li>"
+            % (
+                row["id"],
+                _e(kind),
+                _e(status),
+                row["attempts"] or 0,
+                _e(row["created_at"] or ""),
+                ("<p>النتيجة: %s</p>" % _e(row["result"] or "")) if row["result"] else "",
+                extra,
+            )
+        )
+    body = """
+%s
+%s
+<p>حالة الطابور — %s</p>
+<p>المهام بتتنفّذ في الخلفية، والطلب على الموقع ما بيستناهاش. تقدر تصفّ مئات المهام مرة واحدة.</p>
+<form method="post" action="/admin/jobs" class="admin-form">
+  <input type="hidden" name="csrf" value="%s">
+  <p><label for="kind">نوع المهمة</label><br>
+     <select id="kind" name="kind">%s</select></p>
+  <p><button type="submit">أضف للمهام</button></p>
+</form>
+<h2>المهام</h2>
+%s
+""" % (
+        _notice(notice),
+        _errors(errors or []),
+        _e(summary),
+        _e(csrf),
+        options,
+        '<ol class="admin-list">%s</ol>' % "".join(items) if items else "<p>مافيش مهام لسه.</p>",
+    )
+    return articles.admin_layout("طابور المهام", body, nav=articles.admin_nav(csrf))
+
+
 def nav_screen(items, csrf, notice="", errors=None):
     def section(slot, heading):
         rows = [i for i in items if i["slot"] == slot]

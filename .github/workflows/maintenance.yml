@@ -1,0 +1,52 @@
+name: maintenance
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maintenance
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deep check
+        id: check
+        env:
+          CRAWL_LIMIT: "120"
+        run: |
+          set +e
+          python3 maintenance.py
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          test -s maintenance.json || echo '{"ok": false}' > maintenance.json
+
+      - name: Record report
+        run: |
+          set -euo pipefail
+          git config user.name "maintenance"
+          git config user.email "maintenance@users.noreply.github.com"
+          git add maintenance.json
+          git commit -m "maintenance: report $(date -u +%Y-%m-%dT%H:%MZ)" || echo "no change"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || git rebase --abort || true
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          echo "::warning title=Report commit failed::Could not push maintenance.json"
+
+      - name: Alert on problems
+        if: steps.check.outputs.status != '0'
+        run: |
+          python3 -c "import json;d=json.load(open('maintenance.json'));print('::error title=Maintenance found problems::pages broken',len((d.get('pages') or {}).get('broken') or []),'links broken',len((d.get('links') or {}).get('broken') or []))"
+          exit 1

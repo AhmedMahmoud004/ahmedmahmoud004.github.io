@@ -8,6 +8,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SNAPSHOT = os.path.join(HERE, "status.json")
+MAINTENANCE = os.path.join(HERE, "maintenance.json")
 
 HOST_LABELS = {
     "pythonanywhere": "PythonAnywhere",
@@ -28,6 +29,13 @@ TEXT = {
         "empty": "مافيش فحص مسجّل لسه.",
         "note": "الفحص بيتشغّل تلقائيًا كل ست ساعات، والموقع بيفضل شغال من أي نسخة سليمة.",
         "paused": "متوقف مؤقتًا",
+        "maint": "الصيانة الدورية",
+        "maint_last": "آخر فحص شامل",
+        "maint_pages": "صفحات مفحوصة",
+        "maint_broken": "روابط أو صفحات مكسورة",
+        "maint_deps": "حزم فيها تحديث متاح",
+        "maint_ok": "الموقع سليم",
+        "maint_bad": "فيه مشاكل محتاجة مراجعة",
     },
     "en": {
         "title": "Site status",
@@ -39,6 +47,13 @@ TEXT = {
         "empty": "No check recorded yet.",
         "note": "The check runs every six hours automatically, and the site stays up from any healthy copy.",
         "paused": "Temporarily paused",
+        "maint": "Routine maintenance",
+        "maint_last": "Last full check",
+        "maint_pages": "Pages checked",
+        "maint_broken": "Broken pages or links",
+        "maint_deps": "Packages with updates",
+        "maint_ok": "Site is healthy",
+        "maint_bad": "Issues need review",
     },
 }
 
@@ -76,6 +91,22 @@ def page_body(lang="ar"):
                 "<li><bdi dir=\"ltr\">%s</bdi> — %s %d %s</li>"
                 % (escape(code.get("path", "")), escape(str(code.get("code"))), code.get("ms", 0), escape(text["ms"]))
             )
+        parts.append("</ul>")
+    try:
+        with open(MAINTENANCE, encoding="utf-8") as fh:
+            maint = json.load(fh)
+    except (OSError, ValueError):
+        maint = None
+    if maint:
+        broken = len((maint.get("pages") or {}).get("broken") or []) + len((maint.get("links") or {}).get("broken") or [])
+        outdated = sum(1 for p in (maint.get("dependencies") or {}).get("packages") or [] if p.get("outdated"))
+        parts.append("<h2>%s</h2>" % escape(text["maint"]))
+        parts.append("<p>%s</p>" % escape(text["maint_ok"] if maint.get("ok") else text["maint_bad"]))
+        parts.append("<ul>")
+        parts.append("<li>%s: <bdi dir=\"ltr\">%s</bdi></li>" % (escape(text["maint_last"]), escape(str(maint.get("checked_at", "")))))
+        parts.append("<li>%s: %d</li>" % (escape(text["maint_pages"]), int((maint.get("pages") or {}).get("checked") or 0)))
+        parts.append("<li>%s: %d</li>" % (escape(text["maint_broken"]), broken))
+        parts.append("<li>%s: %d</li>" % (escape(text["maint_deps"]), outdated))
         parts.append("</ul>")
     parts.append('<p class="note">%s</p>' % escape(text["note"]))
     return "\n".join(parts)

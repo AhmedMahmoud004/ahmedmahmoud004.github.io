@@ -1800,6 +1800,14 @@ def _admin_touch():
 
 
 @app.before_request
+def _start_job_worker():
+    """يشغّل عامل الطابور مرة واحدة عند أول طلب، وبيسكت لو الطابور مش مستخدم."""
+    import job_queue
+
+    job_queue.start_worker()
+
+
+@app.before_request
 def _admin_idle_check():
     if request.path.startswith("/admin") and request.method == "GET":
         _admin_touch()
@@ -2072,6 +2080,53 @@ def admin_block_delete(block_id):
                 return redirect("/admin/pages/%d/edit?deleted=1" % row["page_id"])
             return _admin_html(cms_admin.delete_confirm("المكوّن", label, action, _csrf(), page_id=row["page_id"]), 400)
         return _admin_html(cms_admin.delete_confirm("المكوّن", label, action, _csrf(), page_id=row["page_id"]))
+    finally:
+        conn.close()
+
+
+@app.route("/admin/jobs", methods=["GET", "POST"])
+def admin_jobs():
+    if not _is_admin():
+        abort(403)
+    import job_queue
+
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        job_queue.ensure(conn)
+        notice = ""
+        errors = []
+        if request.method == "POST":
+            if not _check_csrf():
+                abort(403)
+            kind = request.form.get("kind") or ""
+            job_id, message = job_queue.enqueue(conn, kind)
+            if message:
+                errors = [message]
+            else:
+                notice = "تمت إضافة المهمة رقم %d للطابور." % job_id
+        return _admin_html(
+            cms_admin.jobs_screen(job_queue.jobs(conn), job_queue.stats(conn), _csrf(), notice=notice, errors=errors),
+            200 if not errors else 400,
+        )
+    finally:
+        conn.close()
+
+
+@app.route("/admin/jobs/<int:job_id>/retry", methods=["POST"])
+def admin_job_retry(job_id):
+    if not _is_admin():
+        abort(403)
+    if not _check_csrf():
+        abort(403)
+    import job_queue
+
+    conn = cms.connect()
+    try:
+        cms.ensure(conn)
+        job_queue.ensure(conn)
+        job_queue.retry(conn, job_id)
+        return redirect("/admin/jobs")
     finally:
         conn.close()
 
