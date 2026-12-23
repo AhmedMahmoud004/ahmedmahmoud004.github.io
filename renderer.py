@@ -32,6 +32,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <meta name="description" content="{{DESC}}">
 <meta name="author" content="{{AUTHOR}}">
 {{KEYWORDSMETA}}
+<meta name="ahrefs-site-verification" content="02968b394627d2b62df80c38cf43ef5a2fa88339fdf84cc07d5b90fcd66ec16e">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{{CANONICAL}}">
 {{ALTERNATES}}

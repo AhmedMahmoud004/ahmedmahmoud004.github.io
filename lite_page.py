@@ -63,6 +63,7 @@ def page(lang="ar"):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} — {site}</title>
 <meta name="description" content="{lead}">
+<meta name="ahrefs-site-verification" content="02968b394627d2b62df80c38cf43ef5a2fa88339fdf84cc07d5b90fcd66ec16e">
 <style>
 body{{font-family:system-ui,serif;max-width:38em;margin:1em auto;padding:0 1em;line-height:1.7;color:#111;background:#fff}}
 h1{{font-size:1.5em}}
