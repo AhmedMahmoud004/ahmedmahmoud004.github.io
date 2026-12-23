@@ -821,6 +821,7 @@ def _schema(page, lang, base_url, mode, languages, page_key):
         "name": site_names.SITE_NAMES.get(lang, site_names.LATIN_NAME),
         "alternateName": _site_alt_names(lang),
         "url": base_url.rstrip("/") + "/",
+        "keywords": author.keywords(),
         "inLanguage": [item["code"] for item in languages],
         "potentialAction": {
             "@type": "SearchAction",

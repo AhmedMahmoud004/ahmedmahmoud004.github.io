@@ -96,6 +96,36 @@ _EXTRA_ALIASES = [
 ]
 ALIASES.extend(_EXTRA_ALIASES)
 
+# صيغ الاسم القصير مع السنة: «أحمد 2005» وما يقابلها بكل حرف وأرقام.
+_SHORT_YEAR = [
+    "أحمد 2005",
+    "أحمد ٢٠٠٥",
+    "احمد 2005",
+    "احمد ٢٠٠٥",
+    "Ahmed 2005",
+    "Ahmad 2005",
+    "AHMED 2005",
+    "AHMAD 2005",
+    "Ahmed ٢٠٠٥",
+    "Ахмед 2005",
+    "Ахмад 2005",
+    "אחמד 2005",
+    "Αχμέντ 2005",
+    "अहमद 2005",
+    "আহমেদ 2005",
+    "艾哈迈德 2005",
+    "アハメド 2005",
+    "아흐메드 2005",
+    "อาเหม็ด 2005",
+    "አህመድ 2005",
+    "احمد ۲۰۰۵",
+    "أحمد محمود ٢٠٠٥",
+    "احمد محمود ٢٠٠٥",
+]
+for _alias in _SHORT_YEAR:
+    if _alias not in ALIASES:
+        ALIASES.append(_alias)
+
 TOPICS_AR = "تكنولوجيا الكفيف المصري، تقنيات المكفوفين، قارئ الشاشة، NVDA، طريقة برايل، إتاحة، مصر"
 TOPICS_EN = "Egyptian Blind Technology, blind technology, screen reader, NVDA, Braille, accessibility, Egypt"
 
@@ -508,7 +538,7 @@ def person_schema(lang, base_url, site_name, author_url):
         "@type": "Person",
         "@id": person_id,
         "name": name(lang),
-        "alternateName": [item for item in ALIASES if "2005" not in item],
+        "alternateName": list(ALIASES),
         "url": author_url,
         "mainEntityOfPage": {"@type": "WebPage", "@id": author_url},
         "description": result_snippet(lang),
@@ -525,6 +555,7 @@ def person_schema(lang, base_url, site_name, author_url):
             "programming",
         ],
         "worksFor": {"@type": "Organization", "name": site_name, "url": root + "/"},
+        "keywords": keywords(),
         "sameAs": [
             "https://github.com/AhmedMahmoud004/ahmedmahmoud004.github.io",
             "https://egyptianblindtech.wordpress.com/",
