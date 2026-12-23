@@ -33,6 +33,22 @@
      "cat": "content"
     },
     {
+     "text": "health: status 2026-12-23T06:00Z",
+     "cat": "hosting"
+    },
+    {
+     "text": "status page: show dependency state",
+     "cat": "content"
+    },
+    {
+     "text": "deps: pinned requirements, audit script, weekly update workflow",
+     "cat": "hosting"
+    },
+    {
+     "text": "ci: weekly dependency audit, update with smoke tests, verify and roll back",
+     "cat": "hosting"
+    },
+    {
      "text": "ci: resolve rebase conflicts by keeping freshly built files",
      "cat": "hosting"
     },
