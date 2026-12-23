@@ -33,6 +33,10 @@
      "cat": "content"
     },
     {
+     "text": "ci: resolve rebase conflicts by keeping freshly built files",
+     "cat": "hosting"
+    },
+    {
      "text": "rebuild after merge (lite mode)",
      "cat": "content"
     },
