@@ -746,6 +746,13 @@ def _org_node(site_name, root, languages):
         "name": site_name,
         "url": root + "/",
         "telephone": PHONE_E164,
+        "email": "almhtrflltqnyt96@gmail.com",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "القلج، الخانكة",
+            "addressRegion": "القليوبية",
+            "addressCountry": "EG",
+        },
         "sameAs": ["https://www.facebook.com/ahmed.mahmoud.197342"],
         "contactPoint": [
             {

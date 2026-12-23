@@ -122,6 +122,20 @@ _SHORT_YEAR = [
     "أحمد محمود ٢٠٠٥",
     "احمد محمود ٢٠٠٥",
 ]
+_FULL_YEAR = [
+    "أحمد محمود عبد المقصود 2005",
+    "أحمد محمود عبد المقصود أحمد 2005",
+    "أحمد محمود عبدالمقصود 2005",
+    "احمد محمود عبد المقصود 2005",
+    "Ahmed Mahmoud Abdelmaksoud Ahmed 2005",
+    "Ahmed Mahmoud Abdelmaksoud 2005",
+    "Ahmed Mahmoud Abdel Maksoud 2005",
+    "Ahmad Mahmoud 2005",
+]
+for _alias in _FULL_YEAR:
+    if _alias not in ALIASES:
+        ALIASES.append(_alias)
+
 for _alias in _SHORT_YEAR:
     if _alias not in ALIASES:
         ALIASES.append(_alias)
@@ -204,13 +218,45 @@ def description_with_name(description, lang):
     return "%s — %s" % (description, suffix)
 
 
-def keywords():
-    """كل صيغ الاسم مع موضوعات الموقع، لوسم keywords."""
+PHONE_FORMS = (
+    "+201119085934",
+    "00201119085934",
+    "01119085934",
+    "0111 908 5934",
+    "201119085934",
+)
+EMAIL = "almhtrflltqnyt96@gmail.com"
+ADDRESS_AR = "القلج، الخانكة، القليوبية، مصر"
+ADDRESS_EN = "El-Qalag, El-Khanka, Qalyubia, Egypt"
+
+
+def site_name_forms():
+    """اسم الموقع بكل اللغات المدعومة، عربي وإنجليزي الأول."""
+    import site_names
+
     seen = []
-    for item in ALIASES:
-        if item not in seen:
-            seen.append(item)
-    return "، ".join(seen) + "، " + TOPICS_AR + "، " + TOPICS_EN
+    for code in ("ar", "en"):
+        name = site_names.SITE_NAMES.get(code)
+        if name and name not in seen:
+            seen.append(name)
+    for name in site_names.SITE_NAMES.values():
+        if name not in seen:
+            seen.append(name)
+    return seen
+
+
+def contact_forms():
+    return list(PHONE_FORMS) + [EMAIL, ADDRESS_AR, ADDRESS_EN]
+
+
+def keywords():
+    """كل صيغ الاسم واسم الموقع والتواصل والموضوعات، لوسم keywords."""
+    seen = []
+    for item in list(ALIASES) + site_name_forms() + contact_forms() + [TOPICS_AR, TOPICS_EN]:
+        for part in (item,):
+            if part and part not in seen:
+                seen.append(part)
+    return "، ".join(seen)
 
 
 TEXT = {
@@ -556,6 +602,14 @@ def person_schema(lang, base_url, site_name, author_url):
         ],
         "worksFor": {"@type": "Organization", "name": site_name, "url": root + "/"},
         "keywords": keywords(),
+        "email": EMAIL,
+        "telephone": PHONE_FORMS[0],
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "القلج، الخانكة",
+            "addressRegion": "القليوبية",
+            "addressCountry": "EG",
+        },
         "sameAs": [
             "https://github.com/AhmedMahmoud004/ahmedmahmoud004.github.io",
             "https://egyptianblindtech.wordpress.com/",
