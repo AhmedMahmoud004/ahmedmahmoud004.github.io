@@ -226,7 +226,15 @@ def _group(name, legend, items, lang, checked=None, hint_key=None, text=None):
 
 
 def form(lang="ar", error=""):
-    text = T.get(lang) or T["en"]
+    text = T.get(lang)
+    if not text:
+        try:
+            import studio_i18n
+
+            text = studio_i18n.ui(lang)
+        except Exception:  # noqa: BLE001
+            text = None
+        text = text or T["en"]
     parts = [
         "<h1>%s</h1>" % escape(text["h1"]),
         '<p class="lead">%s</p>' % escape(text["lead"]),
@@ -259,7 +267,15 @@ def _find(items, key):
 
 def plan(lang, genre_key, theory_key, level_key, idea):
     """يبني خطة الكتابة من الاختيارات، بلا أي خدمة خارجية."""
-    text = T.get(lang) or T["en"]
+    text = T.get(lang)
+    if not text:
+        try:
+            import studio_i18n
+
+            text = studio_i18n.ui(lang)
+        except Exception:  # noqa: BLE001
+            text = None
+        text = text or T["en"]
     genre = _find(GENRES, genre_key)
     theory = _find(THEORIES, theory_key)
     level = _find(LEVELS, level_key)
@@ -319,5 +335,5 @@ def plan(lang, genre_key, theory_key, level_key, idea):
         parts.append('<p class="note">%s</p>' % escape(lw["missing"]))
     parts.append("<h2>%s</h2>" % escape(text["plan_steps"]))
     parts.append("<ol>%s</ol>" % "".join("<li>%s</li>" % escape(s) for s in steps))
-    parts.append('<p><a href="%s/studio">%s</a></p>' % ("/ar" if lang == "ar" else "/en", escape(text["back"])))
+    parts.append('<p><a href="/%s/writings">%s</a></p>' % (escape(lang), escape(text["back"])))
     return "\n".join(parts)

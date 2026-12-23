@@ -129,14 +129,16 @@ def count_platforms():
     return sum(len(items) for _key, _heading, items in SECTIONS)
 
 
-def page_body(ui):
+def page_body(ui, lang="ar"):
     parts = [
         "<h1>%s</h1>" % escape(ui.get("courses_h1", "")),
         '<p class="lead">%s</p>' % escape(ui.get("courses_lead", "")),
         '<div class="notice">%s</div>' % escape(ui.get("courses_check", "")),
     ]
     for _key, heading_key, items in SECTIONS:
-        parts.append("<h2>%s</h2>" % escape(ui.get(heading_key, "")))
+        _heading = ui.get(heading_key) or HEADING_FALLBACK.get(heading_key, {}).get(
+            "ar" if lang == "ar" else "en", "")
+        parts.append("<h2>%s</h2>" % escape(_heading))
         parts.append('<ul class="course-list">')
         for name, domain, url, free_key, cert_key in items:
             parts.append(
@@ -189,3 +191,28 @@ SECTIONS = [
     (key, heading, items + _COURSE_ADDITIONS.get(key, []))
     for key, heading, items in SECTIONS
 ]
+
+
+# قسم «الأدب والكتابة»: موارد ودورات مجانية، كل لينك متحقَّق (فحص ٢٣ ديسمبر ٢٠٢٦).
+_LIT_SECTION = ("lit", "courses_sec_lit", [
+    ('Yale Open Courses — الأدب', 'oyc.yale.edu', 'https://oyc.yale.edu/', 'full', 'none'),
+    ('MIT OpenCourseWare — الأدب', 'ocw.mit.edu', 'https://ocw.mit.edu/search/?t=Literature', 'full', 'none'),
+    ('Poetry Foundation — التعلّم', 'poetryfoundation.org', 'https://www.poetryfoundation.org/learn', 'docs', 'none'),
+    ('Reedsy Learning', 'reedsy.com', 'https://reedsy.com/learning', 'full', 'none'),
+    ('BBC Writers Room', 'bbc.co.uk', 'https://www.bbc.co.uk/writersroom', 'docs', 'none'),
+    ('Purdue OWL — الكتابة', 'owl.purdue.edu', 'https://owl.purdue.edu/', 'docs', 'none'),
+    ('LibriVox — كتب صوتية', 'librivox.org', 'https://librivox.org/', 'full', 'none'),
+    ('edX — الأدب', 'edx.org', 'https://www.edx.org/learn/literature', 'audit', 'paid'),
+    ('مؤسسة هنداوي — كتب مجانية', 'hindawi.org', 'https://www.hindawi.org/', 'full', 'none'),
+    ('شبكة الألوكة — اللغة والأدب', 'alukah.net', 'https://www.alukah.net/literature_language/', 'docs', 'none'),
+    ('NaNoWriMo — موارد الكتابة', 'nanowrimo.org', 'https://nanowrimo.org/', 'docs', 'none'),
+])
+
+SECTIONS = SECTIONS + [_LIT_SECTION]
+
+HEADING_FALLBACK = {
+    "courses_sec_lit": {
+        "ar": "الأدب والكتابة",
+        "en": "Literature and writing",
+    },
+}

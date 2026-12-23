@@ -979,7 +979,7 @@ def render_page(
         page = {
             "title": "%s — %s" % (ui.get("courses_h1", ""), site_name),
             "description": ui.get("courses_lead", ""),
-            "body": courses_mod.page_body(ui),
+            "body": courses_mod.page_body(ui, lang),
         }
     if page_key == "audio" and page_override is None:
         page = {

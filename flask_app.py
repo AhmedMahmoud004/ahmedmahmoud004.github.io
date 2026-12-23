@@ -492,15 +492,6 @@ def status_page_route(lang):
     return _render(lang, "status")
 
 
-@app.route("/<lang>/writing", methods=["GET"])
-@app.route("/<lang>/writing.html", methods=["GET"])
-def writing_legacy(lang):
-    """الرابط القديم لقسم الكتابة: يحوّل إلى صفحة الكتابات المنشورة."""
-    if lang not in _langs():
-        abort(404)
-    return redirect("/%s/writings" % lang, code=301)
-
-
 @app.route("/<lang>/updates", methods=["GET"])
 @app.route("/<lang>/updates.html", methods=["GET"])
 def updates_page(lang):
@@ -1376,59 +1367,6 @@ def _wr_render(lang, ui, form=None, result=None, error=""):
     finally:
         conn.close()
     return _html(html, max_age=0, lang=lang)
-
-
-@app.route("/<lang>/writing", methods=["GET"])
-def writing(lang):
-    if lang not in _langs():
-        abort(404)
-    return _wr_render(lang, _ui(lang))
-
-
-@app.route("/<lang>/writing", methods=["POST"])
-def writing_post(lang):
-    if lang not in _langs():
-        abort(404)
-    ui = _ui(lang)
-    kind = request.form.get("kind") or "article"
-    idea = (request.form.get("idea") or "").strip()
-    length = request.form.get("length") or "medium"
-    style = request.form.get("style") or "plain"
-    form = {"idea": idea, "kind": kind, "length": length, "style": style}
-    if not idea:
-        return _wr_render(lang, ui, form=form, error=ui.get("wr_no_idea", ""))
-    if not _check_and_record(_client_ip()):
-        return _wr_render(lang, ui, form=form, error=ui.get("chat_quota", ""))
-    try:
-        result = writing_page.generate(kind, idea, length, style)
-    except ai_chat.QuotaError:
-        return _wr_render(lang, ui, form=form, error=ui.get("chat_quota", ""))
-    except ai_chat.AIError:
-        return _wr_render(lang, ui, form=form, error=ui.get("chat_error", ""))
-    except Exception:  # noqa: BLE001
-        return _wr_render(lang, ui, form=form, error=ui.get("chat_error", ""))
-    if not result.get("text"):
-        return _wr_render(lang, ui, form=form, error=ui.get("wr_empty", ""))
-    files = {}
-    txt, mime, name = docbuild.build_txt(result["text"])
-    files["txt"] = (txt, mime, name)
-    docx_bytes, mime, name = docbuild.build_docx(result["text"], title=result["kind"])
-    files["docx"] = (docx_bytes, mime, name)
-    result["token"] = _write_save(files)
-    return _wr_render(lang, ui, form=form, result=result)
-
-
-@app.route("/<lang>/writing/download/<token>.<ext>", methods=["GET"])
-def writing_download(lang, token, ext):
-    if lang not in _langs():
-        abort(404)
-    item = WRITE_STORE.get(token)
-    if not item or ext not in item[0]:
-        abort(404)
-    blob, mime, filename = item[0][ext]
-    resp = Response(blob, mimetype=mime)
-    resp.headers["Content-Disposition"] = 'attachment; filename="%s"' % filename
-    return resp
 
 
 @app.route("/<lang>/appearance", methods=["GET"])

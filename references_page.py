@@ -23,7 +23,7 @@ T = {
         "h_theory": "المراجع",
         "h_search": "لينك بحث عن المرجع",
         "h_open": "المرجع",
-        "back": "ارجع إلى استوديو الكتابة",
+        "back": "ارجع إلى الكتابات المنشورة",
         "count": "مرجعًا",
         "checked": "آخر فحص لللينكات",
     },
@@ -34,7 +34,7 @@ T = {
         "h_theory": "References",
         "h_search": "Search for this source",
         "h_open": "Source",
-        "back": "Back to the writing studio",
+        "back": "Back to published writings",
         "count": "references",
         "checked": "Links last checked",
     },
@@ -129,7 +129,7 @@ def page_body(lang="ar", ui=None):
                 parts.append("  <li>%s</li>" % escape(citation))
         parts.append("</ul>")
     parts.append(
-        '<p><a href="/%s/writing">%s</a></p>' % (escape(lang), escape(text["back"]))
+        '<p><a href="/%s/writings">%s</a></p>' % (escape(lang), escape(text["back"]))
     )
     return "\n".join(parts)
 
