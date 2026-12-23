@@ -201,6 +201,7 @@ TEXT = {
         "link_repo": "كود المشروع على GitHub",
         "link_app": "نسخة PythonAnywhere",
         "link_download": "تطبيق الأندرويد",
+        "link_facebook": "صفحة فيسبوك",
         "footer_link": "صاحب الموقع: أحمد محمود",
         "home_link": "أحمد محمود، صاحب الموقع: نبذة عنه",
         "result_title": "أحمد محمود، صاحب الموقع",
@@ -224,6 +225,7 @@ TEXT = {
         "link_repo": "Project code on GitHub",
         "link_app": "PythonAnywhere copy",
         "link_download": "Android app",
+        "link_facebook": "Facebook page",
         "footer_link": "Site owner: Ahmed Mahmoud",
         "home_link": "Ahmed Mahmoud, the site owner: about him",
         "result_title": "Ahmed Mahmoud, the site owner",
@@ -247,6 +249,7 @@ TEXT = {
         "link_repo": "Code du projet sur GitHub",
         "link_app": "Copie PythonAnywhere",
         "link_download": "Application Android",
+        "link_facebook": "Page Facebook",
         "footer_link": "Propriétaire du site : Ahmed Mahmoud",
         "home_link": "Ahmed Mahmoud, propriétaire du site : présentation",
         "result_title": "Ahmed Mahmoud, propriétaire du site",
@@ -270,6 +273,7 @@ TEXT = {
         "link_repo": "Projektcode auf GitHub",
         "link_app": "PythonAnywhere-Fassung",
         "link_download": "Android-App",
+        "link_facebook": "Facebook-Seite",
         "footer_link": "Betreiber der Website: Ahmed Mahmoud",
         "home_link": "Ahmed Mahmoud, Betreiber der Website: über ihn",
         "result_title": "Ahmed Mahmoud, Betreiber der Website",
@@ -481,13 +485,15 @@ def page(lang, site_name, mode):
     body.append('<ul class="site-links">')
     for href, text_key in (
         (home_url, "link_home"),
+        ("https://www.facebook.com/ahmed.mahmoud.197342", "link_facebook"),
         (contact_url, "link_contact"),
         ("https://github.com/AhmedMahmoud004/ahmedmahmoud004.github.io", "link_repo"),
         ("https://ahmedmahmoud2005.pythonanywhere.com/", "link_app"),
         (download_url, "link_download"),
     ):
         body.append(
-            '  <li><a href="%s">%s</a></li>' % (escape(href), escape(data[text_key]))
+            '  <li><a href="%s">%s</a></li>'
+            % (escape(href), escape(data.get(text_key) or TEXT["en"][text_key]))
         )
     body.append("</ul>")
     return {"title": title, "description": description, "body": "\n".join(body)}
@@ -523,6 +529,7 @@ def person_schema(lang, base_url, site_name, author_url):
             "https://github.com/AhmedMahmoud004/ahmedmahmoud004.github.io",
             "https://egyptianblindtech.wordpress.com/",
             "https://ahmedmahmoud2005.pythonanywhere.com/",
+            "https://www.facebook.com/ahmed.mahmoud.197342",
         ],
     }
     return data

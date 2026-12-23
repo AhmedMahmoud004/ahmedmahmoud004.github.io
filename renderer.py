@@ -746,6 +746,7 @@ def _org_node(site_name, root, languages):
         "name": site_name,
         "url": root + "/",
         "telephone": PHONE_E164,
+        "sameAs": ["https://www.facebook.com/ahmed.mahmoud.197342"],
         "contactPoint": [
             {
                 "@type": "ContactPoint",

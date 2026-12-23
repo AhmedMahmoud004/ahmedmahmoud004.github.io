@@ -18,6 +18,7 @@ PHONE_E164 = "+201119085934"
 PHONE_DIGITS = "0 1 1 1 9 0 8 5 9 3 4"
 WHATSAPP = "https://wa.me/201119085934"
 TELEGRAM = "https://t.me/+201119085934"
+FACEBOOK = "https://www.facebook.com/ahmed.mahmoud.197342"
 
 LABELS = {
     "ar": {
@@ -37,6 +38,10 @@ LABELS = {
         "read": "الرقم يُقرأ رقمًا رقمًا: {v}",
         "wa_text": "مراسلة على واتساب",
         "tg_text": "مراسلة على تليجرام",
+        "facebook": "فيسبوك",
+        "facebook_note": "الصفحة على فيسبوك.",
+        "facebook_link": "فتح الصفحة على فيسبوك",
+        "facebook_text": "صفحة فيسبوك",
     },
     "en": {
         "head": "Direct contact details",
@@ -55,6 +60,10 @@ LABELS = {
         "read": "The number reads digit by digit: {v}",
         "wa_text": "Message on WhatsApp",
         "tg_text": "Message on Telegram",
+        "facebook": "Facebook",
+        "facebook_note": "The Facebook page.",
+        "facebook_link": "Open the Facebook page",
+        "facebook_text": "Facebook page",
     },
 }
 
@@ -76,6 +85,8 @@ def details(lang):
         '  <h3>%s</h3>\n'
         '  <p>%s <a href="tel:%s" aria-label="%s">%s</a></p>\n'
         '  <p>%s</p>\n'
+        '  <h3>%s</h3>\n'
+        '  <p>%s <a href="%s" rel="noopener" aria-label="%s">%s</a></p>\n'
         '  <h3>%s</h3>\n'
         '  <p>%s <a href="%s" rel="noopener" aria-label="%s">%s</a></p>\n'
         '  <h3>%s</h3>\n'
@@ -102,6 +113,11 @@ def details(lang):
             TELEGRAM,
             data["telegram_link"].replace("{v}", PHONE_DIGITS),
             data["tg_text"],
+            data.get("facebook") or LABELS["en"]["facebook"],
+            data.get("facebook_note") or LABELS["en"]["facebook_note"],
+            FACEBOOK,
+            data.get("facebook_link") or LABELS["en"]["facebook_link"],
+            data.get("facebook_text") or LABELS["en"]["facebook_text"],
         )
     )
 
