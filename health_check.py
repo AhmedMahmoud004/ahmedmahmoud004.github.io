@@ -20,6 +20,10 @@ HOSTS = [
 ]
 PATHS = ("/ar/", "/ar/contact")
 TIMEOUT = 20
+# استضافات متوقفة مؤقتًا: تُفحص للمعلومة، لكن فشلها لا يُحسب ولا يُنبّه.
+PAUSED = {
+    "netlify": "متوقف مؤقتًا لحد ٤ يناير (نفد رصيد دورة الفوترة)",
+}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "status.json")
 
 
@@ -64,6 +68,11 @@ def main():
         entry["codes"].append({"path": item["path"], "code": item["code"], "ms": item["ms"]})
     for name, entry in by_host.items():
         prev = before.get(name) or {}
+        if name in PAUSED:
+            entry["paused"] = PAUSED[name]
+            entry["streak"] = 0
+            entry["ok"] = True
+            continue
         entry["streak"] = 0 if entry["ok"] else int(prev.get("streak") or 0) + 1
     payload = {"checked_at": checked_at, "hosts": [by_host[n] for n, _ in HOSTS], "details": results}
     with open(OUT, "w", encoding="utf-8") as fh:

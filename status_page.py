@@ -27,6 +27,7 @@ TEXT = {
         "ms": "مللي ثانية",
         "empty": "مافيش فحص مسجّل لسه.",
         "note": "الفحص بيتشغّل تلقائيًا كل ست ساعات، والموقع بيفضل شغال من أي نسخة سليمة.",
+        "paused": "متوقف مؤقتًا",
     },
     "en": {
         "title": "Site status",
@@ -37,6 +38,7 @@ TEXT = {
         "ms": "ms",
         "empty": "No check recorded yet.",
         "note": "The check runs every six hours automatically, and the site stays up from any healthy copy.",
+        "paused": "Temporarily paused",
     },
 }
 
@@ -62,7 +64,10 @@ def page_body(lang="ar"):
         parts.append("<p>%s</p>" % escape(text["empty"]))
         return "\n".join(parts)
     for host in hosts:
-        state = text["up"] if host.get("ok") else text["down"]
+        if host.get("paused"):
+            state = "%s: %s" % (text["paused"], host["paused"])
+        else:
+            state = text["up"] if host.get("ok") else text["down"]
         parts.append("<h2>%s</h2>" % escape(HOST_LABELS.get(host.get("host"), host.get("host", ""))))
         parts.append("<p>%s</p>" % escape(state))
         parts.append("<ul>")
