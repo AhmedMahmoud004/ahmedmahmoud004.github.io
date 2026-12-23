@@ -14,6 +14,7 @@ HOST_LABELS = {
     "github_pages": "GitHub Pages",
     "netlify": "Netlify",
     "cloudflare_pages": "Cloudflare Pages",
+    "render": "Render",
 }
 
 TEXT = {

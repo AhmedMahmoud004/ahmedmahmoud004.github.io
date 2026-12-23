@@ -16,6 +16,7 @@ HOSTS = [
     ("github_pages", "https://ahmedmahmoud004.github.io"),
     ("netlify", "https://egyptian-blind-tech.netlify.app"),
     ("cloudflare_pages", "https://egyptian-blind-tech-site.pages.dev"),
+    ("render", "https://egblindtech.onrender.com"),
 ]
 PATHS = ("/ar/", "/ar/contact")
 TIMEOUT = 20
