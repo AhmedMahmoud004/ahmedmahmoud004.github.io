@@ -438,6 +438,16 @@ def resources_page(lang):
     return _render(lang, "resources")
 
 
+@app.route("/<lang>/lite", methods=["GET"])
+@app.route("/<lang>/lite.html", methods=["GET"])
+def lite_page_route(lang):
+    if lang not in _langs():
+        abort(404)
+    import lite_page
+
+    return _html(lite_page.page(lang), max_age=300, lang=lang)
+
+
 @app.route("/<lang>/status", methods=["GET"])
 @app.route("/<lang>/status.html", methods=["GET"])
 def status_page_route(lang):

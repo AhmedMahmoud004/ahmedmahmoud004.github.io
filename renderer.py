@@ -172,6 +172,10 @@ def site_links(lang, conn=None, mode="app"):
         '      <li><a href="%s">%s</a></li>'
         % (page_url(mode, lang, "status"), "حالة الموقع" if lang == "ar" else "Site status")
     )
+    lines.append(
+        '      <li><a href="/%s/lite.html">%s</a></li>'
+        % (lang, "وضع خفيف للشبكات الضعيفة" if lang == "ar" else "Lite mode for slow networks")
+    )
     if conn is not None:
         for href, label in cms_nav_rows(conn, "footer"):
             shown = bdi_text(label) if lang in RTL_LANGS else label

@@ -172,6 +172,11 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
             with open(os.path.join(lang_dir, filename), "w", encoding="utf-8") as fh:
                 fh.write(_minify(html))
             written.append("%s/%s" % (code, filename))
+        import lite_page as _lite
+
+        with open(os.path.join(lang_dir, "lite.html"), "w", encoding="utf-8") as fh:
+            fh.write(_lite.page(code))
+        written.append("%s/lite.html" % code)
 
         cms_dir = os.path.join(lang_dir, "p")
         for cms_row in cms.published_pages(conn, code):
