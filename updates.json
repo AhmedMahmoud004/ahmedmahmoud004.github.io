@@ -33,6 +33,14 @@
      "cat": "content"
     },
     {
+     "text": "maintenance: daily crawl, link check, dependency check, status page section",
+     "cat": "content"
+    },
+    {
+     "text": "ci: daily maintenance crawl and dependency check",
+     "cat": "hosting"
+    },
+    {
      "text": "perf: immutable asset caching, html revalidation, css preload",
      "cat": "content"
     },
