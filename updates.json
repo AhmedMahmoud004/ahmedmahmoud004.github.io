@@ -33,6 +33,10 @@
      "cat": "content"
     },
     {
+     "text": "seo: add short name + year forms in all scripts to keywords and schema",
+     "cat": "search"
+    },
+    {
      "text": "pause Netlify deploys until Jan 4 (quota exhausted), show paused state on status page",
      "cat": "hosting"
     },
