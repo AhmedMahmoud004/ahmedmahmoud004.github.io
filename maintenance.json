@@ -1,9 +1,9 @@
 {
- "checked_at": "2026-12-23T03:55:45Z",
+ "checked_at": "2026-12-23T03:56:46Z",
  "sitemap_urls": 480,
  "pages": {
-  "checked": 6,
-  "ok": 6,
+  "checked": 120,
+  "ok": 120,
   "broken": [],
   "slow": []
  },
@@ -16,13 +16,13 @@
   "packages": [
    {
     "name": "flask",
-    "current": "3.1.3",
+    "current": "",
     "latest": "3.1.3",
     "outdated": false
    },
    {
     "name": "werkzeug",
-    "current": "3.1.9",
+    "current": "",
     "latest": "3.1.9",
     "outdated": false
    }
