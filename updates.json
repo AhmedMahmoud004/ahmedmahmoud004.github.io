@@ -33,6 +33,10 @@
      "cat": "content"
     },
     {
+     "text": "add ahrefs verification file to dist copy",
+     "cat": "content"
+    },
+    {
      "text": "serve ahrefs verification file on the Flask app",
      "cat": "content"
     },
