@@ -126,6 +126,35 @@ LEVELS = [
      "ما يُراعى: وضوح القصد، مناسبة الأسلوب للمقام، اتساق المرجعيات، خاتمة تُنجز ما وعدت به."),
 ]
 
+import studio_extra as _extra
+
+GENRES = GENRES + _extra.genres()
+THEORIES = THEORIES + _extra.theories()
+LEVELS = [
+    (key, ar, en, desc, extra + (" " + _extra.LEVELS_DEEPEN[key] if key in _extra.LEVELS_DEEPEN else ""))
+    for (key, ar, en, desc, extra) in (LEVELS + _extra.levels())
+]
+
+_EN = _extra.english_texts()
+
+
+def _text_for(key, lang, label, desc, extra):
+    """نص البند باللغة المطلوبة: العربية مؤلَّفة، والإنجليزية مؤلَّفة، وغيرها من ملف الترجمة."""
+    if lang != "ar":
+        try:
+            import studio_i18n
+
+            item = studio_i18n.text(lang, key)
+        except Exception:  # noqa: BLE001
+            item = None
+        if item:
+            return item.get("label", label), item.get("desc", desc), item.get("extra", extra)
+        eng = _EN.get(key)
+        if eng:
+            return eng["label"], eng["desc"], eng["extra"]
+    return label, desc, extra
+
+
 T = {
     "ar": {
         "h1": "استوديو الكتابة",
@@ -174,7 +203,7 @@ def _group(name, legend, items, lang, checked=None, hint_key=None, text=None):
     """مجموعة اختيار من نوع radio، بلا جداول."""
     rows = []
     for key, ar, en, desc, extra in items:
-        label = ar if lang == "ar" else en
+        label, desc, extra = _text_for(key, lang, ar if lang == "ar" else en, desc, extra)
         value = "%s — %s" % (label, desc)
         if extra:
             value += " " + extra
@@ -236,9 +265,9 @@ def plan(lang, genre_key, theory_key, level_key, idea):
     level = _find(LEVELS, level_key)
     if not genre or not theory or not level:
         return None
-    g_label = genre[1] if lang == "ar" else genre[2]
-    t_label = theory[1] if lang == "ar" else theory[2]
-    l_label = level[1] if lang == "ar" else level[2]
+    g_label, g_desc, g_extra = _text_for(genre[0], lang, genre[1] if lang == "ar" else genre[2], genre[3], genre[4])
+    t_label, t_desc, t_extra = _text_for(theory[0], lang, theory[1] if lang == "ar" else theory[2], theory[3], theory[4])
+    l_label, l_desc, l_extra = _text_for(level[0], lang, level[1] if lang == "ar" else level[2], level[3], level[4])
     steps_ar = [
         "اكتب في سطر واحد ما تريده من النص: الفكرة، والشعور، والسؤال.",
         "حدّد الصوت السردي ووجهة النظر قبل أول جملة، والتزم بهما.",
@@ -260,14 +289,16 @@ def plan(lang, genre_key, theory_key, level_key, idea):
         "<h1>%s</h1>" % escape(text["plan_h"]),
         '<p class="lead">%s</p>' % escape(text["plan_genre"] + ": " + g_label),
         "<h2>%s</h2>" % escape(text["plan_genre"]),
-        "<p>%s</p>" % escape(genre[3]),
-        "<p>%s</p>" % escape(genre[4]),
+        "<p>%s</p>" % escape(g_desc),
+        "<p>%s</p>" % escape(g_extra),
         "<h2>%s</h2>" % escape(text["plan_theory"]),
-        "<p>%s</p>" % escape(theory[3]),
-        "<p><strong>%s:</strong> %s</p>" % (escape(text["plan_source"]), escape(theory[4])),
+        "<p>%s</p>" % escape(t_desc),
+        "<p><strong>%s:</strong> %s</p>" % (escape(text["plan_source"]), escape(t_extra)),
+        '<p><a href="/%s/references#theory-%s">%s</a></p>'
+        % (escape(lang), escape(theory[0]), escape("المراجع الكاملة لهذا المنهج" if lang == "ar" else "Full references for this approach")),
         "<h2>%s</h2>" % escape(text["plan_level"]),
-        "<p>%s</p>" % escape(level[3]),
-        "<p>%s</p>" % escape(level[4]),
+        "<p>%s</p>" % escape(l_desc),
+        "<p>%s</p>" % escape(l_extra),
     ]
     if idea.strip():
         parts.append("<h2>%s</h2>" % escape(text["plan_idea"]))

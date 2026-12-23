@@ -441,6 +441,10 @@ WORLDS = {
     },
 }
 
+import studio_worlds_extra as _extra
+
+WORLDS.update(_extra.WORLDS_EXTRA)
+
 LABELS = {
     "ar": {
         "h_world": "العالم الذي يفترضه هذا المنهج",

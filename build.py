@@ -45,6 +45,7 @@ PAGE_FILES = {
     "contact": "contact.html",
     "updates": "updates.html",
     "status": "status.html",
+    "references": "references.html",
 }
 
 

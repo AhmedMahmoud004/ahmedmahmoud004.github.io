@@ -105,11 +105,19 @@ def page_body(ui, lang, form=None, result=None, error=""):
         '<p class="contact-link-row"><a class="contact-link" href="/%s/writings">'
         "Published writings</a></p>" % lang
     )
+    _refs = (
+        '<p class="contact-link-row"><a class="contact-link" href="/%s/references">'
+        "المراجع والمصادر</a></p>" % lang
+        if lang == "ar" else
+        '<p class="contact-link-row"><a class="contact-link" href="/%s/references">'
+        "References and sources</a></p>" % lang
+    )
     form = form or {}
     parts = [
         "<h1>%s</h1>" % escape(ui.get("wr_h1", "")),
         '<p class="lead">%s</p>' % escape(ui.get("wr_lead", "")),
         _studio,
+        _refs,
 
         '<section><h2>%s</h2><ul class="link-list">' % escape(ui.get("wr_types", "")),
     ]

@@ -431,6 +431,15 @@ def courses_page(lang):
     return _render(lang, "courses")
 
 
+@app.route("/<lang>/references", methods=["GET"])
+@app.route("/<lang>/references.html", methods=["GET"])
+def references_page_route(lang):
+    """صفحة المراجع: مراجع كل منهج بلينكات متحقَّقة."""
+    if lang not in _langs():
+        abort(404)
+    return _render(lang, "references")
+
+
 @app.route("/<lang>/resources", methods=["GET"])
 def resources_page(lang):
     if lang not in _langs():

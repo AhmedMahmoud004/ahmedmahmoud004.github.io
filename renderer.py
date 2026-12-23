@@ -132,9 +132,9 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 </html>
 """
 
-NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "audio", "search", "source", "open", "download", "contact"]
+NAV_PAGES = ["home", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "appearance", "audio", "search", "source", "open", "download", "contact", "references"]
 
-SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search", "proofread": "proofread", "open": "open", "download": "download"}
+SLUGS = {"learn": "learn-code", "source": "source", "resources": "resources", "translate": "translate", "courses": "free-courses", "search": "search", "proofread": "proofread", "open": "open", "download": "download", "references": "references"}
 
 VOICE_INFO = {
     "ChatGPT": ("yes", "https://help.openai.com/en/articles/20001274-chatgpt-voice"),
@@ -921,7 +921,7 @@ def render_page(
     default_lang = db.default_language(conn)
     lang_info = db.language(conn, lang)
     ui = db.ui(conn, lang)
-    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio", "writings", "updates", "status") and page_override is None:
+    if page_key in ("resources", "translate", "courses", "search", "proofread", "appearance", "audio", "writing", "open", "download", "author", "studio", "writings", "updates", "status", "references") and page_override is None:
         page = {"title": "", "description": "", "body": ""}
     else:
         page = page_override if page_override is not None else db.page(conn, lang, page_key)
@@ -965,6 +965,16 @@ def render_page(
             "description": ui.get("res_lead", ""),
             "body": resources_page_mod.page_body(ui),
         }
+    if page_key == "references" and page_override is None:
+        import references_page
+
+        _ref = references_page.page(lang)
+        page = {
+            "title": "%s — %s" % (_ref["title"], site_name),
+            "description": _ref["description"],
+            "body": _ref["body"],
+        }
+
     if page_key == "courses" and page_override is None:
         page = {
             "title": "%s — %s" % (ui.get("courses_h1", ""), site_name),
@@ -1232,7 +1242,7 @@ def sitemap_xml(conn, base_url, mode="app", today=None):
     languages = db.languages(conn)
     default_lang = db.default_language(conn)
     rows = []
-    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "writings", "updates", "status"):
+    for page_key in ("home", "author", "about", "learn", "chat", "tools", "resources", "courses", "translate", "proofread", "search", "source", "contact", "writings", "updates", "status", "references"):
         for item in languages:
             code = item["code"]
             rows.append("  <url>")
