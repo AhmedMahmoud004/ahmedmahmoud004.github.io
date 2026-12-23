@@ -33,6 +33,22 @@
      "cat": "content"
     },
     {
+     "text": "ci: resolve rebase conflicts by keeping freshly built files",
+     "cat": "hosting"
+    },
+    {
+     "text": "rebuild after merge (lite mode)",
+     "cat": "content"
+    },
+    {
+     "text": "perf: lite text-only mode for slow networks, CSS fallbacks for old browsers",
+     "cat": "content"
+    },
+    {
+     "text": "maintenance: report 2026-12-23T03:56Z",
+     "cat": "content"
+    },
+    {
      "text": "maintenance: daily crawl, link check, dependency check, status page section",
      "cat": "content"
     },
