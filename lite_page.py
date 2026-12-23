@@ -56,6 +56,8 @@ def page(lang="ar"):
     for (key, pattern), label in zip(LINKS, labels):
         href = pattern % lang
         items.append('<li><a href="%s">%s</a></li>' % (escape(href), escape(label)))
+    import verification as _verification
+
     return """<!DOCTYPE html>
 <html lang="{lang}" dir="{dir}">
 <head>
@@ -64,6 +66,7 @@ def page(lang="ar"):
 <title>{title} — {site}</title>
 <meta name="description" content="{lead}">
 <meta name="ahrefs-site-verification" content="02968b394627d2b62df80c38cf43ef5a2fa88339fdf84cc07d5b90fcd66ec16e">
+{verify}
 <style>
 body{{font-family:system-ui,serif;max-width:38em;margin:1em auto;padding:0 1em;line-height:1.7;color:#111;background:#fff}}
 h1{{font-size:1.5em}}
@@ -94,4 +97,5 @@ li{{margin:.35em 0}}
         items="\n".join(items),
         note=escape(text["note"]),
         back=escape(text["back"]),
+        verify=_verification.meta_tags(),
     )

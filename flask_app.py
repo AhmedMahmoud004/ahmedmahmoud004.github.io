@@ -444,6 +444,27 @@ def ahrefs_verify():
     return Response("02968b394627d2b62df80c38cf43ef5a2fa88339fdf84cc07d5b90fcd66ec16e", mimetype="text/plain")
 
 
+@app.route("/google<string:token>.html", methods=["GET"])
+def google_verify_file(token):
+    """ملف تحقق Google Search Console (الطريقة الاحتياطية لو الميتا تاج ما اشتغلتش)."""
+    import verification
+
+    if verification.google_file_name() != "google%s.html" % token:
+        abort(404)
+    return Response(verification.google_file_body(), mimetype="text/html")
+
+
+@app.route("/BingSiteAuth.xml", methods=["GET"])
+def bing_verify_file():
+    """ملف تحقق Bing Webmaster Tools."""
+    import verification
+
+    body = verification.bing_file_body()
+    if not body:
+        abort(404)
+    return Response(body, mimetype="application/xml")
+
+
 @app.route("/<lang>/lite", methods=["GET"])
 @app.route("/<lang>/lite.html", methods=["GET"])
 def lite_page_route(lang):

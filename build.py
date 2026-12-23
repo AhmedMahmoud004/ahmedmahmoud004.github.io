@@ -240,6 +240,10 @@ def build(base_url=DEFAULT_BASE, out_dir=HERE):
     open(os.path.join(out_dir, ".nojekyll"), "w", encoding="utf-8").close()
     written.append(".nojekyll")
 
+    import verification
+
+    written.extend(verification.write_static_files(out_dir))
+
     conn.close()
     return written
 

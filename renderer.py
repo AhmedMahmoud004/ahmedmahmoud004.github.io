@@ -23,6 +23,16 @@ import site_names
 import source
 import tool_texts
 
+def _verify_meta():
+    """ميتا تحقق الملكية (جوجل وبينج) من verification.json، أو نص فارغ."""
+    try:
+        import verification
+
+        return verification.meta_tags()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 BASE_TEMPLATE = """<!DOCTYPE html>
 <html lang="{{LANG}}" dir="{{DIR}}">
 <head>
@@ -33,6 +43,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <meta name="author" content="{{AUTHOR}}">
 {{KEYWORDSMETA}}
 <meta name="ahrefs-site-verification" content="02968b394627d2b62df80c38cf43ef5a2fa88339fdf84cc07d5b90fcd66ec16e">
+{{VERIFY}}
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{{CANONICAL}}">
 {{ALTERNATES}}
@@ -1076,6 +1087,7 @@ def render_page(
         "{{DIR}}": lang_info["dir"],
         "{{TITLE}}": page["title"],
         "{{DESC}}": escape(_meta_description(page_key, lang, page["description"], site_name)),
+        "{{VERIFY}}": _verify_meta(),
         "{{CANONICAL}}": canonical_url,
         "{{ALTERNATES}}": _alternates(languages, alt_base, alt_mode, lang, page_key, default_lang),
         "{{OGLOCALE}}": OG_LOCALES.get(lang, lang),
