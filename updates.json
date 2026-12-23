@@ -33,6 +33,10 @@
      "cat": "content"
     },
     {
+     "text": "ci: deploy to Render via deploy hook",
+     "cat": "hosting"
+    },
+    {
      "text": "rebuild after merge (render host)",
      "cat": "hosting"
     },
