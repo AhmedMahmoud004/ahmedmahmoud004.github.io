@@ -1,0 +1,115 @@
+name: deps
+
+on:
+  schedule:
+    - cron: "17 5 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: deps
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Baseline install and smoke
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet -r requirements.txt
+          python3 deps.py smoke
+
+      - name: Check for updates
+        id: check
+        run: |
+          set +e
+          python3 deps.py report
+          OUTDATED=$(python3 -c "import json;print(json.load(open('deps.json'))['outdated'])")
+          echo "outdated=$OUTDATED" >> "$GITHUB_OUTPUT"
+
+      - name: Try update with tests
+        id: upgrade
+        if: steps.check.outputs.outdated != '0'
+        run: |
+          set -euo pipefail
+          git config user.name "deps-bot"
+          git config user.email "deps-bot@users.noreply.github.com"
+          python3 deps.py bump || true
+          python3 -m pip install --quiet --upgrade -r requirements.txt
+          if python3 deps.py smoke; then
+            echo "result=passed" >> "$GITHUB_OUTPUT"
+            git add requirements.txt
+            git commit -m "deps: update to latest passing versions" || true
+            git push origin HEAD:main || echo "push skipped"
+          else
+            echo "result=failed-tests" >> "$GITHUB_OUTPUT"
+            git checkout -- requirements.txt
+          fi
+
+      - name: Deploy
+        if: steps.upgrade.outputs.result == 'passed'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -o /dev/null -w 'auto-deploy dispatch: %{http_code}\n' \
+            -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/${{ github.repository }}/actions/workflows/auto-deploy.yml/dispatches" \
+            -d '{"ref":"main"}'
+          curl -sS -o /dev/null -w 'render deploy: %{http_code}\n' "${{ secrets.RENDER_DEPLOY_HOOK }}"
+
+      - name: Verify live copies
+        id: verify
+        if: steps.upgrade.outputs.result == 'passed'
+        run: |
+          set -uo pipefail
+          sleep 90
+          FAILED=""
+          for base in https://ahmedmahmoud004.github.io https://egyptian-blind-tech-site.pages.dev https://egblindtech.onrender.com https://ahmedmahmoud2005.pythonanywhere.com; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$base/ar/")
+            echo "$base -> $code"
+            case "$code" in 200|308) ;; *) FAILED="$FAILED $base($code)" ;; esac
+          done
+          echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
+
+      - name: Roll back on failure
+        if: steps.upgrade.outputs.result == 'passed' && steps.verify.outputs.failed != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "::warning title=Dependency update rolled back::failed hosts:${{ steps.verify.outputs.failed }}"
+          git config user.name "deps-bot"
+          git config user.email "deps-bot@users.noreply.github.com"
+          git revert --no-edit HEAD
+          git push origin HEAD:main
+          curl -sS -o /dev/null -w 'render redeploy after rollback: %{http_code}\n' "${{ secrets.RENDER_DEPLOY_HOOK }}"
+          curl -sS -o /dev/null -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/${{ github.repository }}/actions/workflows/auto-deploy.yml/dispatches" -d '{"ref":"main"}'
+          echo '{"rolled_back": true}' > deps-rollback.json
+
+      - name: Record result
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 deps.py report > /dev/null || true
+          python3 -c "import json,os,datetime;d=json.load(open('deps.json')) if os.path.exists('deps.json') else {'packages':[]};d['checked_at']=datetime.datetime.utcnow().replace(microsecond=0).isoformat()+'Z';d['upgrade_result']=os.environ.get('UPGRADE_RESULT','not-run');json.dump(d,open('deps.json','w'),ensure_ascii=False,indent=1)"
+          git add deps.json || true
+          git commit -m "deps: weekly report" || echo "no change"
+          git push origin HEAD:main || echo "push skipped"
+        env:
+          UPGRADE_RESULT: ${{ steps.upgrade.outputs.result }}
