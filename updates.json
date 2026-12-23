@@ -33,6 +33,10 @@
      "cat": "content"
     },
     {
+     "text": "health: status 2026-12-23T06:00Z",
+     "cat": "hosting"
+    },
+    {
      "text": "status page: show dependency state",
      "cat": "content"
     },
