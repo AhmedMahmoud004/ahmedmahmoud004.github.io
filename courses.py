@@ -154,3 +154,38 @@ def page_body(ui):
         parts.append("</ul>")
     parts.append('<p class="hint">%s</p>' % escape(ui.get("res_note", "")))
     return "\n".join(parts)
+
+
+# إضافات متحقَّقة (فحص ٢٣ ديسمبر ٢٠٢٦): منصات مجانية في الأقسام الخفيفة.
+_COURSE_ADDITIONS = {
+    "marketing": [
+        ('Semrush Academy', 'semrush.com', 'https://www.semrush.com/academy/', 'full', 'free'),
+        ('Ahrefs Academy', 'ahrefs.com', 'https://ahrefs.com/academy', 'full', 'free'),
+        ('Meta Blueprint', 'facebook.com', 'https://www.facebook.com/business/learn', 'full', 'check'),
+        ('Moz — مدونة التعلّم', 'moz.com', 'https://moz.com/learn/seo', 'docs', 'none'),
+    ],
+    "freelance": [
+        ('Saylor — ريادة الأعمال', 'learn.saylor.org', 'https://learn.saylor.org/course/index.php?categoryid=5', 'full', 'free'),
+    ],
+    "office": [
+        ('مركز تعلّم Google Workspace', 'support.google.com', 'https://support.google.com/a/users', 'docs', 'none'),
+        ('أدلة LibreOffice', 'documentation.libreoffice.org', 'https://documentation.libreoffice.org/en/english-documentation/', 'docs', 'none'),
+    ],
+    "video": [
+        ('أدلة Shotcut', 'shotcut.org', 'https://www.shotcut.org/tutorials/', 'docs', 'none'),
+        ('YouTube Creator Academy', 'creatoracademy.youtube.com', 'https://creatoracademy.youtube.com/', 'full', 'none'),
+    ],
+    "languages": [
+        ('Language Transfer', 'languagetransfer.org', 'https://www.languagetransfer.org/', 'full', 'none'),
+        ('Coffee Break Languages', 'coffeebreaklanguages.com', 'https://coffeebreaklanguages.com/', 'limited', 'none'),
+    ],
+    "arabic": [
+        ('Madinah Arabic', 'madinaharabic.com', 'https://www.madinaharabic.com/', 'full', 'none'),
+        ('معجم الدوحة التاريخي', 'dohadictionary.org', 'https://www.dohadictionary.org/', 'docs', 'none'),
+    ],
+}
+
+SECTIONS = [
+    (key, heading, items + _COURSE_ADDITIONS.get(key, []))
+    for key, heading, items in SECTIONS
+]
