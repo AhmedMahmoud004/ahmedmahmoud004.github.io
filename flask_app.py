@@ -438,6 +438,12 @@ def resources_page(lang):
     return _render(lang, "resources")
 
 
+@app.route("/ahrefs_02968b394627d2b62df80c38cf43ef5a2fa88339fdf84cc07d5b90fcd66ec16e", methods=["GET"])
+def ahrefs_verify():
+    """ملف تحقق ملكية الموقع في Ahrefs (بديل احتياطي للميتا تاج)."""
+    return Response("02968b394627d2b62df80c38cf43ef5a2fa88339fdf84cc07d5b90fcd66ec16e", mimetype="text/plain")
+
+
 @app.route("/<lang>/lite", methods=["GET"])
 @app.route("/<lang>/lite.html", methods=["GET"])
 def lite_page_route(lang):
