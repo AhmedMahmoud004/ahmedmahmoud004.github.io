@@ -295,10 +295,18 @@ def engine_links(ui, query, selected="duckduckgo", all_engines=False):
 
 
 def _plain_md(text):
-    """يشيل علامات الماركداون البسيطة من رد النموذج."""
-    text = re.sub(r"\*\*|__|`{1,3}", "", text or "")
+    """يشيل علامات الماركداون البسيطة من رد النموذج، ويحوّل الروابط لنص مقروء."""
+    text = text or ""
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r"\1 (\2)", text)
+    text = re.sub(r"\*\*|__|`{1,3}", "", text)
     text = re.sub(r"(?m)^\s*#{1,6}\s*", "", text)
     return text.strip()
+
+
+def _answer_html(text):
+    """يحوّل رد النموذج إلى HTML بسيط بفواصل أسطر حقيقية يقرأها قارئ الشاشة."""
+    body = escape(_plain_md(text))
+    return body.replace("\n\n", "</p><p>").replace("\n", "<br>")
 
 
 def _site_section(ui, query, site_results):
@@ -341,6 +349,25 @@ def _web_section(ui, query, web_results, web_source, engine="duckduckgo", all_en
 def _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error, engine="duckduckgo", all_engines=False):
     if not query:
         return ""
+    if mode == "both":
+        blocks = []
+        if ai_answer:
+            blocks.append(
+                '<section class="ai-answer" aria-labelledby="ai-answer-heading">\n'
+                '<h2 id="ai-answer-heading">%s</h2>\n'
+                '<div class="translation-output" dir="auto"><p>%s</p></div>\n'
+                '<p><a href="https://duckduckgo.com/?q=%s" rel="noopener" target="_blank">%s</a></p>\n'
+                "</section>"
+                % (
+                    escape(ui.get("chat_answer_heading", "")),
+                    _answer_html(ai_answer),
+                    escape(urllib.parse.quote(query)),
+                    escape(ui.get("search_this", "")),
+                )
+            )
+        blocks.append(_site_section(ui, query, site_results))
+        blocks.append(_web_section(ui, query, web_results, web_source, engine, all_engines))
+        return "\n".join(blocks)
     if mode == "ai":
         if ai_answer:
             return (
@@ -391,6 +418,13 @@ def page_body(ui, query="", site_results=None, web_results=None, web_source=None
         _results(ui, query, site_results, web_results, web_source, mode, ai_answer, ai_error, engine, all_engines),
         "</div>",
     ]
+    if query:
+        parts.append(
+            "<script>"
+            "(function(){var r=document.getElementById(\"search-results\");"
+            "if(r&&r.focus){r.focus();}}());"
+            "</script>"
+        )
     return "\n".join(parts)
 
 

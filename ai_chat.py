@@ -34,7 +34,12 @@ PROVIDERS = [
         "name": "Gemini",
         "env": "EBT_GEMINI_KEY",
         "file": "ai_key.txt",
-        "models": ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"],
+        "models": [
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash-lite",
+            "gemini-flash-lite-latest",
+            "gemini-3.5-flash",
+        ],
         "api": "gemini",
         "url": "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s",
     },
@@ -52,11 +57,7 @@ PROVIDERS = [
         "file": "openrouter_key.txt",
         "models": [
             "nvidia/nemotron-3.5-super-vl:free",
-            "nvidia/nemotron-3.5-lightning:free",
             "openrouter/free",
-            "recursive/flint-v1.1:free",
-            "~recursive/flint-latest:free",
-            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
             "liquid/lfm-3-1.7b:free",
         ],
         "api": "openai",
@@ -119,8 +120,14 @@ def _call_gemini(provider, key, model, question, max_tokens, system=None):
     )
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         data = json.loads(response.read().decode("utf-8"))
-    parts = data["candidates"][0]["content"]["parts"]
-    return "".join(part.get("text", "") for part in parts).strip()
+    candidates = data.get("candidates") or []
+    if not candidates:
+        raise ValueError("no candidates (blocked or empty response)")
+    parts = (candidates[0].get("content") or {}).get("parts") or []
+    text = "".join(part.get("text", "") for part in parts if isinstance(part, dict)).strip()
+    if not text:
+        raise ValueError("empty candidate text")
+    return text
 
 
 def _call_openai(provider, key, model, question, max_tokens, system=None):

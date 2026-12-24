@@ -297,11 +297,17 @@ def _chat_form(lang, ui, question="", error=""):
 def _answer_block(ui, text, error=False, lang="ar", question=""):
     body = escape(text).replace("\n\n", "</p><p>").replace("\n", "<br>")
     cls = "answer answer-error" if error else "answer"
-    return """<section class="%s" id="answer" tabindex="-1" autofocus aria-live="polite" aria-atomic="true">
+    return """<section class="%s" id="answer" tabindex="-1" aria-live="polite" aria-atomic="true">
   <h2>%s</h2>
   <p>%s</p>
   <p class="note"><a href="/%s/tools">%s</a></p>
-</section>""" % (
+</section>
+<script>
+(function () {
+  var el = document.getElementById("answer");
+  if (el && el.focus) { el.focus(); }
+}());
+</script>""" % (
         cls,
         escape(ui["chat_answer_heading"]),
         body,
@@ -658,6 +664,56 @@ def tools_post(lang):
         extras={"chat_form": answer + chr(10) + _chat_form(lang, ui)},
         max_age=0,
     )
+
+
+# ---------------- واجهة برمجية للمساعد: /api/ai ----------------
+
+@app.route("/api/ai", methods=["POST", "OPTIONS"])
+def api_ai():
+    """يستقبل سؤالًا ويرجّع الرد JSON. المفتاح يبقى على السيرفر ولا يظهر هنا."""
+    if request.method == "OPTIONS":
+        resp = jsonify({"ok": True})
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        return resp
+    data = request.get_json(silent=True) or {}
+    question = (data.get("q") or data.get("question") or "").strip()[:MAX_QUESTION]
+    if not question:
+        return jsonify({"ok": False, "error": "empty_question"}), 400
+    if _check_and_record(_client_ip()) in ("limit", "quota"):
+        return jsonify({"ok": False, "error": "rate_limited", "limit": CHAT_LIMIT_PER_HOUR}), 429
+    chosen = (data.get("model") or "").strip()
+    try:
+        result = ai_chat.ask(
+            question,
+            preferred_model=None if chosen in ("", "auto") else chosen,
+            max_tokens=600,
+        )
+    except ai_chat.QuotaError:
+        return jsonify({"ok": False, "error": "quota"}), 503
+    except ai_chat.AIError:
+        return jsonify({"ok": False, "error": "unavailable"}), 503
+    resp = jsonify({
+        "ok": True,
+        "answer": result["text"],
+        "provider": result["provider"],
+        "model": result["model"],
+    })
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/api/ai", methods=["GET"])
+def api_ai_info():
+    """وصف قصير للواجهة: النماذج المتاحة الآن، بلا أي مفاتيح."""
+    return jsonify({
+        "ok": True,
+        "how": "POST JSON {\"q\": \"سؤالك\", \"model\": \"auto\"}",
+        "limit_per_hour": CHAT_LIMIT_PER_HOUR,
+        "models": [m["model"] for m in ai_chat.model_options()],
+    })
 
 
 # ---------------- صفحة تواصل + نموذج رسالة ----------------
@@ -1141,16 +1197,18 @@ def search_page(lang):
                 conn.close()
         if mode in ("both", "web"):
             web_results, source = search_mod.search_web(query)
-        if mode == "ai":
+        if mode in ("ai", "both"):
             if _check_and_record(_client_ip()) in ("limit", "quota"):
                 ai_error = ui.get("chat_quota", "")
             else:
                 try:
-                    ai_answer = ai_chat.ask(query)["text"]
+                    ai_answer = ai_chat.ask(query, max_tokens=320)["text"]
                 except ai_chat.QuotaError:
                     ai_error = ui.get("chat_quota", "")
                 except ai_chat.AIError:
                     ai_error = ui.get("chat_error", "")
+            if mode == "both":
+                ai_error = ""  # في البحث المدمج تظهر النتائج وحدها لو تعذّر الذكاء الاصطناعي
     override = {
         "title": "%s — %s" % (ui.get("search_h1", ""), ui.get("site_name", "")),
         "description": ui.get("search_lead", ""),
