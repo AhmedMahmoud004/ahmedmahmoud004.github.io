@@ -5,6 +5,18 @@
    "date": "2026-12-24",
    "items": [
     {
+     "text": "sync: adopt production AI search endpoints and /api/ai from the server into git",
+     "cat": "content"
+    },
+    {
+     "text": "health: status 2026-12-24T13:54Z",
+     "cat": "hosting"
+    },
+    {
+     "text": "maintenance: report 2026-12-24T11:30Z",
+     "cat": "content"
+    },
+    {
      "text": "health: status 2026-12-24T06:05Z",
      "cat": "hosting"
     }
