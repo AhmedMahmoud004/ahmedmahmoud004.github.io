@@ -1,20 +1,20 @@
 {
- "checked_at": "2026-12-28T22:28:46Z",
+ "checked_at": "2026-12-29T07:08:18Z",
  "hosts": [
   {
    "host": "pythonanywhere",
    "ok": true,
-   "worst_ms": 251,
+   "worst_ms": 343,
    "codes": [
     {
      "path": "/ar/",
      "code": 200,
-     "ms": 251
+     "ms": 343
     },
     {
      "path": "/ar/contact",
      "code": 200,
-     "ms": 232
+     "ms": 259
     }
    ],
    "streak": 0
@@ -22,17 +22,17 @@
   {
    "host": "github_pages",
    "ok": true,
-   "worst_ms": 119,
+   "worst_ms": 223,
    "codes": [
     {
      "path": "/ar/",
      "code": 200,
-     "ms": 119
+     "ms": 189
     },
     {
      "path": "/ar/contact",
      "code": 200,
-     "ms": 88
+     "ms": 223
     }
    ],
    "streak": 0
@@ -40,17 +40,17 @@
   {
    "host": "netlify",
    "ok": true,
-   "worst_ms": 547,
+   "worst_ms": 497,
    "codes": [
     {
      "path": "/ar/",
      "code": 200,
-     "ms": 547
+     "ms": 497
     },
     {
      "path": "/ar/contact",
      "code": 200,
-     "ms": 214
+     "ms": 280
     }
    ],
    "paused": "متوقف مؤقتًا لحد ٤ يناير (نفد رصيد دورة الفوترة)",
@@ -59,17 +59,17 @@
   {
    "host": "cloudflare_pages",
    "ok": true,
-   "worst_ms": 157,
+   "worst_ms": 84,
    "codes": [
     {
      "path": "/ar/",
      "code": 200,
-     "ms": 157
+     "ms": 84
     },
     {
      "path": "/ar/contact",
      "code": 200,
-     "ms": 80
+     "ms": 62
     }
    ],
    "streak": 0
@@ -77,17 +77,17 @@
   {
    "host": "render",
    "ok": true,
-   "worst_ms": 343,
+   "worst_ms": 142,
    "codes": [
     {
      "path": "/ar/",
      "code": 200,
-     "ms": 227
+     "ms": 128
     },
     {
      "path": "/ar/contact",
      "code": 200,
-     "ms": 343
+     "ms": 142
     }
    ],
    "streak": 0
@@ -97,7 +97,7 @@
   {
    "url": "https://ahmedmahmoud2005.pythonanywhere.com/ar/",
    "code": 200,
-   "ms": 251,
+   "ms": 343,
    "ok": true,
    "host": "pythonanywhere",
    "path": "/ar/"
@@ -105,7 +105,7 @@
   {
    "url": "https://ahmedmahmoud2005.pythonanywhere.com/ar/contact",
    "code": 200,
-   "ms": 232,
+   "ms": 259,
    "ok": true,
    "host": "pythonanywhere",
    "path": "/ar/contact"
@@ -113,7 +113,7 @@
   {
    "url": "https://ahmedmahmoud004.github.io/ar/",
    "code": 200,
-   "ms": 119,
+   "ms": 189,
    "ok": true,
    "host": "github_pages",
    "path": "/ar/"
@@ -121,7 +121,7 @@
   {
    "url": "https://ahmedmahmoud004.github.io/ar/contact",
    "code": 200,
-   "ms": 88,
+   "ms": 223,
    "ok": true,
    "host": "github_pages",
    "path": "/ar/contact"
@@ -129,7 +129,7 @@
   {
    "url": "https://egyptian-blind-tech.netlify.app/ar/",
    "code": 200,
-   "ms": 547,
+   "ms": 497,
    "ok": true,
    "host": "netlify",
    "path": "/ar/"
@@ -137,7 +137,7 @@
   {
    "url": "https://egyptian-blind-tech.netlify.app/ar/contact",
    "code": 200,
-   "ms": 214,
+   "ms": 280,
    "ok": true,
    "host": "netlify",
    "path": "/ar/contact"
@@ -145,7 +145,7 @@
   {
    "url": "https://egyptian-blind-tech-site.pages.dev/ar/",
    "code": 200,
-   "ms": 157,
+   "ms": 84,
    "ok": true,
    "host": "cloudflare_pages",
    "path": "/ar/"
@@ -153,7 +153,7 @@
   {
    "url": "https://egyptian-blind-tech-site.pages.dev/ar/contact",
    "code": 200,
-   "ms": 80,
+   "ms": 62,
    "ok": true,
    "host": "cloudflare_pages",
    "path": "/ar/contact"
@@ -161,7 +161,7 @@
   {
    "url": "https://egblindtech.onrender.com/ar/",
    "code": 200,
-   "ms": 227,
+   "ms": 128,
    "ok": true,
    "host": "render",
    "path": "/ar/"
@@ -169,7 +169,7 @@
   {
    "url": "https://egblindtech.onrender.com/ar/contact",
    "code": 200,
-   "ms": 343,
+   "ms": 142,
    "ok": true,
    "host": "render",
    "path": "/ar/contact"
