@@ -5,6 +5,14 @@
    "date": "2027-01-02",
    "items": [
     {
+     "text": "health: status 2027-01-02T13:54Z",
+     "cat": "hosting"
+    },
+    {
+     "text": "maintenance: report 2027-01-02T11:30Z",
+     "cat": "content"
+    },
+    {
      "text": "health: status 2027-01-02T06:16Z",
      "cat": "hosting"
     }
